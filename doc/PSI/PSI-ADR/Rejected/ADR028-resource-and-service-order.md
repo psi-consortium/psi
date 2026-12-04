@@ -43,9 +43,9 @@ N/A
 
 ## Pros and Cons of the Options
 
-### TMF822
+### TMF622
 
-TMF822 *Product Ordering Management API* is already part of PSID and allows sharing orders with providers within a PSS or even with PSS clients via the event management.
+TMF622 *Product Ordering Management API* is already part of PSID and allows sharing orders with providers within a PSS or even with PSS clients via the event management.
 
 Processing of the product order on the provider side results in the creation of suitable products, services and resources.
 These inventory entities are linked to each other and to the original product order via the product.
