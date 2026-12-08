@@ -1,0 +1,187 @@
+@startuml EO_ProductSpecification_v02_quality
+' =============================================================
+' EO Product Specification (SAR and optical) — quality
+' Version 0.2 — part of EO-model-UML_v0.2.puml
+' Legend, roles and sensor split: see EO-model-UML_v0.2.puml.
+'   *  mandatory attribute (no asterisk = optional)
+' =============================================================
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty methods
+
+class EoProductSpecification
+
+' root shown as a stub; full class in EO-model-UML_v0.2.puml
+
+' =============================================================
+' QUALITY — subtype selector: sensorType
+' =============================================================
+
+class QualityProfile {
+  +qualityQualifier : QualityQualifier [1..3] *
+  +qualityValidIncidence : AngleRange
+  +qualityValidOffNadir : AngleRange
+}
+
+' note right of QualityProfile
+'   qualityValidIncidence: mandatory when
+'   sensorType = SAR.
+'   qualityValidOffNadir: mandatory when
+'   sensorType = OPTICAL.
+' end note
+
+class QualityQualifier <<valueType>> {
+  +scope : QualityScope *
+  +basis : QualityBasis *
+  +aggregation : QualityAggregation *
+}
+
+abstract class RadiometricQuality {
+  +radiometricAccuracyAbs : RadiometricFigure *
+  +radiometricAccuracyRel : RadiometricFigure *
+}
+
+class SarRadiometricQuality {
+  +neszMin : Decimal <<dB>> *
+  +neszMax : Decimal <<dB>> *
+  +radiometricResolution : Decimal <<dB>>
+  .. ambiguities — two conventions ..
+  +azimuthAmbiguityRatio : Decimal <<dB>>
+  +rangeAmbiguityRatio : Decimal <<dB>>
+  +distributedTargetAmbiguityRatio : Decimal <<dB>>
+  +pointTargetAmbiguityRatio : Decimal <<dB>>
+}
+
+class OpticalRadiometricQuality {
+  +snr : SnrFigure [0..*]
+  +nedt : NedtFigure [0..*]
+}
+
+class RadiometricFigure <<valueType>> {
+  +value : Decimal *
+  +sigmaMultiplier : Integer *
+}
+
+' note right of RadiometricFigure
+'   Unit of value fixed by sensorType:
+'   dB for SAR, % for optical.
+' end note
+
+class SnrFigure <<valueType>> {
+  +band : String [1..*] *
+  +snr : Decimal *
+  +referenceRadiance : Decimal <<W m-2 sr-1 um-1>> *
+}
+
+class NedtFigure <<valueType>> {
+  +band : String [1..*] *
+  +nedt : Decimal <<K>> *
+  +referenceTemperature : Decimal <<K>> *
+}
+
+' note right of SnrFigure
+'   SNR stated at a reference: either
+'   referenceRadiance, or referenceReflectance
+'   with referenceSunElevation.
+'   band refers to SpectralBand.bandName.
+' end note
+
+class GeometricQuality {
+  +geolocationAccuracy : GeolocationAccuracy *
+  +channelCoRegistrationAccuracy : Decimal <<pixel>>
+}
+
+class SarGeometricQuality {
+  .. impulse response side lobes ..
+  +peakSideLobeRatioRange : Decimal <<dB>>
+  +peakSideLobeRatioAzimuth : Decimal <<dB>>
+  +integratedSideLobeRatioRange : Decimal <<dB>>
+  +integratedSideLobeRatioAzimuth : Decimal <<dB>>
+  .. buyer-supplied control points ..
+  +gcpSupported : Boolean *
+  +gcpFormatAccepted : GcpFileFormat [0..*]
+  +gcpTypeAccepted : GcpType [0..*]
+  +gcpMinCount : Integer
+  +gcpMaxCount : Integer
+  +gcpAccuracyRequired : Decimal <<m>>
+  +geolocationAccuracyWithGcp : GeolocationAccuracy
+  +gcpSet : GcpSet
+}
+
+' note right of GeometricQuality
+'   Optical uses the base class.
+'   Buyer-supplied GCPs: SAR only (no established
+'   practice for automatic use with optical).
+'   Provider-side refinement (internal GCPs,
+'   reference image) not modelled; open.
+' end note
+
+class InterpretabilityQuality {
+  +niirs : Decimal
+  +niirsScale : NiirsScale
+}
+
+class SarInterpretabilityQuality {
+  +informationDensity : Decimal <<bit/m2>>
+}
+
+' note right of InterpretabilityQuality
+'   niirsScale: VISIBLE, IR, MS, RADAR
+'   (scales differ). RADAR replaces SAR rniirs.
+'   niirsScale mandatory when niirs is given.
+' end note
+
+' note right of OpticalInterpretabilityQuality
+'   rer: relative edge response (sharpness),
+'   input to the GIQE.
+'   mtfAtNyquist: per band, 0 to 1.
+' end note
+
+class GeolocationAccuracy <<valueType>> {
+  +value : Decimal <<m>> *
+  +metric : GeolocationMetric *
+  +terrainCorrected : Boolean *
+  +ephemerisClass : EphemerisClass
+}
+
+' note right of GeolocationAccuracy
+'   ephemerisClass: mandatory when
+'   sensorType = SAR. Not used for optical:
+'   optical geolocation is dominated by
+'   attitude knowledge; value states the result.
+'   RPCs are a delivered asset (AssetRole RPC),
+'   not a quality qualifier.
+' end note
+
+class GcpSet <<valueType>> {
+  +reference : URI *
+  +format : GcpFileFormat *
+  +pointType : GcpType [1..*] *
+  +epsgCode : Integer *
+  +pointCount : Integer *
+  +declaredAccuracy : Decimal <<m>> *
+}
+
+' =============================================================
+' ASSOCIATIONS
+' =============================================================
+
+EoProductSpecification "1" *-- "0..1" QualityProfile
+QualityProfile "1" *-- "1" RadiometricQuality
+QualityProfile "1" *-- "1" GeometricQuality
+QualityProfile "1" *-- "0..1" InterpretabilityQuality
+QualityProfile "1" *-- "1..3" QualityQualifier : one per group >
+RadiometricQuality <|-- SarRadiometricQuality
+RadiometricQuality <|-- OpticalRadiometricQuality
+RadiometricQuality "1" *-- "2" RadiometricFigure : abs. and rel. >
+OpticalRadiometricQuality "1" *-- "0..*" SnrFigure : one per band set >
+OpticalRadiometricQuality "1" *-- "0..*" NedtFigure : one per thermal band set >
+GeometricQuality <|-- SarGeometricQuality
+GeometricQuality "1" *-- "1" GeolocationAccuracy : base >
+SarGeometricQuality "1" *-- "0..1" GeolocationAccuracy : with GCP >
+SarGeometricQuality "1" *-- "0..1" GcpSet : buyer input >
+InterpretabilityQuality <|-- SarInterpretabilityQuality
+
+@enduml

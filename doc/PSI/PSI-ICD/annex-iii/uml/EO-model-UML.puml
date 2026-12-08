@@ -1,0 +1,464 @@
+@startuml EO_ProductSpecification_v02_EN
+' =============================================================
+' EO Product Specification (SAR and optical) — TM Forum model
+' Version 0.2 — merge of SAR-model-UML.puml (v0.2) and
+' Optical-model-UML-EN_DO_v0.11.puml
+'
+' Companion documents:
+'   SAR-technical-specification.md      — class and attribute reference (SAR)
+'   SAR-data-model.md                   — design commentary (SAR)
+'   Optical-adaptation-open-points.md   — optical open points and decisions
+'
+' Scope: product description only.
+' No POQ / Quote / Order / Product layer,
+' no fulfilment layer, no TMF620 catalogue frame.
+'
+' MARKER LEGEND:
+'   *  mandatory attribute (cardinality 1; no asterisk = optional)
+'
+' Sensor split: sensorType (SAR, OPTICAL) selects the Sar* or
+' Optical* subclass wherever a class has them. Base classes hold
+' what both share. Where a base class has only a SAR subclass,
+' optical products use the base class itself.
+'
+' Who sets an attribute — seller or buyer — is not on the diagram.
+' It is in the technical specification, column "Role"
+' (D seller, C buyer, O output only).
+'
+' Detail diagrams: EO-model-UML_v0.2_access.puml,
+' EO-model-UML_v0.2_processing.puml, EO-model-UML_v0.2_quality.puml.
+'
+' Layout: the small profiles sit above the root (-up-), the
+' profiles with subclasses below it. The declaration order of
+' classes and associations sets the left-to-right order; change
+' it with care.
+'
+' Notes are hidden by default (they double the width). They are
+' moving into the companion documents; set $SHOW_NOTES to
+' %true() below to see them.
+'
+' Simple value types (Duration, AngleRange) have no drawn
+' associations — they are used in many places, are easy to
+' understand, and would clutter the diagram.
+' =============================================================
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty methods
+
+' !$SHOW_NOTES = %false()
+
+' =============================================================
+' ROOT — subtype selector for sensor-specific classes: sensorType
+' =============================================================
+
+class EoProductSpecification {
+  .. classification ..
+  +sensorType : SensorType *
+  +productType : ProductType *
+  .. platform identity (maybe) ..
+  +constellation : String
+  +platform : String [0..*]
+  +instrument : String [0..*]
+  .. identity labels ..
+  +resolutionClass : ResolutionClass
+  +copernicusCMClass : CopernicusCMClass
+  +systematicProduction : Boolean *
+  .. dependent on productType ..
+  +dataType : DataType
+  +processingLevel : ProcessingLevel *
+  +geophysicalVariable : GeophysicalVariable
+}
+
+' !if $SHOW_NOTES
+' note right of EoProductSpecification
+'   Root renamed from SarProductSpecification
+'   (name open).
+'   sensorType: SAR, OPTICAL.
+'   dataType: SAR only (complex vs detected),
+'   mandatory when sensorType = SAR.
+'   constellation, platform, instrument: MAYBE
+'   (optical work). As in STAC common metadata.
+'   platform empty = any spacecraft of the
+'   constellation.
+'   Optical productType: DN, DN_ORTHO, TOAR,
+'   TOAR_ORTHO, SR, SR_ORTHO, VISUAL_ORTHO.
+'   SR = surface reflectance.
+'   Panchromatic is described by delivered bands.
+'   Optical processingLevel (NV convention):
+'   DN = L1A; TOAR = L1B; DN_ORTHO,
+'   TOAR_ORTHO, VISUAL_ORTHO = L1C;
+'   SR, SR_ORTHO = L2.
+'   geophysicalVariable: not applicable to current
+'   optical image product types (NV scope rule).
+'   Derived optical variables deferred.
+' end note
+' !endif
+
+' =============================================================
+' ABOVE THE ROOT — profiles without subclasses here (detail diagrams for access, processing, quality)
+' =============================================================
+
+class LicensingProfile {
+  +licenceModel : LicenceModel *
+  +eulaTemplate : EulaTemplate *
+  +permittedPurpose : PermittedPurpose [1..*] *
+  +eligibleBuyerClass : EligibleBuyerClass [1..*] *
+  +exportControl : ExportControl [1..*] *
+  +securityClassification : SecurityClassification *
+}
+
+class CompositeProfile {
+  +temporalAggregation : TemporalAggregation *
+  +aggregationPeriod : Duration
+  +gridReferenceSystem : GridReferenceSystem *
+  +gridSpacing : Decimal <<m>> *
+  +compositingMethod : CompositingMethod
+  +gapFillingMethod : GapFillingMethod *
+  .. SAR ..
+  +minSourceAcquisitions : Integer
+  +normalizedIncidenceAngle : Decimal <<deg>>
+  .. optical ..
+  +radiometricBalancing : RadiometricBalancing
+}
+
+' !if $SHOW_NOTES
+' note right of CompositeProfile
+'   Present whenever the output combines several
+'   captures: L3 temporal composites and
+'   single-date mosaics (SAR v0.2: L3 only).
+'   temporalAggregation: SAR values plus SINGLE_DATE
+'   (mosaic). aggregationPeriod: mandatory under
+'   CUSTOM (as in the SAR technical spec; the
+'   SAR v0.2 puml marks it mandatory throughout).
+'   compositingMethod, radiometricBalancing:
+'   mandatory when sensorType = OPTICAL.
+'   compositingMethod: median, mean, max NDVI,
+'   best pixel (least cloud, closest to nadir).
+'   minSourceAcquisitions: valid (cloud-free)
+'   observations per cell for optical.
+'   radiometricBalancing: colour balancing across
+'   seamlines (NONE, HISTOGRAM_MATCHING,
+'   RELATIVE_NORMALISATION); NONE = analytic mosaic.
+'   residualCloudCoverMax: cloud left in the composite.
+'   Optical BRDF correction is in
+'   OpticalProcessingProfile.
+' end note
+' !endif
+
+class QualityProfile
+
+' !if $SHOW_NOTES
+' note right of QualityProfile
+'   Detail (qualifiers, radiometric, geometric,
+'   interpretability quality):
+'   EO-model-UML_v0.2_quality.puml
+' end note
+' !endif
+
+abstract class ProcessingProfile
+
+' !if $SHOW_NOTES
+' note right of ProcessingProfile
+'   Detail (SAR and optical processing):
+'   EO-model-UML_v0.2_processing.puml
+' end note
+' !endif
+
+class RevisitProfile {
+  +revisitTimeMin : Duration *
+  +revisitTimeMax : Duration *
+  +revisitReferenceLatitude : Decimal <<deg>> *
+  +repeatCycle : Duration
+  +orbitTubeDiameter : Decimal <<m>>
+}
+
+' !if $SHOW_NOTES
+' note right of RevisitProfile
+'   orbitTubeDiameter: SAR only (NV scope rule).
+'   Required when interferometricUse = true; constrains
+'   orbital separation for repeat-pass interferometry.
+'   No optical counterpart defined.
+' end note
+' !endif
+
+abstract class AccessProfile
+
+' !if $SHOW_NOTES
+' note right of AccessProfile
+'   Detail (access, acquisition patterns,
+'   member constraints):
+'   EO-model-UML_v0.2_access.puml
+' end note
+' !endif
+
+' =============================================================
+' BELOW THE ROOT — profiles with subclasses or value types
+' =============================================================
+
+abstract class SensorProfile {
+}
+
+class SarSensorProfile {
+  +frequencyBand : FrequencyBand *
+  +centerFrequency : Decimal <<GHz>> *
+  +bandwidth : Decimal <<GHz>> *
+  +polarization : Polarization [1..4] *
+  +polarizationMode : PolarizationMode *
+}
+
+class OpticalSensorProfile {
+  +spectralCategory : SpectralCategory [1..*] *
+  +imagingPrinciple : ImagingPrinciple *
+  +quantisationBits : Integer *
+  +nightImaging : Boolean
+  .. hyperspectral ..
+  +bandCount : Integer
+  +spectralSamplingInterval : Decimal <<nm>>
+}
+
+' !if $SHOW_NOTES
+' note right of OpticalSensorProfile
+'   spectralCategory: PAN, MS, HS, SWIR, TIR
+'   (convenience, derivable from the bands).
+'   imagingPrinciple: PUSHBROOM, FRAME,
+'   CONICAL_SCAN, WHISKBROOM.
+'   quantisationBits: at the sensor, not the
+'   delivered bitsPerSample.
+'   Hyperspectral may give bandCount and
+'   spectralSamplingInterval instead of listing bands.
+'   TODO: enum values (SpectralCategory,
+'   ImagingPrinciple).
+' end note
+' !endif
+
+class SpectralBand <<valueType>> {
+  +bandName : String *
+  +commonName : BandCommonName [0..1]
+  +centreWavelength : Decimal <<nm>> *
+  +fwhm : Decimal <<nm>> *
+  +spectralResponseRef : String [0..*]
+  .. stored values (STAC raster:scale, raster:offset) ..
+  +scale : Decimal
+  +offset : Decimal
+}
+
+' !if $SHOW_NOTES
+' note right of SpectralBand
+'   commonName: optional, lowercase STAC eo:common_name.
+'   pan, coastal, blue, green, green05, yellow, red,
+'   rededge, rededge071, rededge075, rededge078,
+'   nir, nir08, nir09, cirrus, swir16, swir22,
+'   lwir, lwir11, lwir12.
+'   Omit if none matches; use bandName and wavelengths.
+'   spectralResponseRef: tabulated SRF,
+'   one table per sensor (mixed sensor
+'   generations publish one each).
+'   scale and offset: value = stored value
+'   * scale + offset, giving the
+'   radiometricQuantity. Stated here when
+'   fixed for the product; per-scene values
+'   travel in the sample metadata (O).
+' end note
+' !endif
+
+abstract class AcquisitionProfile {
+  +collectionStrategy : CollectionStrategy *
+  +incidenceAngle : AngleRange *
+  +incidenceAngleVariation : Decimal <<deg>>
+  +offNadirAngle : AngleRange *
+  +orbitDirection : OrbitDirection [1..*] *
+}
+
+' !if $SHOW_NOTES
+' note right of AcquisitionProfile
+'   incidenceAngleVariation: spread within one
+'   image. Mandatory when sensorType = SAR
+'   (as in SAR v0.2); optional for optical.
+'   offNadirAngle: angle at the sensor between
+'   nadir and the line of sight (STAC
+'   view:off_nadir). Replaces SAR lookAngle
+'   (same angle).
+'   Optical collectionStrategy must match
+'   OpticalSensorProfile.imagingPrinciple.
+'   FRAME selects SceneCoverage.
+'   PUSHBROOM, CONICAL_SCAN, WHISKBROOM
+'   select SwathCoverage. SAR codes only
+'   apply when sensorType = SAR.
+' end note
+' !endif
+
+class SarAcquisitionProfile {
+  +observationDirection : ObservationDirection [1..*] *
+  +squintAngleMax : Decimal <<deg>>
+  +illuminationTime : Duration *
+}
+
+class OpticalAcquisitionProfile {
+  +viewingAzimuth : AngleRange
+  .. scene conditions ..
+  +sunElevation : AngleRange *
+  +sunAzimuth : AngleRange
+  +cloudCoverMax : Percent *
+}
+
+' !if $SHOW_NOTES
+' note right of OpticalAcquisitionProfile
+'   viewingAzimuth: bearing from the ground point
+'   towards the sensor, clockwise from true north.
+'   sunElevation: negative values for night imaging.
+'   sunAzimuth: bearing from the ground point towards
+'   the sun, clockwise from true north (morning vs
+'   afternoon, shadow direction).
+'   cloudCoverMax: acceptance threshold, observed
+'   cloud cover over the requested AOI.
+'   TODO: localTimeOfDay vs sun values (open).
+' end note
+' !endif
+
+abstract class CoverageGeometry {
+  +footprintAreaNominal : Decimal <<km2>> *
+}
+
+class SwathCoverage {
+  +swathWidth : Decimal <<km>> *
+  +subSwathCount : Integer
+  +stripLengthMin : Decimal <<km>> *
+  +stripLengthMax : Decimal <<km>> *
+}
+
+' !if $SHOW_NOTES
+' note right of SwathCoverage
+'   subSwathCount: mandatory when
+'   sensorType = SAR; not used for optical.
+' end note
+' !endif
+
+class SceneCoverage {
+  +sceneWidth : Decimal <<km>> *
+  +sceneLengthMin : Decimal <<km>> *
+  +sceneLengthMax : Decimal <<km>> *
+}
+
+class Resolution <<valueType>> {
+  +band : String [0..*]
+  +axis : ResolutionAxis *
+  +valueMin : Decimal <<m>> *
+  +valueMax : Decimal <<m>> *
+  +plane : ResolutionPlane
+  +referenceAngle : AngleRange
+  +averagedOverOrbits : Boolean
+}
+
+' !if $SHOW_NOTES
+' note right of Resolution
+'   Shared value type, sensor-specific rules:
+'   SAR: plane and averagedOverOrbits mandatory;
+'   referenceAngle is an incidence range.
+'   Optical: band mandatory (SpectralBand.bandName,
+'   one statement per band set and axis);
+'   referenceAngle mandatory, an off-nadir range
+'   within AcquisitionProfile.offNadirAngle;
+'   values are native GSD (not resampled pixel
+'   spacing, not enhanced products); plane not
+'   used (always ground plane).
+'   axis (optical): ALONG_TRACK, ACROSS_TRACK.
+' end note
+' !endif
+
+class TargetProfile {
+  +serviceArea : ServiceArea [0..*]
+  +timeOfInterest : TimePeriod
+  .. requested area travels as Product.place[role=requestedAoi] ..
+  +targetGeometryType : TargetGeometryType [1..*] *
+  +targetAreaMin : Decimal <<km2>> *
+  +targetAreaMax : Decimal <<km2>> *
+  +clippingSupported : Boolean *
+  +minCoverageFraction : Decimal *
+}
+
+class ServiceArea <<valueType>> {
+  +area : GeoJSON *
+  +coverageType : CoverageType *
+  +restrictionBasis : RestrictionBasis *
+  +note : String
+}
+
+class TimePeriod <<valueType>> {
+  +startDateTime : DateTime
+  +endDateTime : DateTime
+}
+
+class DeliveryProfile {
+  +fileFormat : FileFormatSpec [1..*] *
+  +volumeMinGB : Decimal *
+  +volumeMaxGB : Decimal *
+  +maxBandFileSize : Decimal <<GB>> *
+  +deliveryChannel : DeliveryChannel [1..*] *
+  +ogcService : OgcService [0..*]
+  +multiSceneDelivery : MultiSceneDelivery [1..*] *
+}
+
+class FileFormatSpec <<valueType>> {
+  +format : FileFormat *
+  +metadataFormat : MetadataStandard *
+  +metadataExtensions : String [0..*]
+  +deprecated : Boolean
+}
+
+class AssetLayer <<valueType>> {
+  +role : AssetRole *
+  +presence : AssetPresence *
+}
+
+' !if $SHOW_NOTES
+' note right of AssetLayer
+'   TODO: optical AssetRole values (STAC roles),
+'   added to the SAR values.
+'   Image: reflectance, radiance, temperature,
+'   visual, pan.
+'   Validity masks: data-mask (no-data),
+'   cloud, cloud-shadow, haze, snow-ice,
+'   water-mask, saturation, terrain-shadow,
+'   terrain-occlusion, sun-glint, defective-pixel.
+'   Geometry: sun-angles, view-angles, rpc.
+'   Composites: source-date, source-scene,
+'   observation-count.
+'   Masks may use a different grid than the image.
+' end note
+' !endif
+
+' =============================================================
+' ASSOCIATIONS — order matters for the layout
+' =============================================================
+
+EoProductSpecification "1" *-up- "1" LicensingProfile
+EoProductSpecification "1" *-up- "0..1" CompositeProfile
+EoProductSpecification "1" *-up- "0..1" QualityProfile
+EoProductSpecification "1" *-up- "1" ProcessingProfile
+EoProductSpecification "1" *-up- "1" RevisitProfile
+EoProductSpecification "1" *-up- "1..2" AccessProfile
+EoProductSpecification "1" *-- "1" SensorProfile
+EoProductSpecification "1" *-- "1" AcquisitionProfile
+EoProductSpecification "1" *-- "1..*" Resolution : one or more per axis (optical: per band set) >
+EoProductSpecification "1" *-- "1" TargetProfile
+EoProductSpecification "1" *-- "1" DeliveryProfile
+
+SensorProfile <|-- SarSensorProfile
+SensorProfile <|-- OpticalSensorProfile
+OpticalSensorProfile "1" *-- "0..*" SpectralBand : one per band >
+
+AcquisitionProfile <|-- SarAcquisitionProfile
+AcquisitionProfile <|-- OpticalAcquisitionProfile
+AcquisitionProfile "1" *-- "1" CoverageGeometry
+CoverageGeometry <|-- SwathCoverage
+CoverageGeometry <|-- SceneCoverage
+
+TargetProfile "1" *-- "0..*" ServiceArea : declared reach >
+TargetProfile "1" *-- "0..1" TimePeriod : timeOfInterest >
+
+DeliveryProfile "1" *-- "1..*" FileFormatSpec : one per format pairing >
+DeliveryProfile "1" *-- "1..*" AssetLayer : one per layer >
+
+@enduml
