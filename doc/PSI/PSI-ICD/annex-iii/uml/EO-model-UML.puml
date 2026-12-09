@@ -1,8 +1,6 @@
-@startuml EO_ProductSpecification_v02_EN
+@startuml EO_ProductSpecification_EN
 ' =============================================================
 ' EO Product Specification (SAR and optical) — TM Forum model
-' Version 0.2 — merge of SAR-model-UML.puml (v0.2) and
-' Optical-model-UML-EN_DO_v0.11.puml
 '
 ' Companion documents:
 '   SAR-technical-specification.md      — class and attribute reference (SAR)
@@ -25,8 +23,8 @@
 ' It is in the technical specification, column "Role"
 ' (D seller, C buyer, O output only).
 '
-' Detail diagrams: EO-model-UML_v0.2_access.puml,
-' EO-model-UML_v0.2_processing.puml, EO-model-UML_v0.2_quality.puml.
+' Detail diagrams: EO-model-UML_access.puml,
+' EO-model-UML_processing.puml, EO-model-UML_quality.puml.
 '
 ' Layout: the small profiles sit above the root (-up-), the
 ' profiles with subclasses below it. The declaration order of
@@ -153,7 +151,7 @@ class QualityProfile
 ' note right of QualityProfile
 '   Detail (qualifiers, radiometric, geometric,
 '   interpretability quality):
-'   EO-model-UML_v0.2_quality.puml
+'   EO-model-UML_quality.puml
 ' end note
 ' !endif
 
@@ -162,7 +160,7 @@ abstract class ProcessingProfile
 ' !if $SHOW_NOTES
 ' note right of ProcessingProfile
 '   Detail (SAR and optical processing):
-'   EO-model-UML_v0.2_processing.puml
+'   EO-model-UML_processing.puml
 ' end note
 ' !endif
 
@@ -189,7 +187,7 @@ abstract class AccessProfile
 ' note right of AccessProfile
 '   Detail (access, acquisition patterns,
 '   member constraints):
-'   EO-model-UML_v0.2_access.puml
+'   EO-model-UML_access.puml
 ' end note
 ' !endif
 
@@ -266,16 +264,12 @@ class SpectralBand <<valueType>> {
 abstract class AcquisitionProfile {
   +collectionStrategy : CollectionStrategy *
   +incidenceAngle : AngleRange *
-  +incidenceAngleVariation : Decimal <<deg>>
   +offNadirAngle : AngleRange *
   +orbitDirection : OrbitDirection [1..*] *
 }
 
 ' !if $SHOW_NOTES
 ' note right of AcquisitionProfile
-'   incidenceAngleVariation: spread within one
-'   image. Mandatory when sensorType = SAR
-'   (as in SAR v0.2); optional for optical.
 '   offNadirAngle: angle at the sensor between
 '   nadir and the line of sight (STAC
 '   view:off_nadir). Replaces SAR lookAngle
@@ -290,6 +284,7 @@ abstract class AcquisitionProfile {
 ' !endif
 
 class SarAcquisitionProfile {
+  +incidenceAngleVariation : Decimal <<deg>>
   +observationDirection : ObservationDirection [1..*] *
   +squintAngleMax : Decimal <<deg>>
   +illuminationTime : Duration *

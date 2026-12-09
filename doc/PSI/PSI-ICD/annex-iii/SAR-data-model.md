@@ -1,10 +1,11 @@
 =begin
 
-# SAR Data Model
+# EO Data Model (SAR and optical)
 
 **Version 0.2**
 **Companion files:** `SAR-technical-specification.md` ·
-`SAR-model-UML.puml`
+`uml/EO-model-UML.puml` · `uml/EO-model-UML_access.puml` ·
+`uml/EO-model-UML_processing.puml` · `uml/EO-model-UML_quality.puml`
 
 ---
 
@@ -21,6 +22,25 @@ state**: what each class and attribute means. This chapter holds the **reasons**
 why something is modelled one way rather than another, and what would go wrong
 under a different choice.
 
+## One model for SAR and optical
+
+**Shared where the meaning is shared, split where it is not.** SAR and optical
+products are described by one specification. Most of it is common: access,
+acquisition patterns, revisit, target, coverage, delivery, licensing. Where a
+class holds both shared and sensor-specific attributes, a base class holds the
+shared fields and `Sar*` or `Optical*` subclasses hold the sensor-specific ones.
+`sensorType` selects the applicable subclass — the same mechanism as `accessMode`
+and `patternType`. `GeometricQuality` and `InterpretabilityQuality` have only a
+SAR subclass; optical products use their concrete base classes. A configuration
+mixing radar looks with an atmospheric correction is then **inexpressible**, not
+merely forbidden.
+
+**What the specification does not hold.** Some values are only known once a
+sample exists — observation time, the actual angles, the CRS of a sample, the
+processing chain version. They are marked `O` (output) in the technical
+specification and travel in the metadata of the sample, not in the
+specification: a buyer cannot filter products on them.
+
 ## Class index
 
 [AccessProfile](#accessprofile) ·
@@ -30,9 +50,11 @@ under a different choice.
 [CompositeProfile](#compositeprofile) ·
 [CoverageGeometry](#coveragegeometry) ·
 [DeliveryProfile](#deliveryprofile) ·
+[EoProductSpecification](#eoproductspecification) ·
 [GcpSet](#gcpset) ·
 [GeolocationAccuracy](#geolocationaccuracy) ·
 [GeometricQuality](#geometricquality) ·
+[InterpretabilityQuality](#interpretabilityquality) ·
 [LicensingProfile](#licensingprofile) ·
 [MemberConstraint](#memberconstraint) ·
 [ProcessingProfile](#processingprofile) ·
@@ -41,7 +63,6 @@ under a different choice.
 [RadiometricQuality](#radiometricquality) ·
 [Resolution](#resolution) ·
 [RevisitProfile](#revisitprofile) ·
-[SarProductSpecification](#sarproductspecification) ·
 [SceneReference](#scenereference) ·
 [SensorProfile](#sensorprofile) ·
 [ServiceCommitment](#servicecommitment) ·
@@ -107,6 +128,7 @@ where the images are taken anyway, without the buyer's involvement.
 | Subtype | What it carries | What the buyer gets |
 |---|---|---|
 | `SingleAcquisition` | retask after a failed acquisition | one image within a window |
+| `StereoAcquisition` | number of viewpoints, pass mode, convergence angle | two or three images of one target from different viewpoints |
 | `RecurringAcquisition` | cadence, repetition count, iteration failure policy, conditions between members | *n* images in a rhythm |
 | `ContinuousAcquisition` | coverage period | whatever can be acquired within the period |
 
@@ -128,6 +150,22 @@ Proof that the axes are independent: all four combinations occur in the market �
 one image for one invoice, one image on a monthly subscription, twelve images
 paid up front, twelve images with a monthly invoice.
 
+**`StereoAcquisition` is a subtype, although an interferometric pair is not.** An
+interferometric pair is a recurring order with a cadence equal to the repeat
+cycle plus a condition between its members, so it lives in
+`RecurringAcquisition` and `MemberConstraint`. A stereo pair is not a series: an
+agile satellite images it in one pass, and its defining parameters — the number
+of viewpoints and the angle between them — have no counterpart in cadence or
+repetition count. Forcing it into `RecurringAcquisition` would leave cadence
+meaningless and put the convergence angle into a class about conditions between
+the members of a series.
+
+**`convergenceAngle` is the full angle** between the lines of sight, not the half
+angle from the bisector that some providers quote. For three viewpoints, the
+model uses the two extreme views. For symmetric geometry at equal height only,
+the base-to-height ratio follows as B/H = 2 · tan(angle / 2). The extreme-view
+convention and this geometry rule are local model choices (`NV`).
+
 ## AcquisitionProfile
 
 **`observationDirection` is geometry, not instrument physics.** It says to which
@@ -138,21 +176,27 @@ layover fall. The two belong side by side, and the ordering chain treats them
 that way: a candidate pass is described by both, and an order books both per
 pass.
 
-It used to sit in `SensorProfile`, a position inherited from the `SarInstrument`
-class of the earlier `SAR-L1-L3` model, where it was read as a property of the
-radar. When that class was split it went with the physics — band, bandwidth,
-polarisation — rather than with the geometry. The test that settles it is who
-chooses it and how often: nobody chooses a frequency band per pass, but a
-left-looking or right-looking acquisition is chosen exactly the way an ascending
-or descending one is. A field that varies per pass does not belong in the class
-whose other fields never do.
+**`incidenceAngleVariation` is a mandatory SAR attribute in `SarAcquisitionProfile`.**
+It describes how much the incidence angle changes between the near and far edges
+of one radar image, which affects radiometry across the swath. This differs from
+`incidenceAngle`, which specifies the orderable range. For a steerable sensor,
+the variation depends on the chosen angle, so the declared value is the maximum
+over the orderable range.
 
-**`incidenceAngleVariation` is not the orderable range.** `incidenceAngle` says
-which angles can be ordered; `incidenceAngleVariation` says how much the angle
-changes between the near and the far edge of one image. For a steerable sensor
-the second depends on the angle chosen, so the value given is the maximum over
-the orderable range — the figure a buyer has to plan for, because it decides how
-uneven the radiometry across one scene can be.
+**Off-nadir angle and look angle describe the same quantity:** the angle between
+nadir and the line of sight, measured at the satellite. Optical providers and
+STAC (`view:off_nadir`) call it off-nadir; Capella calls it look angle.
+`offNadirAngle` lets a buyer filter SAR and optical products on the same quantity.
+Converting it to `incidenceAngle` requires a geometric model.
+
+**The optical fields describe viewing and scene conditions.** `viewingAzimuth`
+and `sunAzimuth` are bearings from the ground point, clockwise from true north,
+following STAC. Sun elevation and azimuth are ranges a buyer can filter on, rather
+than a local time of day: the sun angles are what decides illumination and
+shadows, while the same local time gives different angles over the year and
+across latitudes. `cloudCoverMax` is the **observed** cloud cover over the
+requested area, an acceptance threshold — not over the whole scene, which may be
+mostly outside the area, and not a forecast.
 
 ## AssetLayer
 
@@ -174,26 +218,22 @@ nonsense to be declared — `covmat` as `THRESHOLD` for NRB, which it never is. 
 dependency is therefore **a mapping table in the documentation plus a validation
 rule**, not an attribute.
 
-**A consequence the previous model could not carry:** a layer required by the
-standard but delivered only on request **does not satisfy conformance**. A
-product offering `local-incidence-angle` as optional is not CEOS ARD Threshold
-conformant, even if the catalogue says it is.
-
 **Limit of the construct.** Layer selection is binary. The buyer can say "I want
 the incidence angle map", but not "at a different resolution" or "in a different
 format". No such case was found at the vendors reviewed, so it is not modelled —
 but if one appeared, `AssetLayer` would have to become a configurable object
 rather than merely a selectable one.
 
-## CompositeProfile
+**Optical products ship validity masks.** Cloud, cloud shadow, haze, snow,
+water, saturation, terrain shadow, sun glint and defective pixels each get their
+own role, because a buyer selects them independently and an algorithm reads them
+independently. A mask may come on a coarser grid than the image; the role says
+what the layer contains, not how it is sampled. In `OpticalProcessingProfile`,
+`cloudMask` identifies the delivered mask product and `cloudMaskAlgorithm` names
+its underlying algorithm where disclosed. Both are optional open strings; the
+mask itself is an `AssetLayer`.
 
-**What the composite does not carry: the variable.** `geophysicalVariable` used to
-sit here, and could therefore be stated only at L3. An L2 product — an ocean wind
-field — carries a geophysical variable as much as a backscatter composite does,
-and had nowhere to say which. The variable is a property of the product, present
-exactly when `dataType = GEOPHYSICAL`, so it sits on the root. This class
-keeps what is specific to compositing: aggregation period, grid, gap filling, the
-minimum number of source acquisitions.
+## CompositeProfile
 
 **`normalizedIncidenceAngle` — for backscatter only, and usually not even then.**
 Backscatter depends on incidence angle, so acquisitions from different
@@ -206,18 +246,44 @@ terrain-flattened gamma0 (`backscatterConvention = gamma0` with
 normalisation. The failure is a backscatter composite with neither, and whether
 the field should then be mandatory is left open.
 
+**Present whenever captures are combined, not only at L3.** The earlier rule tied
+the class to `processingLevel = L3`, following the NASA EOSDIS definition of L3
+as a gridded summary. Nothing in the structure needs that restriction. A
+single-date optical mosaic combines several captures as much as a monthly
+composite does, and needs the same statements: grid, how a cell is chosen, how
+gaps are filled. `temporalAggregation = SINGLE_DATE` marks the mosaic.
+
+**The line between processing and compositing.** What is done to one acquisition
+is processing; what is done to combine several is compositing. BRDF correction
+normalises one scene for its view and sun geometry, so it is in
+`OpticalProcessingProfile`; colour balancing across seamlines
+(`radiometricBalancing`) describes adjustment between scenes, so it is here.
+`NONE` means no balancing; an analytical mosaic may still be radiometrically
+normalised.
+
+**The optical compositing method records the declared operation.** Its domain is
+`MEDIAN`, `MEAN` or `OTHER`; the model does not infer a more specific pixel
+selection algorithm. `minSourceAcquisitions` is mandatory for SAR and
+inapplicable to optical products. A delivered observation-count layer reports
+counts; it does not establish a guaranteed minimum.
+
+**`aggregationPeriod` is mandatory only under `CUSTOM`.** Every other value of
+`temporalAggregation` already names its period, and a mosaic has none. The
+technical specification always said so; the earlier diagram marked the field
+mandatory throughout.
+
 ## CoverageGeometry
 
 **Subtype selector: `collectionStrategy`.**
 
 | Values | Subtype |
 |---|---|
-| `SPOTLIGHT`, `SLIDING_SPOTLIGHT` | `SceneCoverage` |
-| `STRIPMAP`, `PARALLEL_STRIPMAP`, `SCANSAR`, `TOPSAR` | `SwathCoverage` |
+| `SPOTLIGHT`, `SLIDING_SPOTLIGHT`, `FRAME` | `SceneCoverage` |
+| `STRIPMAP`, `PARALLEL_STRIPMAP`, `SCANSAR`, `TOPSAR`, `PUSHBROOM`, `CONICAL_SCAN`, `WHISKBROOM` | `SwathCoverage` |
 
 Table: CoverageGeometry subtypes by collection strategy. {#tbl:sar-coverage-subtypes}
 
-The notion of a *swath* **does not exist** in scene modes — the radar does not
+For SAR, the notion of a *swath* **does not exist** in scene modes — the radar does not
 sweep a strip, it stares at one point while rotating the beam. Conversely, in
 swath modes there is no "scene" of fixed dimensions; there is a strip from which
 pieces are cut. These are therefore not two sets of the same fields under
@@ -233,6 +299,14 @@ bounded by `TargetProfile`. The field must not be used for area-based pricing.
 market values** (Sentinel-1 IW 250 km, EW 400 km; Capella and ICEYE strip
 lengths), not published limits.
 
+**Optical collection strategies are `PUSHBROOM`, `FRAME`, `CONICAL_SCAN` and
+`WHISKBROOM`.** `FRAME` selects `SceneCoverage`; the three scanning strategies
+select `SwathCoverage`. For optical products, `collectionStrategy` must match
+`OpticalSensorProfile.imagingPrinciple`. Delivering a scene cut from a scanned
+strip does not change the acquisition subtype. `subSwathCount` is a radar
+quantity and mandatory for SAR only. Coverage dimension ranges remain
+SAR-derived estimates pending validation for optical products.
+
 ## DeliveryProfile
 
 `volumeMinGB`/`MaxGB` is a range for the **full acquisition**, not for a cut-out.
@@ -247,8 +321,8 @@ separate products or one seamless mosaic. A buyer building a time series takes
 **`ogcService` — four services that are not equivalent.** `WMS` and `WMTS` return
 **a picture**; `WCS` returns **values**. A product served only over WMS is for
 looking at, not for computing on: pixel values are inaccessible, so
-`radiometricCalibrationApplied` and `backscatterConvention` become descriptive
-rather than usable.
+`radiometricCalibrationApplied` and `backscatterConvention` — or, for optical,
+`radiometricQuantity` — become descriptive rather than usable.
 
 **`metadataExtensions` belongs to the format pairing.** Formats are declared as
 `FileFormatSpec` pairings — a raster format with the metadata standard that comes
@@ -258,6 +332,99 @@ proprietary XML has two pairings, not four combinations. The populated extension
 beside the pairings could not say which of them it described, and against a
 proprietary XML it means nothing at all; so the list sits inside the pairing and
 is allowed only where the standard is STAC.
+
+## EoProductSpecification
+
+### `productType` is a classifier, not a subtype selector
+
+The distinction is easy to blur and worth keeping sharp:
+
+| | What it does | Examples in the model |
+|---|---|---|
+| **subtype selector** | splits into **disjoint** attribute sets carried by subclasses | `sensorType`, `accessMode`, `collectionStrategy`, `patternType` |
+| **classifier** | creates no subclasses; makes some attributes inapplicable, but the sets **overlap heavily** | `productType` |
+
+Table: Classifier versus subtype selector. {#tbl:sar-classifier-vs-selector}
+
+`SLC` and `GRD` share most of their attributes. The difference is that some apply
+to one and not the other, and vice versa. That is an inapplicability rule, not a
+structural split, so subtypes would be the wrong tool here: they would duplicate
+eighty per cent of the fields.
+
+### `sensorType` is a subtype selector
+
+It used to be a field with a single permitted value, kept as an extension point
+towards an optical model. With the optical model in place it selects the `Sar*` or
+`Optical*` subclass wherever a class has them — see
+[One model for SAR and optical](#one-model-for-sar-and-optical).
+
+### Three fields dependent on `productType`
+
+For SAR, `dataType`, `processingLevel` and `processingProfile.geometryProjection` are
+**set by the vendor**, but their values follow from `productType`. The mapping
+exists for SAR. `dataType` — complex versus
+detected — is a radar distinction and mandatory for SAR only. They are not computed by the system — the
+vendor enters them deliberately, and the validation layer checks consistency. The
+mapping is in the technical specification.
+
+For optical products, a second ProductType table defines `DN`, `DN_ORTHO`,
+`TOAR`, `TOAR_ORTHO`, `SR`, `SR_ORTHO` and `VISUAL_ORTHO`.
+`SR` means surface reflectance. The types fix `radiometricQuantity`, including `VISUAL` for `VISUAL_ORTHO`;
+the suffix specifies whether the output is orthorectified. Panchromatic is
+described by the delivered bands and does not create another product type.
+Optical processing levels use a local normalization: `DN` is `L1A`, `TOAR` is
+`L1B`, orthorectified DN/TOA radiance and visual products are `L1C`, and surface
+reflectance products are `L2`. These assignments are `NV` model
+conventions, not universal equivalents of provider levels. Geometry and
+terrain handling are constrained as described below.
+
+> [!IMPORTANT]
+> **There is no `phasePreserved` field, deliberately.** It would be `true`
+> exactly when `dataType ∈ {COMPLEX, PHASE_HISTORY}`, so it would **carry no
+> information beyond `dataType`**. The temptation is real — phase preservation is
+> the most consequential property of a SAR product and there is an urge to make it
+> visible directly — but every field dependent on another is a place where the two
+> can drift apart. The physical fact is documented in the `ProductType` table, and
+> the interferometry rule refers to `dataType`.
+
+### `geophysicalVariable` on the root
+Which variable a geophysical product carries is a property of the product, not
+of compositing. For SAR, it sits on the root, present exactly when `dataType = GEOPHYSICAL`, so that an L2 product — an ocean wind field — can state its variable as
+well as an L3 composite can. Kept inside `CompositeProfile`, it was reachable only
+at L3.
+
+For the currently defined optical image product types, `geophysicalVariable`
+is not applicable (`NV` scope rule). Derived optical variables are deferred
+to a future extension. Surface reflectance remains a `radiometricQuantity`
+value and does not populate this field.
+
+### Identity labels
+
+**`resolutionClass` (F/H/M).** Without it the model **does not distinguish S1
+`IW_GRDH` from `IW_GRDM`** — both are `productType = GRD` and differ only in
+numbers. Yet the class letter is in the file name, in the collection identifier
+and in the ESA catalogue, i.e. in the **identity of the product**. A buyer filters
+on "GRDH", not on "20 m".
+
+**`copernicusCMClass` (VHR1/VHR2).** The only **cross-vendor** resolution-class
+vocabulary found — every other label of this kind is internal to a single
+mission. **Source status: unverified.** ICEYE gives mode assignments; ESA does not
+publish the thresholds. The field is a label quoted from the vendor, not a
+checkable claim.
+
+**`systematicProduction`.** Whether the product is generated for **every**
+acquisition or only on demand. ESA generates GRD systematically, but SLC **only
+for selected modes and areas**. Without this field, `archiveDepthFrom =
+2014-10-03` suggests everything from that date is in the archive — and a buyer
+planning an SLC time series over Africa would discover otherwise only when
+querying the catalogue.
+
+### Platform identity
+
+`constellation`, `platform` and `instrument` follow STAC common metadata. They let
+a buyer filter on a specific mission, which the other fields do not; an empty
+`platform` means any spacecraft of the constellation. Whether they belong in the
+specification is not decided yet.
 
 ## GcpSet
 
@@ -283,6 +450,11 @@ which kinds it accepts (`gcpTypeAccepted`), the submitted set says which it
 contains (`pointType`), and a business rule checks one against the other. No vendor reviewed
 publishes this condition; it is recorded because the better accuracy physically
 depends on it, not because anyone's terms state it.
+
+**SAR only.** The buyer-supplied control points sit in `SarGeometricQuality`. No
+established practice was found for submitting control points to optical providers
+in a form that allows automatic processing; providers refine geolocation against
+their own internal control points, which the model does not describe.
 
 ## GeolocationAccuracy
 
@@ -320,6 +492,10 @@ same**. The first: "we have a number, we do not know which statistic it
 represents." The second: "we do not know whether it is a design value or a
 measurement." The Capella figure is both.
 
+**`ephemerisClass` is mandatory for SAR only.** Radar geolocation is dominated by
+orbit knowledge, so the ephemeris class decides the figure. Optical geolocation is
+dominated by attitude knowledge, and the figure states the result.
+
 ## GeometricQuality
 
 PSLR and ISLR are given **separately for range and azimuth**, as in the ESA
@@ -335,6 +511,26 @@ PSLR without a stated function is unverifiable.
 `channelCoRegistrationAccuracy` is **a precondition of polarimetry**: with
 channels offset by half a pixel, channel ratios are worthless. The field is
 meaningful only when `polarizationMode ≠ SINGLE`.
+
+**A SAR subclass and no optical one.** Side lobes and buyer-supplied control points
+are SAR constructs and sit in `SarGeometricQuality`. Optical products have no
+geometric figure of their own beyond geolocation and co-registration, so they
+use the base class. For them `channelCoRegistrationAccuracy` is the offset between
+spectral bands — the precondition of every band ratio, as polarimetry is for SAR.
+
+## InterpretabilityQuality
+
+**One `niirs` field with a scale.** The National Imagery Interpretability Rating
+Scale is published as separate scales — visible, infrared, multispectral and
+radar. The radar scale is what the SAR model called `rniirs`. One field with
+`niirsScale` lets a buyer filter on interpretability across sensors, while the
+scale keeps figures on different scales from being compared as if they were one.
+
+**Optical products use the base class directly.** `InterpretabilityQuality` is
+concrete and carries optional `niirs` and `niirsScale`; the scale is required
+whenever a NIIRS value is supplied. This records the declared interpretability
+rating alongside the native sampling in `Resolution`. SAR products use
+`SarInterpretabilityQuality`, which adds `informationDensity`.
 
 ## LicensingProfile
 
@@ -489,12 +685,42 @@ constellation** — `repeatCycle`, `orbitTubeDiameter` — rather than as things
 buyer sets. This class states them from the order side, which is a position taken
 by this model and not a reading of anyone's price list.
 
+**The optical case is change detection.** A series for change detection is only
+useful if its members look alike: a different viewing angle displaces buildings
+and relief, a different sun angle moves shadows, and both show up as changes that
+did not happen. `OpticalMemberConstraint` bounds both, pair-wise under the same
+`pairingScheme`.
+
+**Angles between directions, not differences of angles.** The obvious form —
+maximum differences in off-nadir angle, viewing azimuth, sun elevation and sun
+azimuth — misleads. Near nadir the viewing azimuth is meaningless: two images
+taken 2° off nadir from opposite sides look alike, yet fail any azimuth limit.
+At a high sun a large difference in sun azimuth barely changes the shadows. The
+angle between the two lines of sight (`convergenceAngleMax`) and the angle
+between the two sun directions (`sunDirectionSeparationMax`) are the quantities
+that cause the false changes, and the seller computes them from the angles it
+already has. `convergenceAngleMax` is the same quantity as the stereo
+`convergenceAngle`: stereo wants it large, change detection small.
+
+**`sameTrack` stays shared.** For systematic optical missions with a fixed ground
+track (path/row, relative orbit) the same track gives comparable viewing geometry;
+agile satellites do not set it. No relative co-registration bound was added: it is a
+property of the delivered stack, and no provider was found to offer it as an
+orderable condition.
+
+The reviewed sources did not confirm these optical bounds as orderable
+parameters. Both the attributes and their domains remain inferred model
+proposals (`NV`); the review does not establish their availability across vendors.
+
 ## ProcessingProfile
 
 **`ardFamily` declares CEOS ARD conformance.** This is one of the few claims
 about an EO product that is **checkable against a published document** — which is
 why `ardSpecVersion` is mandatory: conformance to version 1.2 and to 1.3.1 are
-two different claims.
+two different claims. The optical vocabulary includes `SR`, `ST`, `AR`,
+`NLSR` and `SBT` (`NV`, pending verification against CEOS specifications).
+A product type or radiometric quantity does not establish ARD conformance.
+Optical conformance criteria and required-role mappings remain open.
 
 **`pixelScale` is the only field in the model whose absence fails silently.** The
 same backscatter value may arrive as linear power, amplitude (square root) or
@@ -521,7 +747,8 @@ model: Min = Max for a fixed number of looks, a range where the seller selects i
 per image. Capella chooses azimuth looks adaptively to bring azimuth resolution
 near to ground range resolution and publishes ranges such as 9 to 10.
 
-**`geometryProjection` follows from `productType`; `terrainHandling` does not.**
+**For SAR, `productType` fixes geometry for the image types listed below and
+restricts terrain handling to a permitted set.**
 The geometry is fully determined: SSC, SLC and CPHD sit in slant range, SGC, MGD
 and GRD in ground range, GEC, GTC and RTC are map-projected. A mismatch is an
 error, and a business rule checks it. Terrain handling is **not** determined, because vendors
@@ -530,9 +757,68 @@ ellipsoid, Sentinel-1 GRD uses an azimuth-varying height, Capella GEC a single
 scene height. The rule therefore fixes a **permitted set** per product type rather
 than a value, and the field stays: it is what tells two GRDs apart.
 
+**For optical products, `productType` restricts geometry and terrain handling
+to permitted pairs.** `DN`, `TOAR` and `SR` permit either `SENSOR_GEOMETRY` with
+`NONE`, or `MAP_PROJECTED` with `ELLIPSOID_SCENE_HEIGHT`. Every `*_ORTHO` type
+requires `MAP_PROJECTED` with `DEM_GEOMETRIC` or `DEM_RADIOMETRIC`. Thus
+non-orthorectified does not necessarily mean sensor geometry: an image can be
+projected to a reference height without correcting terrain displacement.
+Two offerings can share a product code while differing in permitted terrain
+treatment. `MAP_PROJECTED` requires the projection family and EPSG code;
+`DEM_*` requires an elevation model. The optical mapping is an `NV` model
+constraint and is tabulated in the technical specification.
+
 Geometry and terrain are deliberately kept out of the rule for complex products, which covers only looks and ENL. Tying them to `dataType = COMPLEX`
 assumed every complex product is in slant range, and so ruled out SGC — complex,
 in ground range.
+
+**What both sensor types share.** Geometry projection, terrain handling, elevation
+model and map projection, the pixel encoding and the conformance claims mean the
+same for SAR and optical and sit in the base class. So do three fields first
+written for optical that apply to a geocoded radar product as well: whether a
+pixel is an area or a point (`pixelSamplingInterpretation`), how values were
+resampled onto the output grid (`resamplingMethod`), and the fill value
+(`noDataValue`). Pixel spacing does not move: in a radar product that is not
+map-projected the axes really are range and azimuth.
+
+**`radiometricQuantity` is the optical counterpart of `backscatterConvention`.**
+Both describe how to interpret pixel values, so they stay two fields with
+sensor-specific vocabularies. The optical field identifies the quantity; the
+SAR field primarily identifies the reference-area normalization of backscatter.
+`DN` has no declared physical calibration. Physical optical quantities use
+per-band scale and offset where needed. `VISUAL` denotes display-oriented
+colour and brightness values, with no implied linear conversion to radiance,
+reflectance or temperature. `NV` the `VISUAL` value and its mapping from
+`VISUAL_ORTHO` are local modeling conventions.
+
+**The pixel quantity and atmospheric correction method are described separately.**
+For optical products, `productType` identifies the product category, while
+`radiometricQuantity` states what the pixel values represent, such as
+top-of-atmosphere radiance or surface reflectance. If the provider discloses the
+atmospheric correction method, `atmosphericCorrectionMethod` records its name
+and version as free text, such as `6SV2.1` or `ISOFIT v2.9.5`. An omitted method
+means it is unspecified, not that no correction was applied.
+
+**BRDF correction separates application from output convention.**
+`brdfCorrection` states `NONE`, `APPLIED` or `UNSPECIFIED`: no correction was
+applied, correction was applied, or the provider has not disclosed whether it was
+applied.
+`brdfOutputConvention` optionally names the disclosed output convention, such as
+`NBAR`, and applies only when correction is `APPLIED`. An output convention does
+not identify the correction algorithm.
+
+**A mask product and its algorithm are separate disclosures.** `cloudMask`
+optionally names the delivered product, such as `UDM2`, while
+`cloudMaskAlgorithm` optionally records its disclosed algorithm. Both have open
+string domains; an undisclosed algorithm is omitted. Delivery of the mask itself
+is described by `AssetLayer`.
+
+**Three resolutions that are not one.** The ground sampling distance is the native
+sampling of the instrument and lives in `Resolution`; the pixel spacing is the
+grid the product is delivered on and lives here; how sharp the image is lives in
+the interpretability figures. Upsampling changes the second, not the first or the
+third — which is why `resolutionEnhancement` states whether the product is
+delivered finer than the native sampling.
 
 ## QualityProfile
 
@@ -577,6 +863,12 @@ conditions**: the first depends on incidence angle, the second on ephemeris clas
 and control points, the third is a qualitative assessment. A flat table forced
 the reader through twenty fields with no indication of which ones relate to which.
 
+**Two validity ranges, one per sensor type.** SAR quality figures vary with the
+incidence angle — the noise floor, for one — while optical figures vary with the
+off-nadir angle. `qualityValidIncidence` and `qualityValidOffNadir` each state the
+range for one sensor type. A single field would need a second one saying which
+angle it means.
+
 ## RadiometricFigure
 
 **A confidence qualifier as structure.** Two ESA sources give the same quantity:
@@ -594,6 +886,11 @@ without the multiplier concludes a threefold improvement, which is wrong.
 
 Hence the multiplier as an **inseparable part of the value**, not a separate
 field beside it.
+
+**The unit follows the sensor type.** SAR states radiometric accuracy in decibels,
+optical providers in percent. Each community uses one unit only, so the unit is
+fixed by `sensorType` instead of being a field: a field would add a choice without
+adding information.
 
 ## RadiometricQuality
 
@@ -616,6 +913,13 @@ The 10 dB gap between DTAR and PTAR shows these are **not alternative names for
 the same thing**. All four fields are therefore optional `[0..1]` — a vendor
 fills in whichever they publish. A `convention` field alongside two fields would
 force the buyer to know both conventions in order to read the number.
+
+**Optical noise figures carry their reference conditions.** `snr` and `nedt` are
+optional lists of figures per band set. When an SNR figure is supplied,
+`SnrFigure.referenceRadiance` is mandatory; a thermal NEdT figure requires
+`NedtFigure.referenceTemperature`. The figure structures, domains, band grouping
+and reference requirements remain model proposals (`NV`): the repository review
+did not establish numerical vendor figures with these reference conditions.
 
 ## Resolution
 
@@ -664,6 +968,14 @@ entry at its own angle. The angle identifies the beam, so no beam field is
 needed, and there is no upper limit on entries per axis. Without this a set of
 figures looks exactly like a single uncertain one.
 
+**Optical: per band, native sampling, ground plane.** Optical figures differ by
+band — a panchromatic band is typically four times finer than the multispectral
+ones — so each entry names its bands. The figure is the native ground sampling
+distance at the stated off-nadir range, not the delivered pixel spacing and not an
+upsampled product. Optical figures are always in the ground plane, so `plane`
+applies to SAR only; `averagedOverOrbits` likewise follows the ESA radar
+convention and is mandatory for SAR only.
+
 ## RevisitProfile
 
 **Revisit is not the repeat cycle.**
@@ -689,67 +1001,8 @@ angles in an offering **lengthens actual revisit**. Without a reference latitude
 a **diameter** (Sentinel-1: 120 m RMS). The previous name systematically doubled
 the interpretation of the same number.
 
-## SarProductSpecification
-
-### `productType` is a classifier, not a subtype selector
-
-The distinction is easy to blur and worth keeping sharp:
-
-| | What it does | Examples in the model |
-|---|---|---|
-| **subtype selector** | splits into **disjoint** attribute sets carried by subclasses | `accessMode`, `collectionStrategy`, `patternType` |
-| **classifier** | creates no subclasses; makes some attributes inapplicable, but the sets **overlap heavily** | `productType` |
-
-Table: Classifier versus subtype selector. {#tbl:sar-classifier-vs-selector}
-
-`SLC` and `GRD` share most of their attributes. The difference is that some apply
-to one and not the other, and vice versa. That is an inapplicability rule, not a
-structural split, so subtypes would be the wrong tool here: they would duplicate
-eighty per cent of the fields.
-
-### Three fields dependent on `productType`
-
-`dataType`, `processingLevel` and `processingProfile.geometryProjection` are
-**set by the vendor**, but their values follow from `productType`. They are not computed by the system — the
-vendor enters them deliberately, and the validation layer checks consistency. The
-mapping is in the technical specification.
-
-> [!IMPORTANT]
-> **There is no `phasePreserved` field, deliberately.** It would be `true`
-> exactly when `dataType ∈ {COMPLEX, PHASE_HISTORY}`, so it would **carry no
-> information beyond `dataType`**. The temptation is real — phase preservation is
-> the most consequential property of a SAR product and there is an urge to make it
-> visible directly — but every field dependent on another is a place where the two
-> can drift apart. The physical fact is documented in the `ProductType` table, and
-> the interferometry rule refers to `dataType`.
-
-### `geophysicalVariable` on the root
-
-Which variable a geophysical product carries is a property of the product, not
-of compositing. It sits on the root, present exactly when `dataType = GEOPHYSICAL`, so that an L2 product — an ocean wind field — can state its variable as
-well as an L3 composite can. Kept inside `CompositeProfile`, it was reachable only
-at L3.
-
-### Identity labels
-
-**`resolutionClass` (F/H/M).** Without it the model **does not distinguish S1
-`IW_GRDH` from `IW_GRDM`** — both are `productType = GRD` and differ only in
-numbers. Yet the class letter is in the file name, in the collection identifier
-and in the ESA catalogue, i.e. in the **identity of the product**. A buyer filters
-on "GRDH", not on "20 m".
-
-**`copernicusCMClass` (VHR1/VHR2).** The only **cross-vendor** resolution-class
-vocabulary found — every other label of this kind is internal to a single
-mission. **Source status: unverified.** ICEYE gives mode assignments; ESA does not
-publish the thresholds. The field is a label quoted from the vendor, not a
-checkable claim.
-
-**`systematicProduction`.** Whether the product is generated for **every**
-acquisition or only on demand. ESA generates GRD systematically, but SLC **only
-for selected modes and areas**. Without this field, `archiveDepthFrom =
-2014-10-03` suggests everything from that date is in the archive — and a buyer
-planning an SLC time series over Africa would discover otherwise only when
-querying the catalogue.
+**`orbitTubeDiameter` is a radar quantity.** It bounds the interferometric
+baseline. No optical counterpart is required.
 
 ## SceneReference
 
@@ -767,8 +1020,8 @@ identifier is required and what shape it must take.
 
 ## SensorProfile
 
-**What is left here is physics.** Band, centre frequency, bandwidth, polarisation
-and polarimetric mode are fixed by the instrument; none of them is chosen per
+**What is left here is physics.** In `SarSensorProfile`, band, centre frequency,
+bandwidth, polarisation and polarimetric mode are fixed by the instrument; none of them is chosen per
 pass. `observationDirection` used to be here as well and moved to
 `AcquisitionProfile` for exactly that reason.
 
@@ -782,6 +1035,23 @@ For the same reason a per-pass order item does not override the polarisation of
 its series — a time series whose channels change between members is not
 one series — and `MemberConstraint` needs no `samePolarization`: the order already
 guarantees it.
+
+**Optical sensor properties and spectral bands.** `OpticalSensorProfile` describes
+the instrument's spectral categories, image acquisition method and quantisation.
+Each `SpectralBand` describes one band's centre wavelength and width.
+The optional `spectralResponseRef` links to spectral response information for
+the band and sensor generation. The link can be omitted if the information is
+embedded in metadata or no URI is disclosed, although standards may still
+require the response information. The use of URIs and the number of references
+allowed are local model rules (`NV`).
+
+For hyperspectral instruments, a local fallback rule (`NV`) allows the band
+count and sampling interval to be given instead of listing every band. This
+alone does not satisfy CEOS requirements for per-band wavelength information.
+
+**Scale and offset sit with the band**, as in STAC: they convert the stored value
+into the declared `radiometricQuantity` and may differ by band. Where they change
+per scene, the values are `O`.
 
 ## ServiceCommitment
 

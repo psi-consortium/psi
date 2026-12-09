@@ -438,7 +438,7 @@ Table: MemberConstraint attributes. {#tbl:spec-memberconstraint-attributes}
 | `pairingScheme` | mandatory when any pair-wise bound is present. Under `COMMON_REFERENCE` the seller selects the reference, normally to minimise baseline spread rather than taking the first of the series. For a set of two all three values name the same pair. `CONSECUTIVE` excludes `iterationFailurePolicy = SKIP` | `NV` **constructed** — no vendor documents which pairs a bound applies to |
 | `sameTrack` | the condition `repeatCycle` and `orbitTubeDiameter` describe from the constellation side, stated here from the order side. Holds across the whole set, independent of `pairingScheme`. Optical: meaningful for systematic missions with a fixed ground track (path/row, relative orbit); agile satellites do not set it | `FV` same sources as those two attributes |
 | `temporalBaselineMax` | not allowed under `CONSECUTIVE`, where it would restate `cadenceMax`. Under `COMMON_REFERENCE` it bounds the distance in time from the reference, under `ALL_PAIRS` the span of the stack. No minimum: the smallest gap is always a consecutive one, which `cadenceMin` bounds | `NV` **constructed** |
-| `commonCoverageFractionMin` | the set counterpart of `minCoverageFraction`, which bounds each pass on its own. Independent of `pairingScheme` — a property of the whole set, not of its pairs. Optical: counts **cloud-free** area only | `NV` **constructed** |
+| `commonCoverageFractionMin` | the set counterpart of `minCoverageFraction`, which bounds each pass on its own. Independent of `pairingScheme` — a property of the whole set, not of its pairs | `NV` **constructed** |
 
 Table: MemberConstraint dependencies and provenance. {#tbl:spec-memberconstraint-dependencies}
 
@@ -692,7 +692,6 @@ Acquisition geometry. The base class holds what both sensor types share;
 |---|--|--|-|--|
 | `collectionStrategy` | enum | see [CollectionStrategy](#spec-collectionstrategy) | `D · C` | How the image is collected; subtype selector for `CoverageGeometry` |
 | `incidenceAngle` | `AngleRange` | 0 – 60° | `D · C` | Angle of the wave against vertical **on the ground** |
-| `incidenceAngleVariation` | Decimal · ° `[0..1]` | 0 – 25 | `D` | Difference between the far-range and the near-range incidence angle **within a single image**; for a steerable sensor, the maximum over the orderable range |
 | `offNadirAngle` | `AngleRange` | 0 – 60° | `D · C` | Angle between nadir and the line of sight, measured **at the satellite**. For SAR this is the look angle |
 | `orbitDirection` | enum `[1..*]` | `ASCENDING` \| `DESCENDING` | `D · C` | Pass direction |
 
@@ -702,7 +701,6 @@ Table: AcquisitionProfile attributes. {#tbl:spec-acquisitionprofile-attributes}
 |---|---|---|
 | `collectionStrategy` | selects the `CoverageGeometry` subtype; codes restricted by `sensorType`. For optical products, must match `OpticalSensorProfile.imagingPrinciple` | per-value confidence and sources: [CollectionStrategy](#spec-collectionstrategy). `NV` optical subtype mapping and equality constraint are constructed by this model |
 | `incidenceAngle` | narrowing it in an offering lengthens revisit; `qualityValidIncidence` declares the sub-range in which quality figures hold | `FV` ESA, ICEYE |
-| `incidenceAngleVariation` | mandatory when `sensorType = SAR`. Distinct from the orderable range — this is variation **across a single image**; for a steerable sensor it depends on the angle chosen | `FV` OGC `incidenceAngleVariation` |
 | `offNadirAngle` | **not convertible** to `incidenceAngle` without a geometric model including orbital altitude. Replaces the SAR `lookAngle`, which is the same angle. Optical: `qualityValidOffNadir` declares the sub-range in which quality figures hold | `FV` STAC `view:off_nadir`; Capella uses look angle; ESA and ICEYE use incidence angle |
 | `orbitDirection` | matters for multi-temporal stacks — scenes from opposite directions have different shadow geometry | `FV` STAC `sat:orbit_state` |
 
@@ -712,6 +710,7 @@ Table: AcquisitionProfile dependencies and provenance. {#tbl:spec-acquisitionpro
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|--|--|-|--|
+| `incidenceAngleVariation` | Decimal · ° | 0 – 25 | `D` | Difference between the far-range and the near-range incidence angle **within a single image**; for a steerable sensor, the maximum over the orderable range |
 | `observationDirection` | enum `[1..*]` | `LEFT` \| `RIGHT` | `D · C` | Side of the ground track, relative to the flight direction, towards which the antenna points |
 | `squintAngleMax` | Decimal · ° `[0..1]` | 0 – 45 | `D` | How far the beam can be steered along track |
 | `illuminationTime` | `Duration` | no declared bound | `D` | How long the radar keeps one point inside its beam |
@@ -720,6 +719,7 @@ Table: SarAcquisitionProfile attributes. {#tbl:spec-saracquisitionprofile-attrib
 
 | Attribute | Depends on | Source |
 |---|---|---|
+| `incidenceAngleVariation` | Distinct from the orderable range — this is variation **across a single image**; for a steerable sensor it depends on the angle chosen | `FV` OGC `incidenceAngleVariation` |
 | `observationDirection` | together with `orbitDirection` determines whether the scene is illuminated from the east or the west, and hence the direction of shadow and layover. Acquisition geometry rather than instrument physics; the ordering chain chooses both per pass | `FV` OGC `antennaLookDirection`; STAC `sar:observation_direction` |
 | `squintAngleMax` | — | `FV` spotlight modes require beam steering |
 | `illuminationTime` | **the source of azimuth resolution** — the longer a point is illuminated, the longer the synthetic aperture. No ceiling is declared: observed values run from about 0.8 s for a Sentinel-1 IW burst, through 2–3 s in stripmap, to 10–25 s in spotlight and dwell modes. Sub-second values need `MILLISECOND` ([Duration](#spec-duration)) | `FV` SAR physics; figures `PV` observed, not vendor-declared |
@@ -992,7 +992,7 @@ Table: OpticalProcessingProfile attributes: sampling and pixel values. {#tbl:spe
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|---|---|---|---|
 | `atmosphericCorrectionMethod` | String `[0..1]` | open domain, e.g. `6SV2.1`, `ISOFIT v2.9.5` | `D` | Which correction was applied, where disclosed |
-| `brdfCorrection` | enum `[0..1]` | `NONE` \| `APPLIED` | `D` | Whether BRDF correction was applied; omitted means unspecified |
+| `brdfCorrection` | enum | `NONE` \| `APPLIED` \| `UNSPECIFIED` | `D` | Whether BRDF correction was applied; `UNSPECIFIED` means the provider has not disclosed whether it was applied |
 | `brdfOutputConvention` | String `[0..1]` | open domain, e.g. `NBAR` | `D` | Disclosed BRDF-adjusted output convention |
 | `cloudMask` | String `[0..1]` | open domain, e.g. `UDM2` | `D` | Delivered cloud-mask product identifier |
 | `cloudMaskAlgorithm` | String `[0..1]` | open domain | `D` | Underlying cloud-mask algorithm, where disclosed |
@@ -1015,7 +1015,7 @@ Table: OpticalProcessingProfile attributes: spatial enhancement. {#tbl:spec-opti
 | `pixelSpacingX` / `Y` | delivered grid spacing, distinct from native `Resolution`; source values in CRS units require conversion to metres | `PV` 0.1–1000 m: Process API resx/resy; SkySat gives 0.5 m, mosaics 4.77 m at the Equator. Endpoints unverified |
 | `radiometricQuantity` | Physical quantities use `SpectralBand.scale` and `offset` where needed. `DN` has no declared physical calibration; `VISUAL` denotes display-oriented values | `FV` documented quantities in SkySat, PlanetScope, CEOS nighttime lights PFS, §2.14, PDF p. 16, and CEOS ST PFS, PDF p. 21; `NV` normalized codes and VISUAL mapping |
 | `atmosphericCorrectionMethod` | Optional; omission means unspecified, not uncorrected. The delivered quantity is recorded in `radiometricQuantity` | `FV` open identifiers: PlanetScope 6SV2.1, Tanager ISOFIT v2.9.5; `NV` representation rule |
-| `brdfCorrection` | Omission is distinct from NONE. Applied correction requires reflectance output; this applicability rule is local. Cross-scene balancing is `CompositeProfile.radiometricBalancing` | `FV` operation states: Pelican omits correction and ARPS supplies adjusted reflectance; `NV` normalized codes and applicability rule |
+| `brdfCorrection` | Mandatory; use `UNSPECIFIED` when the correction state is undisclosed. `NONE` explicitly means no correction was applied. Applied correction requires reflectance output; this applicability rule is local. Cross-scene balancing is `CompositeProfile.radiometricBalancing` | `FV` operation states: Pelican omits correction and ARPS supplies adjusted reflectance; `NV` normalized codes and applicability rule |
 | `brdfOutputConvention` | only when `brdfCorrection = APPLIED`; NBAR describes the output convention, not a correction algorithm | `FV` NBAR in ARPS; `NV` separate optional-field representation and dependency |
 | `cloudMask` | identifies the mask product; delivery is described through `assetLayer`. Omission means unspecified and does not establish mask absence | `FV` UDM2 / Cloud 2.0 in PSScene and Pelican; ARPS supplies a QA layer without a named algorithm; `NV` representation rule |
 | `cloudMaskAlgorithm` | do not infer an algorithm from a mask product identifier; omit when undisclosed | `NV` optional open-string proposal; no algorithm names verified in the reviewed sources |
@@ -1881,7 +1881,7 @@ todo verify values
 | `PixelSamplingInterpretation` | `AREA` \| `POINT` |
 | `ResamplingMethod` | `NEAREST` \| `BILINEAR` \| `CUBIC` \| `OTHER` |
 | `RadiometricQuantity` | `DN` \| `TOA_RADIANCE` \| `TOA_REFLECTANCE` \| `SURFACE_REFLECTANCE` \| `BRIGHTNESS_TEMPERATURE` \| `SURFACE_TEMPERATURE` \| `VISUAL` |
-| `BrdfCorrection` | `NONE` \| `APPLIED` |
+| `BrdfCorrection` | `NONE` \| `APPLIED` \| `UNSPECIFIED` |
 | `ResolutionEnhancement` | `NONE` \| `UPSAMPLED` \| `SUPER_RESOLUTION` |
 | `NiirsScale` | `VISIBLE` \| `IR` \| `MS` \| `RADAR` |
 | `CompositingMethod` | `MEDIAN` \| `MEAN` \| `OTHER` |

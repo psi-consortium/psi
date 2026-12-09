@@ -1,8 +1,7 @@
-@startuml EO_ProductSpecification_v02_processing
+@startuml EO_ProductSpecification_processing
 ' =============================================================
 ' EO Product Specification (SAR and optical) — processing
-' Version 0.2 — part of EO-model-UML_v0.2.puml
-' Legend, roles and sensor split: see EO-model-UML_v0.2.puml.
+' Legend, roles and sensor split: see EO-model-UML.puml.
 '   *  mandatory attribute (no asterisk = optional)
 ' =============================================================
 
@@ -13,7 +12,7 @@ hide empty methods
 
 class EoProductSpecification
 
-' root shown as a stub; full class in EO-model-UML_v0.2.puml
+' root shown as a stub; full class in EO-model-UML.puml
 
 ' =============================================================
 ' PROCESSING — subtype selector: sensorType
@@ -136,9 +135,10 @@ class OpticalProcessingProfile {
 '   atmosphericCorrectionMethod: where disclosed,
 '   e.g. Sen2Cor, LaSRC, MAJA, FORCE, ACOLITE,
 '   6S, FLAASH, ATCOR, dark object subtraction.
-'   brdfCorrection: per scene, e.g. NONE, C_FACTOR
-'   (HLS NBAR), KERNEL_MODEL (Ross-Thick Li-Sparse),
-'   OTHER.
+'   brdfCorrection: mandatory per-scene state:
+'   NONE, APPLIED or UNSPECIFIED.
+'   brdfOutputConvention: optional, only when
+'   brdfCorrection = APPLIED, e.g. NBAR.
 '   cloudMask: algorithm, e.g. NONE, FMASK,
 '   SEN2COR_SCL, S2CLOUDLESS, OTHER. The mask itself
 '   is delivered as an AssetLayer.
