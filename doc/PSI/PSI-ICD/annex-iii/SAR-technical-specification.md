@@ -1778,7 +1778,6 @@ Optical products use `NONE`, `ELLIPSOID_SCENE_HEIGHT`, `DEM_GEOMETRIC` and
 
 Table: AssetRole codes: SAR. {#tbl:spec-assetrole-codes}
 
-todo verify values
 | Code | What the layer contains |
 |---|---|
 | `reflectance` | image in reflectance |
@@ -1786,23 +1785,25 @@ todo verify values
 | `temperature` | image in temperature |
 | `visual` | image for viewing (true colour, enhanced) |
 | `pan` | panchromatic image |
-| `data-mask` | pixels with and without data |
+| `data-mask` | no-data mask |
 | `cloud` | cloud mask |
 | `cloud-shadow` | cloud shadow mask |
 | `haze` | haze mask |
 | `snow-ice` | snow and ice mask |
 | `water-mask` | water mask |
-| `saturation` | saturated pixels |
-| `terrain-shadow` | pixels in terrain shadow |
-| `terrain-occlusion` | pixels hidden by terrain |
-| `sun-glint` | pixels affected by sun glint |
-| `defective-pixel` | defective detector pixels |
+| `floating-vegetation` | floating vegetation mask |
+| `saturation` | saturation mask, **per band** |
+| `terrain-shadow` | terrain shadow mask (slopes facing away from the sun) |
+| `terrain-occlusion` | terrain occlusion mask (ground hidden from the sensor) |
+| `sun-glint` | sun glint mask |
+| `defective-pixel` | defective pixel mask, **per band** |
 | `sun-angles` | sun angles per pixel or grid cell |
-| `view-angles` | view angles per pixel or grid cell |
+| `lunar-angles` | lunar angles per pixel or grid cell |
+| `view-angles` | view angles per pixel or grid cell, **per band** where the detector layout makes them differ |
 | `rpc` | rational polynomial coefficients |
-| `source-date` | composites: acquisition date of each cell |
-| `source-scene` | composites: source scene of each cell |
-| `observation-count` | composites: number of valid observations per cell |
+| `source-date` | selection composites: acquisition date of the observation chosen for each pixel |
+| `source-scene` | selection composites: index of the source scene chosen for each pixel, with a lookup table of scene IDs |
+| `observation-count` | composites: number of valid observations per pixel |
 
 Table: AssetRole codes: optical. {#tbl:spec-assetrole-optical-codes}
 
@@ -1874,7 +1875,6 @@ delivered with optical products; the list is not yet complete.
 | `EligibleBuyerClass` | `ANY` \| `GOVERNMENT_ONLY` \| `ACCREDITED_ONLY` |
 | `ExportControl` | `NONE` \| `ITAR` \| `EAR` \| `EU_DUAL_USE` |
 | `SecurityClassification` | `UNCLASSIFIED` \| `CONTROLLED` \| `CLASSIFIED` |
-todo verify values
 | `SpectralCategory` | `PAN` \| `MS` \| `HS` \| `SWIR` \| `TIR` |
 | `ImagingPrinciple` | `PUSHBROOM` \| `FRAME` \| `CONICAL_SCAN` \| `WHISKBROOM` |
 | `BandCommonName` | `pan` \| `coastal` \| `blue` \| `green` \| `green05` \| `yellow` \| `red` \| `rededge` \| `rededge071` \| `rededge075` \| `rededge078` \| `nir` \| `nir08` \| `nir09` \| `cirrus` \| `swir16` \| `swir22` \| `lwir` \| `lwir11` \| `lwir12` |

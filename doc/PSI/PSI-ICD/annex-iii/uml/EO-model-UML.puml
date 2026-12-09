@@ -1,4 +1,4 @@
-@startuml EO_ProductSpecification_EN
+@startuml EO_ProductSpecification
 ' =============================================================
 ' EO Product Specification (SAR and optical) — TM Forum model
 '
@@ -237,7 +237,6 @@ class SpectralBand <<valueType>> {
   +centreWavelength : Decimal <<nm>> *
   +fwhm : Decimal <<nm>> *
   +spectralResponseRef : String [0..*]
-  .. stored values (STAC raster:scale, raster:offset) ..
   +scale : Decimal
   +offset : Decimal
 }
