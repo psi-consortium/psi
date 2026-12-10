@@ -185,7 +185,7 @@ A list of characteristics, each with its values, their `precedence` and the char
 may sensibly go in it.
 
 This is a lot to ask of a buyer who says *"there is a flood here and I need to see it this
-week"*. [User needs and the rankings they imply](#mm-user-needs-and-the-rankings-they-imply) writes out what that sentence means in characteristics, for six recurring cases.
+week"*. [User needs and the rankings they imply](#mm-user-needs-and-the-rankings-they-imply) writes out what that sentence means in characteristics, for eight recurring cases.
 Today someone — the buyer, or the PSS's own front end — has to do that translation before the
 inquiry is sent. [Where this is heading](#mm-where-this-is-heading) describes where this is heading.
 
@@ -228,15 +228,22 @@ A gate excludes rather than down-ranks. The mistake to avoid is applying one at 
 | **Service area** | `targetProfile.serviceArea[]` — `area`, `coverageType` | Each entry is a GeoJSON geometry marked `INCLUDED` or `EXCLUDED`. The buyer's AOI either lies inside the served region or it does not, and the catalogue says which |
 | **Target geometry and size** | `targetGeometryType`, `targetAreaMin` / `targetAreaMax`, `minCoverageFraction` | A product that accepts polygons will not take a corridor; an AOI below the order minimum or above the maximum cannot be ordered at all |
 | **Access path** | `accessProfile[].accessMode` | Archive and tasking answer different questions. A buyer needing a new acquisition is not served by an archive scene, however good |
-| **Phase preservation** | `dataType ∈ {COMPLEX, PHASE_HISTORY}` | Physical. Without phase there is no interferometry and no polarimetry — no other quality compensates |
-| **Interferometric fitness** | `interferometricUse` **and** `repeatCycle` **and** `orbitTubeDiameter` | Preserved phase alone is insufficient. All three must hold |
-| **ARD conformance** | `ardFamily` + `ardConformanceLevel` | A conformance claim is true or false. A pipeline expecting CEOS-ARD NRB cannot use "nearly NRB" |
+| **Phase preservation** (SAR) | `dataType ∈ {COMPLEX, PHASE_HISTORY}` | Physical. Without phase there is no interferometry and no polarimetry — no other quality compensates |
+| **Interferometric fitness** (SAR) | `interferometricUse` **and** `repeatCycle` **and** `orbitTubeDiameter` | Preserved phase alone is insufficient. All three must hold |
+| **ARD conformance** | `ardFamily` + `ardConformanceLevel` | A conformance claim is true or false. A pipeline expecting CEOS-ARD NRB or SR cannot use "nearly NRB" or "nearly SR" |
 | **Pixel value accessibility** | `ogcService` contains `WCS`, when the channel is `OGC_SERVICE` only | Without WCS the buyer gets pictures, not values |
-| **Polarimetric capability** | `polarizationMode`, `polarization` | A buyer needing channel ratios cannot use a single-pol product |
+| **Polarimetric capability** (SAR) | `polarizationMode`, `polarization` | A buyer needing channel ratios cannot use a single-pol product |
+| **Spectral content** (optical) | `spectralBand[].commonName`, or `centreWavelength` and `fwhm` where no common name fits | A vegetation index needs red and near infrared; a burn-scar map needs shortwave infrared. A product without the band is no answer, however sharp |
+| **Physical quantity** (optical) | `radiometricQuantity` | Analysis needs a radiance, a reflectance or a temperature. `DN` carries no declared calibration and `VISUAL` is a picture: computing an index from either measures nothing |
+| **Orthorectification** (optical) | `productType` `*_ORTHO`, `terrainHandling ∈ {DEM_GEOMETRIC, DEM_RADIOMETRIC}` | A buyer overlaying the image on a map in hilly terrain cannot use a product still carrying relief displacement — and a buyer doing their own photogrammetry needs exactly that one |
+| **Stereo capability** (optical) | `acquisitionPattern[].patternType = STEREO`, with `viewpointCount` | Elevation extraction needs two or three views of one target. Two separate orders do not make a stereo pair |
 
 Table: Gates the catalogue can answer. {#tbl:mm-catalogue-gates}
 
-These are declared in the catalogue, so the PSS can apply them during matchmaking.
+todo what?
+These are declared in the catalogue, so the PSS can apply them during matchmaking. A gate
+marked with a sensor type applies only to offerings of that type; it does not exclude the other
+type by itself. Whether the buyer accepts both sensor types is a separate question — axis A22.
 
 > [!NOTE]
 > **The service area carries its own reason.** `restrictionBasis` says whether a limit is
@@ -244,22 +251,30 @@ These are declared in the catalogue, so the PSS can apply them during matchmakin
 > catalogue, as geometry — part of what [Requirements applied automatically — the buyer never states them](#mm-automatic-requirements) applies from the customer's profile is answered
 > here, before any profile is consulted.
 
-### Gates that depend on the delivery context — POQ, not matchmaking
+### Gates that depend on the delivery context — POQ, not matchmaking {#mm-gates-delivery-context}
 
 | Concern | Why matchmaking cannot answer it |
 |---|---|
 | Is there capacity over this AOI in *this* window? | Contention and pass allocation are inventory state, and the catalogue holds no state |
-| Is the required incidence angle achievable over *this* latitude, on *this* date? | Geometry depends on the target and the pass, neither of which the catalogue has |
+| Is the required incidence or off-nadir angle achievable over *this* latitude, on *this* date? | Geometry depends on the target and the pass, neither of which the catalogue has |
+| Is the required sun elevation reached over *this* latitude, on *this* date? (optical) | The sun's height depends on latitude, season and local time of the pass. A low winter sun at high latitude may be below the offering's `sunElevation` range for months |
 | Does *this* candidate pass actually cover enough of the AOI? | `minCoverageFraction` is the seller's threshold; what a given pass covers is a property of that pass |
+| Will *this* acquisition be clear enough? (optical) | `cloudCoverMax` is a threshold the seller accepts; the cloud over a scene that does not exist yet is weather. For an archive scene the observed cover is known, but it is a fact about the scene, not about the specification |
 
 Table: Gates that depend on the delivery context. {#tbl:mm-delivery-gates}
 
 **Where, not when.** The catalogue answers *where* a product may be ordered — [Gates the catalogue can answer — matchmaking filters](#mm-gates-the-catalogue-can-answer-matchmaking-filters) — and says
-nothing about *when* a pass will exist over it. The three questions above are all the second
-kind.
+nothing about *when* a pass will exist over it, or what the sky will look like. The questions
+above are all the second kind.
+
+todo that makes no sense
+**What matchmaking can do with cloud is compare thresholds.** An offering whose
+`cloudCoverMax` domain does not reach down to the buyer's value will never commit to it, and is
+excluded; one that does is admissible. Whether a tasked acquisition then meets the threshold is
+decided after the pass, under `iterationFailurePolicy` or `retaskOnFailure`.
 
 **"Cannot" is about binding, not about knowing.** A fine matchmaking that reaches the provider's
-own system ([Who actually answers](#mm-who-actually-answers)) may answer all three and still commit to none of them. The binding answer is
+own system ([Who actually answers](#mm-who-actually-answers)) may answer all of them and still commit to none. The binding answer is
 a `CheckProductOfferingQualification`, whose result PSID679 describes as *"depending on catalog
 rules and of the context of the interaction (defined be place, channel, party, product)"* — the
 same dimensions this table is made of.
@@ -306,9 +321,12 @@ missing from a result set may have been excluded on a legal rule, excluded by a 
 of scope for the respondents that answered, dropped because its provider missed the deadline, or
 simply not visible to this customer. **Five causes, one appearance** — gaps M-1 and M-6.
 
+todo there are no indices yet, what does this paragraph mean?
 A second family of requirements is implied by what the buyer asked for rather than by who they
 are. Asking for interferometry implies these three preconditions; asking for pixel
-values over an OGC service implies `WCS`. The buyer states the goal, the PSS derives the
+values over an OGC service implies `WCS`; asking for a vegetation index implies red and near
+infrared bands and a reflectance `radiometricQuantity`; asking for an elevation model from
+optical imagery implies the `STEREO` pattern. The buyer states the goal, the PSS derives the
 constraints.
 
 ## How constraints combine {#mm-constraints}
@@ -354,6 +372,7 @@ The buyer's "desired value plus accepted deviation" is not one field, and it is 
 characteristics either. It is **two values of the same characteristic**, each carrying its own
 `precedence`:
 
+todo where is the bound and target specified?
 | Value | `precedence` | Value | Role |
 |---|---|---|---|
 | target | `preferred` | 2 m | drives the **order** — how close is this offering |
@@ -382,8 +401,9 @@ Table: Kinds of attribute and their precedence. {#tbl:mm-attribute-kinds}
 
 **A non-axis is not an unimportant attribute.** `enl` matters greatly to image quality — but no
 buyer shops by equivalent number of looks. They shop by sharpness and smoothness, of which
-`enl` is a consequence. Exposing consequences invites the buyer to over-constrain the query and
-receive nothing.
+`enl` is a consequence. The optical counterparts are the spectral response curve and the sensor's
+quantisation: they matter, and the buyer shops by bands and signal-to-noise instead. Exposing
+consequences invites the buyer to over-constrain the query and receive nothing.
 
 ### Relaxing the request {#mm-relaxing-the-request}
 
@@ -434,13 +454,14 @@ query, and the PSS should be able to say which of the two it is recommending.
 ## The axes {#mm-the-axes}
 
 Each row states the attribute path, which `precedence` value a buyer would naturally use, and
-which direction is better.
+which direction is better. Axes A22 to A27 were added with the optical extension; the numbers of
+the earlier axes are kept so that existing references stay valid.
 
 ### Primary axes — present in most inquiries
 
 | # | Axis | Attribute path | `precedence` | Better is | Unit |
 |-|-|-----|-|-|-|
-| **A1** | **Spatial resolution** | `resolution[].valueMax` per `axis` | `maximum` | lower | m |
+| **A1** | **Spatial resolution** | `resolution[].valueMax` per `axis` — for optical, per `band` set | `maximum` | lower | m |
 | **A2** | **Delivery latency** | `deliveryLatency.duration` (archive) · `taskingTier[].deliveryLatency.duration` (tasking) | `maximum` | lower | h |
 | **A3** | **Time to acquisition** | `taskingTier[].fulfilmentTime.duration` | `maximum` | lower | d |
 | **A4** | **Orderable area** | `targetProfile.targetAreaMin` / `targetAreaMax` | the buyer's area must fall inside | — | km² |
@@ -454,17 +475,27 @@ Table: Primary matchmaking axes. {#tbl:mm-primary-axes}
 satellite photograph it* and *when will the file reach me* are separate in the model precisely
 because vendors quote them interchangeably.
 
+All primary axes apply to both sensor types.
+
 ### Secondary axes — common, decisive when present
 
-| # | Axis | Attribute path | `precedence` | Note |
-|-|-|---|-|-|
-| **A6** | Frequency band | `sensorProfile.frequencyBand` | `alternative` | `X` and `C` are near-substitutes for surface work, `L` is not |
-| **A7** | Polarimetric capability | `polarizationMode`, `polarization` | `alternative` or `minimum` | preference order `QUAD ⊃ DUAL ⊃ SINGLE` |
-| **A8** | Processing level | `processingLevel`, `productType` | `alternative` | not ordered — higher is more processed, not better |
-| **A9** | Geolocation accuracy | `geolocationAccuracy.value` | `maximum` | lower is better |
-| **A10** | Incidence angle | `acquisitionProfile.incidenceAngle` | buyer's angle inside the range | indicative until POQ confirms |
-| **A11** | Archive depth | `archiveAccess.archiveDepthFrom` | `maximum` on the date | earlier is better |
-| **A12** | Noise floor | `radiometricQuality.neszMax` | `maximum` | lower, i.e. more negative, is better |
+The column *Sensor* says which offerings carry the attribute. An axis for one sensor type
+neither rewards nor penalises offerings of the other; it simply does not apply to them.
+
+| # | Axis | Sensor | Attribute path | `precedence` | Note |
+|-|-|-|---|-|-|
+| **A6** | Frequency band | SAR | `sensorProfile.frequencyBand` | `alternative` | `X` and `C` are near-substitutes for surface work, `L` is not |
+| **A7** | Polarimetric capability | SAR | `polarizationMode`, `polarization` | `alternative` or `minimum` | preference order `QUAD ⊃ DUAL ⊃ SINGLE` |
+| **A8** | Processing level | both | `processingLevel`, `productType` | `alternative` | not ordered — higher is more processed, not better. For optical the product type also fixes the physical quantity and whether the image is orthorectified |
+| **A9** | Geolocation accuracy | both | `geolocationAccuracy.value` | `maximum` | lower is better |
+| **A10** | Viewing angle | both | `acquisitionProfile.incidenceAngle` (SAR) · `acquisitionProfile.offNadirAngle` (optical) | buyer's angle inside the range | indicative until POQ confirms. Optical buyers usually state a maximum off-nadir angle: nearer nadir means less relief displacement and finer ground sampling |
+| **A11** | Archive depth | both | `archiveAccess.archiveDepthFrom` | `maximum` on the date | earlier is better |
+| **A12** | Noise floor | SAR | `radiometricQuality.neszMax` | `maximum` | lower, i.e. more negative, is better |
+todo let's check if there are any instances where the sensor type does not matter
+| **A22** | Sensor type | both | `sensorType` | `alternative` | `SAR` \| `OPTICAL`. Not ordered. Many needs can be served by either; a buyer who names only one has made it a gate |
+| **A23** | Spectral bands | optical | `spectralBand[].commonName` | `alternative` per band, all required bands as one set | the offering must carry every band the buyer names. More bands are not better unless asked for |
+| **A24** | Cloud cover | optical | `cloudCoverMax` | `maximum` | lower is better; compares the thresholds the sellers accept, not the weather ([Gates that depend on the delivery context](#mm-gates-delivery-context)) |
+| **A25** | Signal-to-noise | optical | `radiometricQuality.snr[].snr` per band | `minimum` | higher is better, **only at the same reference radiance** ([Quality figures](#mm-quality-figures)) |
 
 Table: Secondary matchmaking axes. {#tbl:mm-secondary-axes}
 
@@ -472,18 +503,34 @@ Table: Secondary matchmaking axes. {#tbl:mm-secondary-axes}
 calm water, dry sand, asphalt, oil slicks — disappear into the noise floor. A buyer detecting
 oil spills or mapping floods over smooth water cares about NESZ more than about resolution.
 
+todo maybe remove
+**A22 is where SAR and optical meet.** The two physics answer different questions: optical sees
+colour, spectral signatures and what a person would recognise; SAR sees structure and moisture,
+and sees it **through cloud and at night**. Where both would do — locating buildings, mapping a
+flood extent, counting vessels — a buyer states both values and lets the other axes decide.
+Where only one would do — a vegetation index, interferometry, imaging under persistent cloud —
+the buyer names one, and every offering of the other type is excluded before any ranking.
+
+todo maybe remove
+**A24 is the optical counterpart of the weather SAR ignores.** Over the tropics or in a
+northern winter it decides more than resolution does: a 30 cm sensor that never sees the
+ground delivers nothing.
+
 ### Specialist axes — rare, decisive in their niche
 
 | # | Axis | Attribute path | Used by |
 |-|-|---|--|
 | **A13** | Swath width | `coverageGeometry.swathWidth` | Maritime and wide-area surveillance, where area per pass beats sharpness |
-| **A14** | Acquisition pattern | `acquisitionPattern[].patternType` | Monitoring programmes needing a rhythm, not a single image |
+| **A14** | Acquisition pattern | `acquisitionPattern[].patternType` | Monitoring programmes needing a rhythm, not a single image; elevation work needing `STEREO` |
 | **A15** | Cadence | `recurringAcquisition.cadenceMin` / `cadenceMax` | Same; must contain the buyer's desired interval |
 | **A16** | Exclusivity | `exclusivity`, `holdbackPeriod` | Buyers for whom competitor access to the same scene is the risk |
 | **A17** | Delivery channel and format | `deliveryChannel`, `fileFormat` | Buyers with a fixed pipeline; effectively a gate when the pipeline cannot change |
-| **A18** | Interpretability | `rniirs`, `informationDensity` | Visual analysts. The only single-number comparative metric, hence tempting — published by one vendor only |
-| **A19** | Collection success rate | `taskingTier[].collectionSuccessRate` | Buyers with a deadline, for whom a failed acquisition is worse than a slow one |
+todo I think niirs is more often stated for optical
+| **A18** | Interpretability | `niirs` with `niirsScale` · SAR also `informationDensity` | Visual analysts. The only single-number comparative metric, hence tempting — rarely published, and comparable only on the same scale |
+| **A19** | Collection success rate | `taskingTier[].collectionSuccessRate` | Buyers with a deadline, for whom a failed acquisition is worse than a slow one. For optical tasking it includes the acquisitions lost to cloud |
 | **A20** | Daily capacity | `taskingTier[].passLimit` | Buyers needing many acquisitions in a short window |
+| **A26** | Sun elevation (optical) | `opticalAcquisitionProfile.sunElevation` | Buyers for whom shadow matters: a high sun for urban and canopy work, a low sun to bring out relief. Like A10, the buyer's range must lie inside the offering's and is confirmed per pass only at POQ |
+| **A27** | Stereo geometry (optical) | `stereoAcquisition.convergenceAngle`, `viewpointCount` | Elevation extraction. A larger angle gives better height precision over open terrain, a smaller one fewer occlusions between buildings; tri-stereo serves dense urban areas. The buyer's angle must lie inside the offering's range |
 
 Table: Specialist matchmaking axes. {#tbl:mm-specialist-axes}
 
@@ -491,7 +538,7 @@ Table: Specialist matchmaking axes. {#tbl:mm-specialist-axes}
 
 | # | Axis | Attribute path | Note |
 |---|---|---|---|
-| **A21** | Copernicus Contributing Mission class | `copernicusCMClass` — `VHR1` \| `VHR2` | The **only cross-vendor resolution vocabulary** found in this work. It lets a buyer familiar with Copernicus categories state a resolution requirement without knowing any vendor's terminology |
+| **A21** | Copernicus Contributing Mission class | `copernicusCMClass` — `VHR1` \| `VHR2` | The **only cross-vendor resolution vocabulary** found in this work. It lets a buyer familiar with Copernicus categories state a resolution requirement without knowing any vendor's terminology. The attribute sits on the root and applies to both sensor types |
 
 Table: Cross-vendor classification axis. {#tbl:mm-cross-vendor-axis}
 
@@ -503,8 +550,17 @@ Table: Cross-vendor classification axis. {#tbl:mm-cross-vendor-axis}
 
 ## Normalisation — the part that must be built {#mm-normalisation}
 
-Six attributes are **not comparable as raw numbers across offerings**. A matchmaking engine
+Several attributes are **not comparable as raw numbers across offerings**. A matchmaking engine
 that skips these rules produces a ranking that looks plausible and is wrong.
+
+todo maybe remove
+**Compare within a sensor type first.** A SAR and an optical figure with the same name are rarely
+the same quantity: a 1 m SAR resolution and a 1 m optical ground sampling distance do not show
+the same things, a radiometric accuracy is stated in dB for one and in percent for the other,
+and an interpretability rating on the radar scale is not one on the visible scale. Where a buyer
+accepts both sensor types (A22), rank each type on its own figures and merge the lists only on
+axes that mean the same for both — latency, time to acquisition, area, revisit, geolocation
+accuracy, price.
 
 **Distributed matchmaking makes this worse, not merely larger.** When answers come from several
 respondents ([Who actually answers](#mm-who-actually-answers)), the rules below must run **either at every respondent identically, or at
@@ -545,6 +601,25 @@ Three further conditions:
 **Recommendation:** rank on `max(ground_equivalent(range), ground_equivalent(azimuth))` — the
 worse of the two axes, because that is what limits what the buyer can see.
 
+**Optical figures need no plane conversion** — they are always on the ground — but three other
+rules take its place:
+
+* **Compare the bands the buyer needs.** An optical product carries one figure per band set,
+  and a panchromatic band is typically four times finer than the multispectral bands of the
+  same instrument. A buyer asking for a 4-band analysis is served by the multispectral figure,
+  not by the panchromatic one the offering leads with. Where the buyer named no bands (A23),
+  rank on the finest figure and say so in the result note. todo I don't think there will be a result note
+* **Compare at the same off-nadir angle.** Ground sampling grows as the line of sight tilts —
+  across track roughly as 1/cos² of the off-nadir angle, so a 30 cm figure at nadir is about
+  40 cm at 30°. Use the entry whose `referenceAngle` covers the buyer's angle (A10); without a
+  stated angle, take the upper end of the offering's range, which gives the worst figure.
+* **Compare native figures.** `resolution` is the native ground sampling distance. A product
+  with `resolutionEnhancement = UPSAMPLED` or `SUPER_RESOLUTION`, or pansharpened, is delivered
+  on a finer grid (`pixelSpacingX` / `pixelSpacingY`) than it resolves. Rank on the native figure; a
+  pixel spacing must never stand in for it.
+
+Rank on the worse of `ALONG_TRACK` and `ACROSS_TRACK`, as for SAR.
+
 ### Delivery latency — two different zero points
 
 | Access mode | Measured from |
@@ -573,19 +648,31 @@ Do not compare a best-effort duration against a guaranteed one as if they were t
 
 ### Revisit — comparable only at the same latitude
 
+todo does that mean we don't know the revisit time in the catalog?
 `revisitTimeMin` and `revisitTimeMax` hold at the latitude in `revisitReferenceLatitude`.
 Revisit lengthens towards the equator. Two offerings quoting "6 hours" at 60° and at 10°
 describe very different constellations.
 
-Note also that **narrowing the accepted incidence angle range lengthens real revisit**. An inquiry constraining A10 tightly has implicitly worsened A5.
+Note also that **narrowing the accepted incidence or off-nadir angle range lengthens real
+revisit**. An inquiry constraining A10 tightly has implicitly worsened A5.
 
-### Quality figures — qualifiers before numbers
+**For optical, revisit is geometric, not usable.** The figure counts passes, not clear views.
+Over a region that is cloudy two days in three, a daily revisit yields a usable image about
+every third day, and a tight A24 lengthens that further. Neither the catalogue nor this model
+carries a cloud-free revisit; a buyer comparing optical revisit against SAR revisit should
+know the optical figure is an upper bound on what they will receive.
+
+### Quality figures — qualifiers before numbers {#mm-quality-figures}
 
 | Figure | Qualifier | Trap |
 |---|---|---|
 | `radiometricAccuracyAbs` / `Rel` | `sigmaMultiplier` | 1 dB at 3σ and 0.317 dB at 1σ are **the same quality**; compared raw they look like a threefold difference |
-| `geolocationAccuracy` | `metric`, `ephemerisClass`, `terrainCorrected` | `CE90` and `RMSE` are not interconvertible without distributional assumptions |
-| any quality figure — A9, A12, A18 | the `qualityQualifier` entry for its group: `basis`, `aggregation` | A `MEASURED` figure and a `THEORETICAL` one are different kinds of statement, and so are a `WORST_CASE` and a `TYPICAL` one. The qualifier is declared **per group**: read the `GEOMETRIC` entry for A9, `RADIOMETRIC` for A12, `INTERPRETABILITY` for A18 — or the single `ALL` entry where the seller gave one |
+| `geolocationAccuracy` | `metric`, `ephemerisClass` (SAR), `terrainCorrected` | `CE90` and `RMSE` are not interconvertible without distributional assumptions. Optical figures carry no `ephemerisClass`; compare them on `metric` and `terrainCorrected` alone |
+| `radiometricAccuracyAbs` / `Rel` across sensor types | the unit — dB for SAR, % for optical | Not convertible. Compare only within a sensor type |
+| `snr` (A25) | `band`, `referenceRadiance` | An SNR holds at one signal level and grows with it. 100 at a dark-water radiance and 200 at a bright-desert radiance may describe the same instrument. Compare only at the same reference and for the same band; a mismatch is incomparable, not convertible |
+| `nedt` | `band`, `referenceTemperature` | The same for thermal noise |
+| `niirs` (A18) | `niirsScale` | Ratings on the visible, infrared, multispectral and radar scales are different statements. Compare only on the same scale |
+| any quality figure — A9, A12, A18, A25 | the `qualityQualifier` entry for its group: `basis`, `aggregation` | A `MEASURED` figure and a `THEORETICAL` one are different kinds of statement, and so are a `WORST_CASE` and a `TYPICAL` one. The qualifier is declared **per group**: read the `GEOMETRIC` entry for A9, `RADIOMETRIC` for A12 and A25, `INTERPRETABILITY` for A18 — or the single `ALL` entry where the seller gave one |
 
 Table: Qualifiers required before comparing accuracy figures. {#tbl:mm-accuracy-qualifiers}
 
@@ -597,10 +684,12 @@ a theoretical one; `NOT_STATED`, the commonest value, says nothing either way.
 
 ### Pair-wise bounds — comparable only under the same pairing scheme {#mm-pair-wise-bounds-comparable-only-under-the-same-pairing-scheme}
 
-The bounds of `memberConstraint` that hold between pairs — `temporalBaselineMax`,
-`perpendicularBaselineMax`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax` — hold between the pairs
-`pairingScheme` names. The same number is a different commitment under each scheme, because
-orbital drift accumulates along a long series:
+The bounds of `memberConstraint` that hold between pairs — `temporalBaselineMax`; for SAR
+`perpendicularBaselineMax`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax`; for optical
+`convergenceAngleMax`, `sunDirectionSeparationMax` — hold between the pairs `pairingScheme`
+names. The same number is a different commitment under each scheme, because differences
+accumulate along a long series — orbital drift for SAR, changing view and sun directions for
+optical:
 
 | `pairingScheme` | A bound *b* holds | Between any two members of the set |
 |---|---|---|
@@ -625,17 +714,22 @@ constrains half a dozen axes at once.
 
 **Today, someone has to do that translation before the inquiry is sent** — the buyer, or the
 front end they are typing into. PSID001 carries characteristics and nothing else. What follows
-is that translation, written out for six recurring cases: the **gates** each implies, the
+is that translation, written out for eight recurring cases: the **gates** each implies, the
 **ranking** it sets, and what it can afford to give up when nothing matches ([Relaxing the request](#mm-relaxing-the-request)).
+The column *Sensor* says which sensor types serve the need; where both do, the need states A22
+with both values and the sensor-specific axes apply to the offerings that carry them.
 
-| id | User need | The sentence the buyer would say |
-|---|---|---|
-| **UN-1** | Emergency response and rapid mapping | "Something has happened here and I need to see it now" |
-| **UN-2** | Change detection and monitoring | "Show me this place again and again, the same way each time" |
-| **UN-3** | Interferometry and ground motion | "I need to know whether this ground is moving" |
-| **UN-4** | Maritime and wide-area surveillance | "Show me everything on this stretch of sea" |
-| **UN-5** | Infrastructure and asset inspection | "Show me this structure in detail, from this angle" |
-| **UN-6** | Analysis-ready pipelines | "Feed my pipeline; it will not negotiate about the format" |
+| id | User need | Sensor | The sentence the buyer would say |
+|---|---|---|---|
+| **UN-1** | Emergency response and rapid mapping | both | "Something has happened here and I need to see it now" |
+| **UN-2** | Change detection and monitoring | both | "Show me this place again and again, the same way each time" |
+| **UN-3** | Interferometry and ground motion | SAR | "I need to know whether this ground is moving" |
+| **UN-4** | Maritime and wide-area surveillance | both | "Show me everything on this stretch of sea" |
+| **UN-5** | Infrastructure and asset inspection | both | "Show me this structure in detail, from this angle" |
+| **UN-6** | Analysis-ready pipelines | both | "Feed my pipeline; it will not negotiate about the format" |
+todo I think these are both out of scope for now, potential remove
+| **UN-7** | Vegetation and land-surface analysis | optical | "Tell me how healthy these fields are" |
+| **UN-8** | Elevation and 3D extraction | optical | "I need the height of this terrain and these buildings" |
 
 Table: User needs. {#tbl:mm-user-needs}
 
@@ -649,20 +743,38 @@ Table: User needs. {#tbl:mm-user-needs}
 
 ### UN-1 — Emergency response and rapid mapping
 **Gates:** access `TASKING` · licence permits humanitarian use
-**Ranking:** A3 > A2 > A19 > A1 > A4
-**Gives up first:** A4, then A1, then A19. **Never A3 or A2** — a need defined by urgency that
-relaxes its deadline has become a different need.
+todo check ranking for optical
+**Ranking:** A3 > A2 > A19 > A1 > A4 — optical offerings also A24 after A19
+**Gives up first:** A4, then A1, then A24, then A19. **Never A3 or A2** — a need defined by
+urgency that relaxes its deadline has become a different need.
 
-Speed dominates. A 3 m image today beats a 0.5 m image in four days. `collectionSuccessRate`
+Speed dominates. A 3 m image today beats a 0.5 m image in four days. `collectionSuccessRate`
 ranks unusually high because a missed acquisition is not a delay, it is a failure.
+
+todo maybe remove
+**The sensor type is the first question, not a tie-breaker.** Floods and storms come with cloud,
+and many disasters need imagery at night; SAR delivers through both. A buyer who must see the
+ground in the next pass under an overcast sky states A22 as `SAR` only. One who can wait for a
+clear window, or needs what a person recognises — damaged roofs, blocked roads — accepts both,
+and a tight A24 then keeps the optical offerings honest.
 
 ### UN-2 — Change detection and monitoring
 **Gates:** `acquisitionPattern` contains `RECURRING` or `CONTINUOUS`
-**Ranking:** A5 = A15 > A1 > A9
-**Gives up first:** A9, then A1. **Never A5 or A15** — the rhythm is the need.
+todo check ranking for optical
+**Ranking:** A5 = A15 > A1 > A9 — optical offerings A5 = A15 > A24 > A1 > A9
+**Gives up first:** A9, then A1, then A24. **Never A5 or A15** — the rhythm is the need.
 
 The rhythm and its reliability matter, not any single image. Geolocation accuracy ranks higher
 than usual because scenes must overlay each other across the series.
+
+todo maybe remove
+**For optical, the members must look alike.** Relief displacement from a different viewing
+angle and shadows from a different sun position both appear as change where nothing changed.
+`memberConstraint` lets the buyer order a series that avoids this: `convergenceAngleMax` bounds
+how far the lines of sight of two members may differ, `sunDirectionSeparationMax` how far their
+sun directions may, and `sameTrack` fixes the ground track for systematic missions. Cloud ranks
+high because a cloudy member is a missing member — A5 counts passes, not clear views
+([Normalisation](#mm-normalisation)).
 
 ### UN-3 — Interferometry and ground motion
 **Gates:** phase preserved · `interferometricUse` · `repeatCycle` · `orbitTubeDiameter` — all four
@@ -670,8 +782,9 @@ than usual because scenes must overlay each other across the series.
 **Gives up first:** A12, then A1. **Never the gates** — a product without preserved phase is not
 a worse answer, it is no answer.
 
-The gates do nearly all the work. A constellation with six-hour revisit that does not control
-its orbital track is **excluded**, not down-ranked.
+SAR only: the gates exclude every optical offering. The gates do nearly all the work. A
+constellation with six-hour revisit that does not control its orbital track is **excluded**,
+not down-ranked.
 
 The gates have an orderable counterpart: `memberConstraint` on the recurring acquisition pattern
 states, as conditions on the order, what must hold between the acquisitions of a pair or a
@@ -686,32 +799,73 @@ unchanged by it — the gates were never the missing half — except that two of
 bounds compare only under the same scheme ([Pair-wise bounds — comparable only under the same pairing scheme](#mm-pair-wise-bounds-comparable-only-under-the-same-pairing-scheme)).
 
 ### UN-4 — Maritime and wide-area surveillance
-**Ranking:** A13 > A5 > A12 > A1
-**Gives up first:** A1, then A12. **Never A13** — a narrow swath does not survey an ocean.
+todo check ranking for optical
+**Ranking:** A13 > A5 > A12 > A1 — optical offerings A13 > A5 > A24 > A1
+**Gives up first:** A1, then A12 or A24. **Never A13** — a narrow swath does not survey an ocean.
 
-Area per pass dominates. NESZ ranks high because vessels are detected against calm water.
+todo maybe remove optical part
+Area per pass dominates. NESZ ranks high because vessels are detected against calm water. Optical
+imagery detects and identifies vessels well where the sky is clear, but not at night and not
+under cloud; SAR is the default for standing surveillance, optical the complement for
+identification. Sun glint over water is an optical hazard the offering's mask layers
+(`sun-glint`) expose but no axis ranks.
 
 ### UN-5 — Infrastructure and asset inspection
-**Ranking:** A1 > A9 > A10 > A5
+todo check optical ranking
+**Ranking:** A1 > A9 > A10 > A5 — optical offerings may add A26 after A10
 **Gives up first:** A5, then A10, then A9. **Never A1** — sharpness is the need.
 
-Sharpness dominates. Incidence angle appears because facade inspection needs a *specific*
+todo check optical part
+Sharpness dominates. The viewing angle appears because facade inspection needs a *specific*
 viewing geometry, not merely a good one. The side the structure is seen from belongs to the
-same geometry: `acquisitionProfile.orbitDirection` together with
+same geometry. For SAR, `acquisitionProfile.orbitDirection` together with
 `acquisitionProfile.observationDirection` fixes whether the scene is lit from the east or the
-west, and like A10 it is confirmed per pass only at POQ.
+west. For optical, `offNadirAngle` and `viewingAzimuth` fix where the sensor looks from, and
+`sunElevation` and `sunAzimuth` where the shadows fall. Like A10, all of them are confirmed per
+pass only at POQ. For optical, compare A1 on the band the inspection uses — usually the
+panchromatic one ([Resolution — normalise the plane before comparing](#mm-normalise-resolution)).
 
 ### UN-6 — Analysis-ready pipelines
-**Gates:** `ardFamily` + `ardConformanceLevel` · `deliveryChannel` and `fileFormat` fixed
+**Gates:** `ardFamily` + `ardConformanceLevel` · `deliveryChannel` and `fileFormat` fixed ·
+optical: `radiometricQuantity`
 **Ranking:** A2 > A1 > A4
 **Gives up first:** A4, then A1, then A2. **Never the gates** — a non-conformant product is not
 a relaxation, it is a product the buyer cannot open.
 
-The gates dominate. A pipeline consuming CEOS-ARD NRB cannot use a better non-conformant product.
+The gates dominate. A pipeline consuming CEOS-ARD NRB cannot use a better non-conformant product,
+and one consuming surface reflectance cannot use top-of-atmosphere values, however well
+orthorectified.
+
+todo 7 and 8 are likely out of scope for now, potential remove
+### UN-7 — Vegetation and land-surface analysis
+**Gates:** the bands the index needs — at least `red` and `nir` (A23) · `radiometricQuantity`
+`SURFACE_REFLECTANCE`, or `TOA_REFLECTANCE` where the buyer corrects the atmosphere themselves
+**Ranking:** A24 > A5 > A1 > A9
+**Gives up first:** A9, then A1. **Never the gates** — an index computed from the wrong quantity
+is a number, not a measurement.
+
+Optical only. Spectral content and a physical quantity do the work that resolution does
+elsewhere: a 10 m surface-reflectance product serves a field better than a 50 cm visual one. A
+buyer comparing seasons adds the change-detection constraints of UN-2; a buyer accepting a
+composite (`compositingMethod`, `temporalAggregation`) trades revisit for a cloud-free result.
+
+### UN-8 — Elevation and 3D extraction
+**Gates:** `patternType = STEREO` · a non-orthorectified product type with the `rpc` layer —
+heights are extracted from the sensor geometry, not from an image already flattened onto an
+elevation model
+**Ranking:** A27 > A1 > A24 > A9
+**Gives up first:** A9, then A24, then A1. **Never A27** — the geometry of the views is the
+measurement.
+
+Optical only in this model; whether SAR radargrammetry should use the `STEREO` pattern too is
+open. The convergence angle sets the height precision against the occlusions, and the buyer
+knows which they need: open terrain wants a wide angle, a city a narrow one or a third view.
+`passMode = SINGLE_PASS` keeps sun and ground unchanged between the views, which a multi-pass
+set must instead bound by `passSeparationMax`.
 
 ### When no need fits
 
-A buyer who knows the vocabulary states characteristics directly, and the six cases above must
+A buyer who knows the vocabulary states characteristics directly, and the eight cases above must
 never be the only way in. **A user need must always be equivalent to the characteristics it
 expands to**, so that an expert can reproduce one by hand and a provider can audit what was
 asked on the buyer's behalf. A need that cannot be written out as [axes](#mm-the-axes) is not a need, it is a
@@ -743,7 +897,7 @@ interface does what is asked of it.
 | # | Gap | Consequence |
 |---|---|---|
 | **M-1** | **The inquiry carries the customer's facts, not the constraints derived from them.** `customerProfile` holds `country` and `securityGrade`; the [product-level exclusions](#mm-automatic-requirements) are derived by the PSS and recorded in no field of the inquiry or the result | The buyer cannot tell an offering that was never on the market from one excluded on a legal rule. Both look like absence. POQ has `eligibilityResultReason` for exactly this purpose; matchmaking has no counterpart |
-| **M-2** | **A rank without a distance, and therefore no way to merge two of them.** `InquiryResult.priority` orders the results, but `coverage` is `complete`\|`partial` and nothing carries how well an offering matched | Within one PSS this is harmless — it ranks, and the order is the answer. Across respondents it is structural: each returns its own list numbered from 1, and merging N ordinal lists has no defined answer without a comparable quantity. The aggregating PSS must invent one, and two hubs will invent different ones |
+| **M-2** | **A rank without a distance, and therefore no way to merge two of them.** `InquiryResult.priority` orders the results, but `coverage` is `complete`\|`partial` (todo is this example still relevant?) and nothing carries how well an offering matched | Within one PSS this is harmless — it ranks, and the order is the answer. Across respondents it is structural: each returns its own list numbered from 1, and merging N ordinal lists has no defined answer without a comparable quantity. The aggregating PSS must invent one, and two hubs will invent different ones |
 | **M-3** | **The [normalisation rules](#mm-normalisation) have no home.** They are not in the catalogue, not in the inquiry, not in the result | Every implementation will either reinvent them or skip them, and skipping them produces a ranking that is confidently wrong. Across respondents the cost compounds: unless every system applies them identically, the aggregator compares normalised figures against raw ones |
 | **M-4** | **An aggregating PSS has to re-rank on prose.** ADR022 deliberately chose free text over deviation flags, because a flag lets the provider decide what counts as a real deviation. For a single PSS that is right — it sorts, and the prose explains the result to a person | In distributed matchmaking the consumer of that prose is another system, which must place the offering in an order without being able to read it. The same choice that protects the buyer from a provider's judgement withholds from the aggregator the one thing it needs |
 | **M-5** | **The ranking is built before anyone asks whether the top row is deliverable.** `CustomerInquiry` answers which offerings exist; which passes are free comes from POQ, which runs after the customer has selected and needs a configuration the inquiry need not have carried ([What separates matchmaking from POQ](#mm-what-separates-matchmaking-from-poq)) | For a buyer whose real constraint is "I need an image before Friday", **feasibility is not an axis** — and it is often the deciding one. They choose from a ranking nobody has tested, and learn at POQ that the top three have no pass in the window. The remedy is not to qualify everything, which is waste, but the buyer has no way to signal that feasibility is what they are ranking on |
@@ -763,14 +917,18 @@ Table: API gaps affecting matchmaking. {#tbl:mm-api-gaps}
 Exposing these would let a buyer over-constrain a query and receive nothing, while appearing to
 have asked something reasonable.
 
+todo check this table
 | Attribute | Why not |
 |---|---|
 | `enl`, `looksRange`, `looksAzimuthMin` / `Max`, `lookOverlap*`, `lookBandwidth*` | Consequences of processing choices. The real concern — sharpness against smoothness — is already carried by A1 |
 | `weightingFunction*`, `weightingCoefficient*`, PSLR, ISLR | Internal to signal processing. PSLR is meaningful only relative to the weighting function it was measured under |
-| `pixelDataType`, `bitsPerSample`, `pixelScale` | Integration details. They decide whether the buyer's software opens the file — a pipeline gate, not a preference |
-| `pixelSpacingRange` / `Azimuth` | Routinely confused with resolution. Exposing both invites constraining the wrong one |
-| `dataType`, `processingLevel` as separate fields | Both follow from `productType`. Let the buyer state one thing, not three that can contradict |
-| `incidenceAngleVariation`, `squintAngleMax`, `illuminationTime` | Describe the acquisition mechanism, not a purchasable property |
+| `pixelDataType`, `bitsPerSample`, `pixelScale`, `noDataValue`, `pixelSamplingInterpretation`, band `scale` / `offset` | Integration details. They decide whether the buyer's software reads the values correctly — a pipeline gate, not a preference |
+| `pixelSpacingRange` / `Azimuth`, `pixelSpacingX` / `pixelSpacingY` | Routinely confused with resolution. Exposing both invites constraining the wrong one; an upsampled optical product wins on spacing and loses on what it resolves |
+| `dataType`, `processingLevel` as separate fields | Both follow from `productType`. Let the buyer state one thing, not three that can contradict. For optical, `radiometricQuantity` does not fully follow from the product type and stays a gate ([Gates](#mm-gates)) |
+| `incidenceAngleVariation`, `squintAngleMax`, `illuminationTime`, `imagingPrinciple`, `quantisationBits` | Describe the acquisition mechanism, not a purchasable property |
+| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval`, `spectralCategory` | The band description behind A23. `spectralCategory` is derivable from the bands; the rest refine what a band is, and a buyer naming `red` and `nir` has said what they need |
+| `atmosphericCorrectionMethod`, `brdfCorrection`, `brdfOutputConvention`, `cloudMask`, `cloudMaskAlgorithm` | Disclosures of how the product was made. The buyer's concern — which quantity arrives — is `radiometricQuantity`; a buyer who insists on one algorithm has a pipeline gate, not a preference |
+| `resamplingMethod` | Matters to a buyer who measures values (`NEAREST` keeps them), but only as a pipeline condition |
 | `footprintAreaNominal` | Describes the acquisition, not the delivered extent; must not be used for pricing or area matching — A4 is the area axis |
 | `systematicProduction` | Relevant to whether the archive contains the product, already answered by the access gate and A11 |
 
@@ -807,15 +965,23 @@ rather than for this document.
    pace with the market.
 9. **Who are the reviewing stakeholders, and in what form is the review expected?** Recorded
    against task `T-A102010-US002-003`.
+10. **How are SAR and optical offerings merged into one ranking?** [Normalisation](#mm-normalisation)
+    recommends ranking each sensor type on its own figures and merging only on axes that mean
+    the same for both. Which axes those are, and whether a buyer accepting both types wants one
+    list or two, is not settled.
+11. **Is cloud a matchmaking question at all?** Matchmaking compares the `cloudCoverMax`
+    thresholds sellers accept (A24); whether a pass will be clear is weather, known only after
+    acquisition. A climatological cloud likelihood per region and season would make optical
+    revisit comparable with SAR revisit, but no seller publishes one and the model carries none.
 
 ## Status
 
 | | |
 |---|---|
-| **Sources** | the EO attribute taxonomy; PSID001 and PSID679; PSI-TAD on inquiry and pools; ADR015, ADR022, ADR036 |
+| **Sources** | the EO attribute taxonomy and the EO technical specification (SAR and optical); PSID001 and PSID679; PSI-TAD on inquiry and pools; ADR015, ADR022, ADR036 |
 | **Complete** | the [axes](#mm-the-axes), the layer each gate belongs to in [Gates, and which layer each belongs to](#mm-gates), and the [normalisation rules](#mm-normalisation), including the comparison of pair-wise bounds across pairing schemes |
 | **Not reviewed** | everything. No stakeholder review has taken place |
-| **Reasoned, not validated** | the [rankings](#mm-user-needs-and-the-rankings-they-imply) follow from what each use case physically requires, not from observed buyer behaviour |
-| **Proposed, not agreed** | the six user needs, and the evolution in [Where this is heading](#mm-where-this-is-heading) that would put them on the interface |
+| **Reasoned, not validated** | the [rankings](#mm-user-needs-and-the-rankings-they-imply) follow from what each use case physically requires, not from observed buyer behaviour. The optical extension — gates, axes A22 to A27, UN-7 and UN-8 — rests on optical attributes many of which the technical specification marks as unverified |
+| **Proposed, not agreed** | the eight user needs, and the evolution in [Where this is heading](#mm-where-this-is-heading) that would put them on the interface |
 
 Table: Status of this document. {#tbl:mm-status}
