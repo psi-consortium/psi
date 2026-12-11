@@ -101,7 +101,7 @@ Table: Applicable Documents. {#tbl:applicable-documents}
 | Acronym  | Reference | Title                                        | Version                  |
 |----------|-----------|----------------------------------------------|--------------------------|
 | PSI-DL   | PSI-DL    | PSI CGI Document List                        | current MS (doc version) |
-| PSI-MADR | PSI-MADR  | PSI Markdown Administrative Decision Records | see before               |
+| PSI-ADR | PSI-ADR  | PSI Administrative Decision Records | see before               |
 | PSI-TAD  | PSI-TAD   | PSI Terms, Abbreviations and Definitions     | see before               |
 | PSI-TOD  | PSI-TOD   | PSI Tasks and Operations Dictionary          | see before               |
 

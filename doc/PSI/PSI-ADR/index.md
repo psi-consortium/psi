@@ -4,7 +4,7 @@
 
 Documents referenced in this page:
 
-* PSI-MADR
+* PSI-ADR
 
 ## internal, general comments
 
@@ -16,8 +16,8 @@ Documents referenced in this page:
 
 =begin metadata
 title: "PSI Markdown Administrative Decision Records"
-subtitle: "PSI MADR"
-reference: "PSI-MADR"
+subtitle: "PSI ADR"
+reference: "PSI-ADR"
 ---
 dcr_overrides:
  - dcr:

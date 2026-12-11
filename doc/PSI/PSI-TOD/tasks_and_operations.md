@@ -16,7 +16,7 @@ Consequently, the hierarchy consists of three levels, each using a two-digit num
 * Level 2 - Tasks
 * Level 3 - Operations
 
-The security aspects to be taken into account when implementing these are described in the **Security Considerations** section of the [PSI-MADR] document.
+The security aspects to be taken into account when implementing these are described in the **Security Considerations** section of the [PSI-ADR] document.
 
 ## TOD-01-Miscellaneous
 

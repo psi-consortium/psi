@@ -94,7 +94,7 @@ Table: Reference Documents {#tbl:reference-documents}
 
 # Introduction
 
-This annex provides a list of deprecated and superseded architectural decision records (MADR).
+This annex provides a list of deprecated and superseded architectural decision records (ADR).
 They have been moved here from the main document [PSI-ADR] to improve its readability.
 
 @include [generated document warning](../common/generated_document.md)

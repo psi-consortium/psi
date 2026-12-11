@@ -98,7 +98,7 @@ Table: Signature Table. {#tbl:signature_table}
 |----------|-----------|----------------------------------------------|--------------------------|
 | PSI-DL   | PSI-DL    | PSI CGI Document List                        | current MS (doc version) |
 | PSI-ICD  | PSI-ICD   | PSI Interface Control Document               | see before               |
-| PSI-MADR | PSI-MADR  | PSI Markdown Administrative Decision Records | see before               |
+| PSI-ADR | PSI-ADR  | PSI Administrative Decision Records | see before               |
 | PSI-REQ  | PSI-REQ   | PSI Requirements                             | see before               |
 | PSI-RR   | PSI-RR    | PSI Risk Register                            | see before               |
 | PSI-SDP  | PSI-SDP   | PSI Strategy And Development Plan            | see before               |
@@ -149,7 +149,7 @@ object "PSI-TOD" as TOD{
      + Explanations of tasks and operations supported by PSI
      + Information on potential integration
 }
-object "PSI-MADR" as MADR{
+object "PSI-ADR" as ADR{
      + Architectural decision records
 }
 object "PSI-SDP" as SDP{
@@ -175,8 +175,8 @@ object "PSI-VVP" as VVP{
 TAD -> TOD
 TOD -> REQ
 REQ -down-> SDP
-SDP -left-> MADR
-MADR -left-> RR
+SDP -left-> ADR
+ADR -left-> RR
 RR -down-> ICD
 ICD -> SLF
 SLF -> VVP
@@ -249,12 +249,12 @@ object "PSI-RR" as RR{
 object "PSI-VVP" as VVP{
      + Verification and Validation plan
 }
-object "PSI-MADR" as MADR{
+object "PSI-ADR" as ADR{
      + Architectural decision records
 }
 
-SDP -> MADR
-MADR -> VVP
+SDP -> ADR
+ADR -> VVP
 VVP -> RR
 
 @enduml
@@ -277,7 +277,7 @@ As such, they provide understanding on how decisions and strategies were made an
 The software development strategy and planning is described in **PSI-SDP**.
 This document also elaborates the general project plan.
 
-**PSI-MADR** describes decisions that were taken on the project.
+**PSI-ADR** describes decisions that were taken on the project.
 Those decisions have an immediate influence on other documents as, e.g., the TAD.
 The architecture described in this document is designed to meet needs for interface implementation and project management, e.g. how the repository should be structured, how the mock-up shall be implemented etc.
 

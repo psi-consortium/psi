@@ -113,7 +113,7 @@ Table: Signature Table. {#tbl:signature_table}
 | PSI-DL   | PSI-DL    | PSI CGI Document List                        | current MS (doc version) |
 | PSI-CST  | PSI-CST   | PSI Case Study                               | see before               |
 | PSI-ICD  | PSI-ICD   | PSI Interface Control Document               | see before               |
-| PSI-MADR | PSI-MADR  | PSI Markdown Administrative Decision Records | see before               |
+| PSI-ADR | PSI-ADR  | PSI Administrative Decision Records | see before               |
 | PSI-REQ  | PSI-REQ   | PSI Requirements                             | see before               |
 | PSI-TAD  | PSI-TAD   | PSI Terms, Abbreviations and Definitions     | see before               |
 | PSI-TOD  | PSI-TOD   | PSI Tasks and Operations Dictionary          | see before               |
