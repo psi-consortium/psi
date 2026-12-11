@@ -28,7 +28,6 @@ purchase and how to configure it:
 | Excluded | Reason |
 |---|---|
 | Mission, satellite and instrument physics | Antenna dimensions, PRF, transmit power, detector layout and orbital elements describe the vendor's asset, not the purchased product |
-todo is that correct? Those are in part included, right?
 | Product instance layer | Footprint, acquisition timestamps, orbit number, observed cloud cover, actual sun and viewing angles and processing status belong to the delivered scene, not to its specification |
 | Pricing and billing | Unit of measure, price, billing recurrence and cancellation terms belong to the offering |
 | Derived optical variables | Vegetation indices, land cover and similar products derived from optical imagery. `geophysicalVariable` carries the SAR vocabulary only; the optical counterpart is deferred |
@@ -96,10 +95,10 @@ marks orthorectified output.
 | `DN` | digital numbers, no declared physical calibration | no | L1A |
 | `TOAR` | top-of-atmosphere radiance | no | L1B |
 | `SR` | surface reflectance | no | L2 |
-| `DN_ORTHO` | digital numbers | yes | L1C |
-| `TOAR_ORTHO` | top-of-atmosphere radiance | yes | L1C |
+| `DN_ORTHO` | digital numbers | yes | L1A |
+| `TOAR_ORTHO` | top-of-atmosphere radiance | yes | L1B |
 | `SR_ORTHO` | surface reflectance | yes | L2 |
-| `VISUAL_ORTHO` | display colour and brightness — no physical quantity | yes | L1C |
+| `VISUAL_ORTHO` | display colour and brightness — no physical quantity | yes | L1B |
 
 Table: Optical product types. {#tbl:tax-optical-product-types}
 
@@ -142,17 +141,15 @@ resampling method; an L1C product has no meaningful look count and no slant-plan
 resolution. Keeping them apart is what lets a validator say that a declared combination is
 impossible rather than merely unusual.
 
-todo should we make dn L0? It does not get less processed than that, does it?
-**Optical products use the same codes under a local convention.** Vendors' own level labels
-differ from each other and from this table, so the level here is a normalisation, fixed by the
-product type rather than declared freely:
+**Optical products follow the NASA EOSDIS definitions directly.** Vendors' own level labels
+differ from each other and from EOSDIS, so the level here is fixed by the product type rather
+than declared freely:
 
-| Level | Optical meaning in this model |
-|---|---|
-| `L1A` | non-orthorectified digital numbers (`DN`) |
-| `L1B` | non-orthorectified top-of-atmosphere radiance (`TOAR`) |
-| `L1C` | orthorectified digital numbers, radiance or visual imagery (`DN_ORTHO`, `TOAR_ORTHO`, `VISUAL_ORTHO`) |
-| `L2` | surface reflectance (`SR`, `SR_ORTHO`); orthorectification is a separate property |
+| Level | EOSDIS definition | Optical product types |
+|---|---|---|
+| `L1A` | reconstructed, unprocessed instrument data, time-referenced and annotated with ancillary information | digital numbers (`DN`, `DN_ORTHO`) |
+| `L1B` | `L1A` processed to instrument units | top-of-atmosphere radiance (`TOAR`, `TOAR_ORTHO`); visual imagery (`VISUAL_ORTHO`) as the closest fit |
+| `L2` | derived geophysical variables | surface reflectance (`SR`, `SR_ORTHO`) |
 
 Table: Optical processing levels. {#tbl:tax-optical-processing-levels}
 
@@ -162,7 +159,7 @@ and the combination is described by `CompositeProfile`. For optical products, wh
 apply is decided by the radiometric quantity, the geometry and the processing applied, not by
 the level.
 
-### Collection strategies
+### Collection strategies {#tax-collection-strategies}
 
 How the image is collected. This is a **subtype selector**: some strategies produce a swath,
 others a scene, and the notion of swath width does not exist in scene modes.
@@ -176,10 +173,8 @@ others a scene, and the notion of swath width does not exist in scene modes.
 
 Table: Collection strategies and their coverage geometry. {#tbl:tax-collection-strategies}
 
-todo this is a duplication that should be resolved.
-The optical codes also form `imagingPrinciple` on the sensor. The two describe different
-things — the instrument, and the coverage of one acquisition — but must hold the same value for
-an optical product. Cutting a delivered scene out of a pushbroom strip does not make it `FRAME`.
+For optical products the strategy follows from the instrument. The value records how the image was collected, not the shape of
+what is delivered: cutting a delivered scene out of a pushbroom strip does not make it `FRAME`.
 
 ### Resolution class
 
@@ -310,11 +305,11 @@ Table: Spectral band fields. {#tbl:tax-spectral-band-fields}
 
 todo are swir and tir correct here? What about nir and vis?
 Around the band list, `OpticalSensorProfile` carries `spectralCategory` (`PAN` \| `MS` \| `HS` \|
-`SWIR` \| `TIR` — a filtering convenience, derivable from the bands), `imagingPrinciple`
-(`PUSHBROOM` \| `FRAME` \| `CONICAL_SCAN` \| `WHISKBROOM`), `quantisationBits` (at the sensor,
-not the delivered `bitsPerSample`) and `nightImaging`. A **hyperspectral** instrument with
-hundreds of bands may state `bandCount` and `spectralSamplingInterval` instead of listing every
-band — a local fallback that does not by itself meet the CEOS per-band requirements.
+`SWIR` \| `TIR` — a filtering convenience, derivable from the bands), `quantisationBits` (at
+the sensor, not the delivered `bitsPerSample`) and `nightImaging`.
+A **hyperspectral** instrument with hundreds of bands may state `bandCount` and
+`spectralSamplingInterval` instead of listing every band — a local fallback that does not by
+itself meet the CEOS per-band requirements.
 
 What the pixel values of the bands represent is a processing statement, not a sensor one:
 `radiometricQuantity` in `OpticalProcessingProfile` — `DN`, `TOA_RADIANCE`, `TOA_REFLECTANCE`,
@@ -602,7 +597,7 @@ split by sensor type, the attributes are listed as shared · SAR · optical.
 | `MemberConstraint` | `pairingScheme`, `sameTrack`, `temporalBaselineMax`, `commonCoverageFractionMin` · SAR: `samePassDirection`, `sameLookSide`, `perpendicularBaselineMin` / `Max`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax` · optical: `convergenceAngleMax`, `sunDirectionSeparationMax` | What must hold between the acquisitions of a recurring set — a pair, a stack or a change-detection series ([Acquisition time and acquisition window](#tax-acquisition-time)) |
 | `RevisitProfile` | `revisitTimeMin` / `Max`, `revisitReferenceLatitude`, `repeatCycle`, `orbitTubeDiameter` (SAR) | How soon the same place can be imaged again, and whether the track repeats closely enough for interferometry |
 | `TargetProfile` | `serviceArea`, `timeOfInterest`, `targetGeometryType`, `targetAreaMin` / `Max`, `clippingSupported`, `minCoverageFraction` | The limits on what may be asked for: which geometries, how large, when, how completely covered, and where at all |
-| `SensorProfile` | SAR: `frequencyBand`, `centerFrequency`, `bandwidth`, `polarization`, `polarizationMode` · optical: `spectralCategory`, `imagingPrinciple`, `quantisationBits` (todo is this for both?), `nightImaging`, `bandCount`, `spectralSamplingInterval`, `spectralBand` `[0..*]` | What the instrument transmits and receives, or which wavelengths it records ([Spectral bands](#tax-spectral-bands)) |
+| `SensorProfile` | SAR: `frequencyBand`, `centerFrequency`, `bandwidth`, `polarization`, `polarizationMode` · optical: `spectralCategory`, `quantisationBits` (todo is this for both?), `nightImaging`, `bandCount`, `spectralSamplingInterval`, `spectralBand` `[0..*]` | What the instrument transmits and receives, or which wavelengths it records ([Spectral bands](#tax-spectral-bands)) |
 | `AcquisitionProfile` | `collectionStrategy`, `incidenceAngle`, `incidenceAngleVariation`, `offNadirAngle`, `orbitDirection`, `coverageGeometry` · SAR: `observationDirection`, `squintAngleMax`, `illuminationTime` · optical: `viewingAzimuth`, `sunElevation`, `sunAzimuth`, `cloudCoverMax` | The geometry the image was taken in, and for optical the scene conditions ([Viewing geometry and scene conditions](#tax-viewing-geometry)). `offNadirAngle` replaces the SAR `lookAngle`, which is the same angle. `incidenceAngleVariation` is the far-range minus near-range angle within one image — for a steerable sensor, the maximum over the orderable range; mandatory for SAR |
 | `Resolution` | `band`, `axis`, `valueMin` / `valueMax`, `plane`, `referenceAngle`, `averagedOverOrbits` | One resolution figure and the conditions it holds under ([Resolution](#tax-resolution)) |
 | `ProcessingProfile` | 14 shared — grid sampling, projection, terrain, elevation model, pixel encoding, ARD conformance · SAR 19 — looks (`looksRange`, `looksAzimuthMin` / `Max`, `enl`), weighting, pixel spacing, calibration, `pixelScale`, speckle filter, `interferometricUse` · optical 10 — `pixelSpacingX` / `Y`, `radiometricQuantity`, atmospheric, BRDF and cloud-mask disclosures, `pansharpeningApplied`, `resolutionEnhancement` | What was done to the signal before delivery. For SAR `geometryProjection` follows completely from `productType`; `terrainHandling` does not — one product type permits several handlings. For optical the product type restricts the permitted pairs of the two |
@@ -699,7 +694,7 @@ todo improve table slash syntax is confusing
 |---|-|---|
 | `SensorType` | 2 | OGC 10-157r4, `eo:sensorType` |
 | `ProductType` | 12 SAR · 7 optical | SAR: OGC `eo:productType`, vendor documentation. Optical: Planet SkySat and Tanager product categories; the codes themselves are this model's |
-| `ProcessingLevel` | 6 | NASA EOSDIS data processing levels, refined for SAR; optical assignments a local convention (todo make optical eosdis too) |
+| `ProcessingLevel` | 6 | NASA EOSDIS data processing levels, refined for SAR; optical assignments follow EOSDIS, `VISUAL_ORTHO` at `L1B` the closest fit |
 | `DataType` | 5 | derived from product type; SAR only |
 | `ResolutionClass` | 3 | ESA Sentinel-1 Level-1 Product Formatting |
 | `CopernicusCMClass` | 2 | ICEYE performance tables *(thresholds unverified)* |
@@ -707,7 +702,7 @@ todo improve table slash syntax is confusing
 | `FrequencyBand` | 5 | IEEE radar band designations |
 | `Polarization` | 4 | OGC `sar:polarisationChannels` |
 | `PolarizationMode` | 4 | **OGC `omeo/1.0/sar.xsd`** — `S`, `D`, `T`, `Q` |
-| `SpectralCategory`, `ImagingPrinciple` | 5 / 4 | Planet SkySat and Tanager, MODIS; the category scheme is this model's *(values to be verified todo)* |
+| `SpectralCategory` | 5 | Planet SkySat and Tanager, MODIS; the category scheme is this model's *(values to be verified todo)* |
 | `BandCommonName` | 20 | **STAC `eo:common_name`**, lowercase spellings kept (todo make captital) |
 | `RadiometricQuantity` | 7 | Planet product documentation, CEOS optical PFS; `VISUAL` a local convention (todo visual is also planet) |
 | `TerrainHandling` | 6 | ESA, Capella, ASF; four of them apply to optical |
@@ -959,12 +954,10 @@ What this baseline does **not** yet support:
 * **Optical products, beyond the specification.** The optical attributes are defined in the
   technical specification and summarised here, but have not yet been through the exercise above:
   no schema, no generated documents, no reference instance. Several optical vocabularies —
-  `SpectralCategory`, `ImagingPrinciple`, the optical asset roles — are still to be verified,
+  `SpectralCategory`, the optical asset roles — are still to be verified,
   the optical CEOS ARD families and their required layers are unverified, and derived optical
-  variables are deferred.
+  variables are deferred. (todo)
 * **Theoretical versus measured quality, in practice.** The model can now say it per group of
   figures ([Where the quality figures come from — one declaration per group](#tax-where-the-quality-figures-come-from-one-declaration-per-group)); most vendors still do not, and `NOT_STATED` remains the commonest value. A
   buyer treating a declared value as a guarantee may receive a product worse than declared, with
   no basis for complaint.
-* **The [open points](#tax-open-points)**, and tandem (bistatic) acquisition,
-  which the model does not describe.

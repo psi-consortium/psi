@@ -208,7 +208,6 @@ class SarSensorProfile {
 
 class OpticalSensorProfile {
   +spectralCategory : SpectralCategory [1..*] *
-  +imagingPrinciple : ImagingPrinciple *
   +quantisationBits : Integer *
   +nightImaging : Boolean
   .. hyperspectral ..
@@ -220,14 +219,11 @@ class OpticalSensorProfile {
 ' note right of OpticalSensorProfile
 '   spectralCategory: PAN, MS, HS, SWIR, TIR
 '   (convenience, derivable from the bands).
-'   imagingPrinciple: PUSHBROOM, FRAME,
-'   CONICAL_SCAN, WHISKBROOM.
 '   quantisationBits: at the sensor, not the
 '   delivered bitsPerSample.
 '   Hyperspectral may give bandCount and
 '   spectralSamplingInterval instead of listing bands.
-'   TODO: enum values (SpectralCategory,
-'   ImagingPrinciple).
+'   TODO: enum values (SpectralCategory).
 ' end note
 ' !endif
 
@@ -273,8 +269,8 @@ abstract class AcquisitionProfile {
 '   nadir and the line of sight (STAC
 '   view:off_nadir). Replaces SAR lookAngle
 '   (same angle).
-'   Optical collectionStrategy must match
-'   OpticalSensorProfile.imagingPrinciple.
+'   Optical collectionStrategy follows from
+'   the instrument.
 '   FRAME selects SceneCoverage.
 '   PUSHBROOM, CONICAL_SCAN, WHISKBROOM
 '   select SwathCoverage. SAR codes only

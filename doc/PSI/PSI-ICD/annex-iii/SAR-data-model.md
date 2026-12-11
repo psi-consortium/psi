@@ -301,9 +301,9 @@ lengths), not published limits.
 
 **Optical collection strategies are `PUSHBROOM`, `FRAME`, `CONICAL_SCAN` and
 `WHISKBROOM`.** `FRAME` selects `SceneCoverage`; the three scanning strategies
-select `SwathCoverage`. For optical products, `collectionStrategy` must match
-`OpticalSensorProfile.imagingPrinciple`. Delivering a scene cut from a scanned
-strip does not change the acquisition subtype. `subSwathCount` is a radar
+select `SwathCoverage`.
+Delivering a scene cut from a scanned strip does not change the acquisition
+subtype. `subSwathCount` is a radar
 quantity and mandatory for SAR only. Coverage dimension ranges remain
 SAR-derived estimates pending validation for optical products.
 

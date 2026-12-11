@@ -172,7 +172,7 @@ Table: EoProductSpecification attributes. {#tbl:spec-eoproductspecification-attr
 | `copernicusCMClass` | — | `NV` ICEYE, row *ESA Copernicus Contributing Mission Class*. **ESA does not publish the class thresholds** — a label quoted from the vendor |
 | `systematicProduction` | — | `FV` SentiWiki: S1 `GRD` produced systematically, `SLC` only for selected modes and areas |
 | `dataType` | mandatory when `sensorType = SAR`; follows from `productType` — [mapping](#spec-producttype-dependent-fields) | `FV` follows from product physics |
-| `processingLevel` | follows from `productType` for both sensor types — [mapping](#spec-producttype-dependent-fields) | `NV` normalized assignments constructed by this model. SAR equivalents of `L1A`/`L1B`/`L1C` are our own construction; optical assignments are a local convention, not a universal vendor-level equivalence |
+| `processingLevel` | follows from `productType` for both sensor types — [mapping](#spec-producttype-dependent-fields) | `NV` normalized assignments constructed by this model. SAR equivalents of `L1A`/`L1B`/`L1C` are our own construction; optical assignments follow the EOSDIS definitions, except `VISUAL_ORTHO`, whose `L1B` is the closest fit |
 | `geophysicalVariable` | SAR: present exactly when `dataType = GEOPHYSICAL`, at `L2` and `L3` alike. Optical: not applicable to the currently defined image product types. Derived optical variables are deferred to a future extension | `PV` SAR values collected from market products; `NV` optical scope restriction |
 
 Table: EoProductSpecification dependencies and provenance. {#tbl:spec-eoproductspecification-dependencies}
@@ -630,7 +630,6 @@ Table: SarSensorProfile dependencies and provenance. {#tbl:spec-sarsensorprofile
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|---|---|---|---|
 | `spectralCategory` | enum `[1..*]` | `PAN` \| `MS` \| `HS` \| `SWIR` \| `TIR` | `D` | Which kinds of spectral data the instrument records |
-| `imagingPrinciple` | enum | `PUSHBROOM` \| `FRAME` \| `CONICAL_SCAN` \| `WHISKBROOM` | `D` | How the image is built up |
 | `quantisationBits` | Integer | 8 – 16 | `D` | Bits per sample **at the sensor** |
 | `nightImaging` | Boolean `[0..1]` | `true` \| `false` | `D` | Whether the instrument images at night (thermal or low-light) |
 | `bandCount` | Integer `[0..1]` | 1 – 500 | `D` | Number of bands, for hyperspectral instruments |
@@ -649,7 +648,6 @@ is delivered in every product. Pansharpening is declared separately in
 | Attribute | Depends on | Source |
 |---|---|---|
 | `spectralCategory` | convenience for filtering; the classification and derivation from bands are local | `PV` complete enum: SkySat documents PAN/MS, Tanager HS and MODIS thermal bands; these do not define the complete category scheme |
-| `imagingPrinciple` | — | `PV` complete enum; PUSHBROOM in Tanager and FRAME in SkySat. CONICAL_SCAN and WHISKBROOM were not independently confirmed in this review |
 | `quantisationBits` | sensor acquisition depth, distinct from delivered `bitsPerSample` | `NV` 8–16 sensor bits unverified; mosaic file depths do not establish sensor quantisation |
 | `nightImaging` | Boolean representation and product applicability are local | `FV` capability in SkySat and CEOS nighttime lights PFS, §2.11–2.15, PDF pp. 15–16 |
 | `bandCount` / `spectralSamplingInterval` | instrument count and spacing; do not confuse with delivered band count or FWHM | `PV` 1–500 bands and 1–20 nm: Tanager states approximately 426 bands at approximately 5 nm spacing; the domain endpoints are not documented limits |
@@ -699,7 +697,7 @@ Table: AcquisitionProfile attributes. {#tbl:spec-acquisitionprofile-attributes}
 
 | Attribute | Depends on | Source |
 |---|---|---|
-| `collectionStrategy` | selects the `CoverageGeometry` subtype; codes restricted by `sensorType`. For optical products, must match `OpticalSensorProfile.imagingPrinciple` | per-value confidence and sources: [CollectionStrategy](#spec-collectionstrategy). `NV` optical subtype mapping and equality constraint are constructed by this model |
+| `collectionStrategy` | selects the `CoverageGeometry` subtype; codes restricted by `sensorType`. For optical products, also states how the instrument builds up the image | per-value confidence and sources: [CollectionStrategy](#spec-collectionstrategy). `NV` optical subtype mapping is constructed by this model |
 | `incidenceAngle` | narrowing it in an offering lengthens revisit; `qualityValidIncidence` declares the sub-range in which quality figures hold | `FV` ESA, ICEYE |
 | `offNadirAngle` | **not convertible** to `incidenceAngle` without a geometric model including orbital altitude. Replaces the SAR `lookAngle`, which is the same angle. Optical: `qualityValidOffNadir` declares the sub-range in which quality figures hold | `FV` STAC `view:off_nadir`; Capella uses look angle; ESA and ICEYE use incidence angle |
 | `orbitDirection` | matters for multi-temporal stacks — scenes from opposite directions have different shadow geometry | `FV` STAC `sat:orbit_state` |
@@ -1618,12 +1616,12 @@ the delivered bands, not by a code suffix.
 | Code | `radiometricQuantity` | Orthorectified | `processingLevel` | Source |
 |---|---|---|---|---|
 | `DN` | `DN` | no | `L1A` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Basic L1A Panchromatic is uncalibrated and non-orthorectified |
-| `DN_ORTHO` | `DN` | yes | `L1C` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Pansharpened is uncalibrated and orthorectified |
+| `DN_ORTHO` | `DN` | yes | `L1A` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Pansharpened is uncalibrated and orthorectified |
 | `TOAR` | `TOA_RADIANCE` | no | `L1B` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Basic Analytic and Basic Panchromatic provide TOA radiance without orthorectification |
-| `TOAR_ORTHO` | `TOA_RADIANCE` | yes | `L1C` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Analytic and Ortho Panchromatic provide orthorectified TOA radiance |
+| `TOAR_ORTHO` | `TOA_RADIANCE` | yes | `L1B` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Analytic and Ortho Panchromatic provide orthorectified TOA radiance |
 | `SR` | `SURFACE_REFLECTANCE` | no | `L2` | `FV` [Planet Tanager](https://docs.planet.com/data/imagery/tanager/): Basic surface-reflectance scenes |
 | `SR_ORTHO` | `SURFACE_REFLECTANCE` | yes | `L2` | `FV` [Planet Tanager](https://docs.planet.com/data/imagery/tanager/): Ortho surface-reflectance scenes |
-| `VISUAL_ORTHO` | `VISUAL` | yes | `L1C` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Visual provides color-corrected RGB imagery |
+| `VISUAL_ORTHO` | `VISUAL` | yes | `L1B` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Visual provides color-corrected RGB imagery |
 
 Table: Optical ProductType codes. {#tbl:spec-optical-producttype-codes}
 
@@ -1671,16 +1669,16 @@ Table: CollectionStrategy codes. {#tbl:spec-collectionstrategy-codes}
 
 For `sensorType = SAR`, only the six radar codes above apply. For
 `sensorType = OPTICAL`, use `PUSHBROOM`, `FRAME`, `CONICAL_SCAN` or `WHISKBROOM`.
-These optical codes also form `ImagingPrinciple`: `imagingPrinciple` describes
-the instrument, while `collectionStrategy` selects the acquisition coverage
-subtype. The two values must match for an optical product. Cutting a delivered
-scene from a scanned strip does not change its collection strategy.
+For optical products the collection strategy follows from the instrument;
+there is no separate imaging-principle attribute on `OpticalSensorProfile`.
+The code records how the image was collected, not the shape of what is
+delivered: cutting a delivered scene from a scanned strip does not change its
+collection strategy.
 
 **Source scope:** the per-code markers above cover the collection principles
-and their meanings; the same markers apply to the optical `ImagingPrinciple`
-values. `NV` the optical mapping to `CoverageGeometry` subtypes and the equality
-constraint between `collectionStrategy` and `imagingPrinciple` are constructed
-by this model, rather than confirmed by those instrument descriptions.
+and their meanings. `NV` the optical mapping to `CoverageGeometry` subtypes is
+constructed by this model, rather than confirmed by those instrument
+descriptions.
 For SAR, the notion of a
 *swath* does not exist in scene modes, and the notion of a *scene with fixed
 dimensions* does not exist in swath modes — hence the split into subtypes.
@@ -1698,18 +1696,27 @@ dimensions* does not exist in swath modes — hence the split into subtypes.
 
 Table: ProcessingLevel codes. {#tbl:spec-processinglevel-codes}
 
-The meanings above are the SAR ones. For optical products, use the following
-local convention; the exact product-type assignments are in
+The meanings above are the SAR ones. Optical products follow the NASA EOSDIS
+definitions directly; the exact product-type assignments are in
 [ProductType](#spec-producttype).
 
 | Code | Optical meaning in this model |
 |---|---|
-| `L1A` | Non-orthorectified DN imagery (`DN`) |
-| `L1B` | Non-orthorectified TOA radiance (`TOAR`) |
-| `L1C` | Orthorectified DN, TOA radiance or visual imagery (`DN_ORTHO`, `TOAR_ORTHO`, `VISUAL_ORTHO`) |
-| `L2` | Surface reflectance (`SR`, `SR_ORTHO`); orthorectification is a separate property |
+| `L1A` | Digital numbers, not converted to instrument units (`DN`, `DN_ORTHO`) |
+| `L1B` | Converted to instrument units: TOA radiance (`TOAR`, `TOAR_ORTHO`); visual imagery (`VISUAL_ORTHO`) as the closest fit |
+| `L2` | Derived geophysical variable: surface reflectance (`SR`, `SR_ORTHO`) |
 
-Table: Normalized optical processing-level meanings. {#tbl:spec-optical-processinglevel-codes}
+Table: Optical processing-level meanings. {#tbl:spec-optical-processinglevel-codes}
+
+**Orthorectification is not a level step for optical.** It is a separate
+property at every level, carried by the `_ORTHO` suffix. `L1C` is not used for
+optical: in EOSDIS it describes spectral channels copied from or synthesised
+out of `L1B`, not geometry. `DN` is not `L0`: `L0` is the instrument data
+stream before reconstruction, whereas a `DN` product is a reconstructed,
+time-referenced image with ancillary information (ephemeris, sensor model) —
+the EOSDIS definition of `L1A`. `VISUAL_ORTHO` is rendered from calibrated
+imagery but carries no physical quantity, so no EOSDIS level fits exactly;
+`L1B` is the closest.
 
 The current optical product types use neither `L0` nor `L3`. A non-ortho
 product projected to a reference height retains its assigned `L1A`, `L1B` or
@@ -1718,7 +1725,8 @@ combining captures does not automatically change an optical type to `L3`.
 
 **Source:** `NV` NASA EOSDIS. The SAR equivalents of `L1A`/`L1B`/`L1C` are **our
 own construction** — ESA collapses them into a single `L1`.
-`NV` the optical meanings and assignments above are this model's normalization.
+`FV` the optical meanings follow the EOSDIS definitions; `NV` the `L1B`
+assignment of `VISUAL_ORTHO` is this model's choice.
 
 ### TaskingPriority {#spec-taskingpriority}
 
@@ -1876,7 +1884,6 @@ delivered with optical products; the list is not yet complete.
 | `ExportControl` | `NONE` \| `ITAR` \| `EAR` \| `EU_DUAL_USE` |
 | `SecurityClassification` | `UNCLASSIFIED` \| `CONTROLLED` \| `CLASSIFIED` |
 | `SpectralCategory` | `PAN` \| `MS` \| `HS` \| `SWIR` \| `TIR` |
-| `ImagingPrinciple` | `PUSHBROOM` \| `FRAME` \| `CONICAL_SCAN` \| `WHISKBROOM` |
 | `BandCommonName` | `pan` \| `coastal` \| `blue` \| `green` \| `green05` \| `yellow` \| `red` \| `rededge` \| `rededge071` \| `rededge075` \| `rededge078` \| `nir` \| `nir08` \| `nir09` \| `cirrus` \| `swir16` \| `swir22` \| `lwir` \| `lwir11` \| `lwir12` |
 | `PixelSamplingInterpretation` | `AREA` \| `POINT` |
 | `ResamplingMethod` | `NEAREST` \| `BILINEAR` \| `CUBIC` \| `OTHER` |
