@@ -275,14 +275,14 @@ One tasking service tier. Cardinality `1..*` — a product typically offers seve
 Table: TaskingTier attributes. {#tbl:spec-taskingtier-attributes}
 
 | Attribute | Depends on | Source |
-|---|---|---|(
+|---|---|---|
 | `tierName` | — | `FV` ICEYE ("Commercial 3h"), Capella ("1-Day"), OpenCosmos (13 named tiers) |
 | `priority` | — | `FV` ICEYE: `COMMERCIAL`/`BACKGROUND`; Capella: five levels |
 | `minLeadTime` | must be ≤ `minAcquisitionWindowWidth` in `AcquisitionPattern` and ≤ `maxSchedulingHorizon` | `FV` ICEYE Table 3-2: 12 h for `COMMERCIAL`, 24 h for `BACKGROUND` - that is, **per priority**, not per product. This is the evidence that moved the field here |
 | `fulfilmentTime` | distinct from `deliveryLatency`: one governs when the satellite images, the other when the file arrives | `FV` Capella: 1-Day / 3-Day / 7-Day tiers |
 | `deliveryLatency` | as above | `FV` ICEYE: 3 h / 8 h for `COMMERCIAL`, 24 h for `BACKGROUND` |
 | `collectionSuccessRate` | a fleet statistic, **not a guarantee** for an individual order | `PV` ICEYE reports > 90% for `COMMERCIAL`; the 0–100 domain is taken without narrowing |
-| `passLimit` | the only density limiter in the model; `ContinuousAcquisition` has **none of its own** | `FV` )OpenCosmos: `pass_limits` in the contract-priorities endpoint response |
+| `passLimit` | the only density limiter in the model; `ContinuousAcquisition` has **none of its own** | `FV` OpenCosmos: `pass_limits` in the contract-priorities endpoint response |
 
 Table: TaskingTier dependencies and provenance. {#tbl:spec-taskingtier-dependencies}
 
@@ -1129,6 +1129,8 @@ Table: OpticalRadiometricQuality dependencies and provenance. {#tbl:spec-optical
 
 Table: SnrFigure attributes. {#tbl:spec-snrfigure-attributes}
 
+<!-- sources: band, snr, referenceRadiance -->
+
 **Dependencies and provenance:** `NV` for all fields, domains, band grouping
 and the requirement to state `referenceRadiance` whenever an optional SNR
 figure is supplied. No numerical optical SNR figure with reference conditions
@@ -1144,6 +1146,8 @@ unverified model proposal. Reconstruction PSNR is a different metric.
 | `referenceTemperature` | Decimal · K | 200 – 350 | `D` | Scene temperature at which the figure holds |
 
 Table: NedtFigure attributes. {#tbl:spec-nedtfigure-attributes}
+
+<!-- sources: band, nedt, referenceTemperature -->
 
 **Source:** `NV` for all fields, domains, band grouping and the requirement
 to state `referenceTemperature` whenever an optional NEdT figure is supplied.
@@ -1348,6 +1352,8 @@ Table: TimePeriod attributes. {#tbl:spec-timeperiod-attributes}
 
 Used by `timeOfInterest`.
 
+<!-- sources: startDateTime, endDateTime -->
+
 **Source:** `FV` TMF `TimePeriod`, read in PSID620 and PSID622 - the field
 description says outright *"a deadline (endDateTime only), a startDateTime only,
 or both"*, so **an open interval is supported natively**.
@@ -1398,6 +1404,8 @@ in PSI.
 Table: FileFormatSpec attributes. {#tbl:spec-fileformatspec-attributes}
 
 Used by `fileFormat` in `DeliveryProfile`.
+
+<!-- sources: format, metadataFormat, metadataExtensions -->
 
 **Source:** `FV` a construct of this model, forced by a vendor practice the previous
 shape could not express: ICEYE runs COG with STAC JSON as its current set and GeoTIFF
@@ -1482,6 +1490,8 @@ Table: commitmentLevel values. {#tbl:spec-commitmentlevel-values}
 
 `achievementRate` becomes mandatory under `TARGET` and `GUARANTEED`.
 
+<!-- sources: duration, commitmentLevel, achievementRate -->
+
 **Source:** `FV` vendor SLA practice; `{8 h, GUARANTEED, 99%}` and
 `{8 h, BEST_EFFORT}` are two different products behind the same number.
 
@@ -1493,6 +1503,8 @@ Table: commitmentLevel values. {#tbl:spec-commitmentlevel-values}
 | `sigmaMultiplier` | Integer | 1 \| 2 \| 3 | Standard-deviation multiple |
 
 Table: RadiometricFigure attributes. {#tbl:spec-radiometricfigure-attributes}
+
+<!-- sources: value, sigmaMultiplier -->
 
 **Source:** `FV` the ESA Product Definition states 1 dB @ 3σ, the Annual
 Performance Report 2025 states 0.317 dB @ 1σ. Converted: 0.317 × 3 ≈ 0.95 dB @ 3σ —
@@ -1509,6 +1521,8 @@ difference.
 | `ephemerisClass` | enum `[0..1]` | `PREDICTED` \| `RESTITUTED` \| `PRECISE` | For which ephemeris class it holds. Mandatory when `sensorType = SAR` |
 
 Table: GeolocationAccuracy attributes. {#tbl:spec-geolocationaccuracy-attributes}
+
+<!-- sources: value, metric, terrainCorrected, ephemerisClass -->
 
 **Source:** `FV` ESA marks its declaration `(NRT)`, i.e. for predicted ephemeris;
 ICEYE reports RMSE after terrain correction; Capella (2020) publishes a figure
@@ -1535,6 +1549,8 @@ of the figure.
 
 Table: SceneReference attributes. {#tbl:spec-scenereference-attributes}
 
+<!-- sources: catalogueRef, collectionId, itemId -->
+
 **Source:** `FV` the STAC identity pattern. A bare scene identifier is ambiguous
 across catalogues.
 
@@ -1553,6 +1569,8 @@ Table: GcpSet attributes. {#tbl:spec-gcpset-attributes}
 
 Used by `gcpSet` in `SarGeometricQuality`. All fields carry role `C!` — the buyer supplies them. Validation includes
 that every `pointType` is one of the `gcpTypeAccepted` values.
+
+<!-- sources: pointType -->
 
 **Source:** `FV` commercial vendors offering geolocation improvement from
 customer control points; `pointType` `NV` — no vendor publishes it.
@@ -1574,6 +1592,8 @@ other entries; otherwise each group appears at most once.
 they are — the same distinction `GeolocationMetric.UNDEFINED` draws — and is
 distinct from omitting the entry. `MINIMUM_ACROSS_FLEET` exists because a
 constellation's figures may hold for its best satellite or for all of them.
+
+<!-- sources: scope, basis, aggregation -->
 
 **Source:** `FV` basis — ESA states its published values are theoretical; most
 vendors state nothing. `PV` aggregation — no vendor declares it; the field makes
@@ -1597,7 +1617,7 @@ For `sensorType = SAR`, use the following codes.
 | `GEC` | Geocoded Ellipsoid Corrected | `AMPLITUDE` | `false` | `L1C` |
 | `GTC` | Geocoded Terrain Corrected | `AMPLITUDE` | `false` | `L1C` |
 | `RTC` | Radiometrically Terrain Corrected | `AMPLITUDE` | `false` | `L1C` |
-| `OCN` | Ocean — geophysical variables | `GEOPHYSICAL` | `false` | `L2` | (todo ocean is part of SAR?)
+| `OCN` | Ocean — geophysical variables | `GEOPHYSICAL` | `false` | `L2` |
 | `COMPOSITE` | Gridded temporal composite | `GEOPHYSICAL` | `false` | `L3` |
 
 Table: SAR ProductType codes. {#tbl:spec-producttype-codes}
@@ -1884,7 +1904,7 @@ The list is not exhaustive.
 | `MultiSceneDelivery` | `SEPARATE` \| `MOSAIC` |
 | `TemporalAggregation` | `SINGLE_DATE` \| `DAILY` \| `WEEKLY` \| `TEN_DAY` \| `MONTHLY` \| `SEASONAL` \| `ANNUAL` \| `CUSTOM` |
 | `GridReferenceSystem` | `MGRS` \| `UTM` \| `GEOGRAPHIC` \| `EASE_GRID_2` \| `OTHER` |
-| `GeophysicalVariable` | `BACKSCATTER` \| `COHERENCE` \| `SOIL_MOISTURE` \| `WIND_SPEED` \| `WAVE_HEIGHT` \| `OTHER` *(SAR vocabulary; derived optical variables deferred)* (todo are those correct) |
+| `GeophysicalVariable` | `BACKSCATTER` \| `COHERENCE` \| `SOIL_MOISTURE` \| `WIND_SPEED` \| `WAVE_HEIGHT` \| `OTHER` *(SAR vocabulary; derived optical variables deferred)* |
 | `GapFillingMethod` | `NONE` \| `TEMPORAL_INTERPOLATION` \| `SPATIAL_INTERPOLATION` \| `NEAREST_VALID` \| `OTHER` |
 | `CommitmentLevel` | `BEST_EFFORT` \| `TARGET` \| `GUARANTEED` |
 | `TimeUnit` | `MILLISECOND` \| `SECOND` \| `MINUTE` \| `HOUR` \| `DAY` \| `WEEK` \| `MONTH` \| `YEAR` |
