@@ -950,11 +950,11 @@ it. For Sentinel-1 the angle is what "near range" actually is: 29°, the lower e
 of the product's incidence range, for azimuth; 39°, mid swath, for ground range.
 One fact, one field.
 
-**`referenceAngle` is a range.** Min = max for a single angle; a real range where
-the figure varies continuously across angles — Sentinel-1 SLC states resolution
-as a function of the incidence-angle range — with `valueMin` and `valueMax` the
-figures at its ends. It is mandatory for a `GROUND` figure, which is
-uninterpretable without it; a `SLANT` figure does not depend on the angle.
+**`referenceAngle` is a range**, so a figure that varies continuously across
+angles — Sentinel-1 SLC states resolution as a function of the incidence-angle
+range — is stated with `valueMin` and `valueMax` the figures at its ends. It is
+mandatory for a `GROUND` figure, which is uninterpretable without it; a `SLANT`
+figure does not depend on the angle.
 
 **`averagedOverOrbits` is the statistical half, and a boolean is enough.** The
 only aggregation any source states is ESA's average over the minimum and maximum
@@ -1037,7 +1037,7 @@ one series — and `MemberConstraint` needs no `samePolarization`: the order alr
 guarantees it.
 
 **Optical sensor properties and spectral bands.** `OpticalSensorProfile` describes
-the instrument's spectral categories, image acquisition method and quantisation.
+the instrument's quantisation, night imaging and its bands.
 Each `SpectralBand` describes one band's centre wavelength and width.
 The optional `spectralResponseRef` links to spectral response information for
 the band and sensor generation. The link can be omitted if the information is

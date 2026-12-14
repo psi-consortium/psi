@@ -102,12 +102,10 @@ marks orthorectified output.
 
 Table: Optical product types. {#tbl:tax-optical-product-types}
 
-**Panchromatic is not a product type.** It is described by the delivered bands — a
-panchromatic `SpectralBand` and `spectralCategory = PAN` — and pansharpening is a processing
-step (`pansharpeningApplied`), not a code. **Non-orthorectified does not mean sensor geometry**:
-a non-ortho product may be projected to one reference height ("ortho ready"); the seller
-declares which pair of `geometryProjection` and `terrainHandling` applies, and the product type
-only restricts the permitted pairs.
+A non-orthorectified product is delivered either in sensor geometry (`SENSOR_GEOMETRY`,
+`NONE`) or projected to one reference height — "ortho ready" (`MAP_PROJECTED`,
+`ELLIPSOID_SCENE_HEIGHT`). The seller declares which; the product type only restricts the
+permitted pairs.
 
 `VISUAL_ORTHO` is an RGB product for viewing. Its values may follow nonlinear colour curves, so
 they are **not** a physical quantity, and band `scale` and `offset` must not be read as a
@@ -240,7 +238,7 @@ incidence angle — the angle identifies the beam, so no beam field is needed.
 | `axis` | enum | `RANGE` \| `AZIMUTH` (SAR) · `ALONG_TRACK` \| `ACROSS_TRACK` (optical) | SAR: range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms. Optical: a vendor publishing a single figure states it once per axis |
 | `valueMin` / `valueMax` | Decimal · m | 0.05 – 100 | Best and worst attainable on this axis |
 | `plane` | enum | `SLANT` \| `GROUND` | **SAR only.** A slant value is always numerically better than the corresponding ground value by 1/sin(incidence angle) — **exactly a factor of two at 30°**. Optical figures are always in the ground plane |
-| `referenceAngle` | `AngleRange` · ° | 0 – 60 | The angle, or angular range, at which the figure holds — the **incidence** angle for SAR, the **off-nadir** angle for optical; `min` = `max` (todo this is strange, we should find another way for this, does this even make sense for optical?) for a single angle. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a SAR `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle. **Mandatory for every optical figure**, because ground sampling distance grows with the off-nadir angle |
+| `referenceAngle` | `AngleRange` · ° | 0 – 60 | The angle, or angular range, at which the figure holds — the **incidence** angle for SAR, the **off-nadir** angle for optical. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a SAR `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle. **Mandatory for every optical figure**, because ground sampling distance grows with the off-nadir angle |
 | `averagedOverOrbits` | Boolean | — | **SAR only.** Whether the figure is an average over the minimum and the maximum orbit, as ESA states it for Sentinel-1, rather than a figure for one geometry. Where the figure holds and how it was averaged are two independent statements, hence two fields |
 
 Table: Resolution fields. {#tbl:tax-resolution-fields}
@@ -287,7 +285,6 @@ counts.
 
 ### Spectral bands {#tax-spectral-bands}
 
-todo Do we have to state somewhere which bands we want to be delivered?
 **Optical.** The core of the optical sensor description is a list of bands, one `SpectralBand`
 per band. The list describes the **delivered** spectral content: an instrument that can acquire
 a panchromatic band does not deliver it in every product.
@@ -303,10 +300,10 @@ a panchromatic band does not deliver it in every product.
 
 Table: Spectral band fields. {#tbl:tax-spectral-band-fields}
 
-todo are swir and tir correct here? What about nir and vis?
-Around the band list, `OpticalSensorProfile` carries `spectralCategory` (`PAN` \| `MS` \| `HS` \|
-`SWIR` \| `TIR` — a filtering convenience, derivable from the bands), `quantisationBits` (at
-the sensor, not the delivered `bitsPerSample`) and `nightImaging`.
+Around the band list, `OpticalSensorProfile` carries `quantisationBits` (at the sensor, not the
+delivered `bitsPerSample`) and `nightImaging`. There is no separate spectral category: whether
+an instrument is panchromatic, multispectral or hyperspectral, and which regions of the
+spectrum it covers, follows from its bands — their `commonName`, `centreWavelength` and number.
 A **hyperspectral** instrument with hundreds of bands may state `bandCount` and
 `spectralSamplingInterval` instead of listing every band — a local fallback that does not by
 itself meet the CEOS per-band requirements.
@@ -473,7 +470,6 @@ between the members. The shared conditions sit in the base class; `SarMemberCons
 | Field | Sensor | Type · unit | Meaning |
 |---|---|---|---|
 | `sameTrack` | both | Boolean | Equality condition: all members from the same orbital track. Holds across the **whole set**, whatever the pairing. For optical it is meaningful for systematic missions with a fixed ground track (path/row, relative orbit); agile satellites do not set it |
-todo is the pass direction not relevant for optical?
 | `samePassDirection`, `sameLookSide` | SAR | Boolean | Further equality conditions, across the whole set |
 | `pairingScheme` | both | `CONSECUTIVE` \| `COMMON_REFERENCE` \| `ALL_PAIRS` | **Which pairs the pair-wise bounds below hold between**: each member and the next; each member and one reference acquisition, which the seller selects, normally to minimise baseline spread; or every pair. Mandatory as soon as any pair-wise bound is present. For a set of two all three name the same pair |
 | `temporalBaselineMax` | both | `Duration` | Largest time between paired acquisitions. Adds information only under `COMMON_REFERENCE` (distance from the reference) and `ALL_PAIRS` (span of the stack); under `CONSECUTIVE` it would restate `cadenceMax` and is not allowed. No minimum — the smallest gap is always a consecutive one, which `cadenceMin` already bounds |
@@ -597,7 +593,7 @@ split by sensor type, the attributes are listed as shared · SAR · optical.
 | `MemberConstraint` | `pairingScheme`, `sameTrack`, `temporalBaselineMax`, `commonCoverageFractionMin` · SAR: `samePassDirection`, `sameLookSide`, `perpendicularBaselineMin` / `Max`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax` · optical: `convergenceAngleMax`, `sunDirectionSeparationMax` | What must hold between the acquisitions of a recurring set — a pair, a stack or a change-detection series ([Acquisition time and acquisition window](#tax-acquisition-time)) |
 | `RevisitProfile` | `revisitTimeMin` / `Max`, `revisitReferenceLatitude`, `repeatCycle`, `orbitTubeDiameter` (SAR) | How soon the same place can be imaged again, and whether the track repeats closely enough for interferometry |
 | `TargetProfile` | `serviceArea`, `timeOfInterest`, `targetGeometryType`, `targetAreaMin` / `Max`, `clippingSupported`, `minCoverageFraction` | The limits on what may be asked for: which geometries, how large, when, how completely covered, and where at all |
-| `SensorProfile` | SAR: `frequencyBand`, `centerFrequency`, `bandwidth`, `polarization`, `polarizationMode` · optical: `spectralCategory`, `quantisationBits` (todo is this for both?), `nightImaging`, `bandCount`, `spectralSamplingInterval`, `spectralBand` `[0..*]` | What the instrument transmits and receives, or which wavelengths it records ([Spectral bands](#tax-spectral-bands)) |
+| `SensorProfile` | SAR: `frequencyBand`, `centerFrequency`, `bandwidth`, `polarization`, `polarizationMode` · optical: `quantisationBits`, `nightImaging`, `bandCount`, `spectralSamplingInterval`, `spectralBand` `[0..*]` | What the instrument transmits and receives, or which wavelengths it records ([Spectral bands](#tax-spectral-bands)) |
 | `AcquisitionProfile` | `collectionStrategy`, `incidenceAngle`, `incidenceAngleVariation`, `offNadirAngle`, `orbitDirection`, `coverageGeometry` · SAR: `observationDirection`, `squintAngleMax`, `illuminationTime` · optical: `viewingAzimuth`, `sunElevation`, `sunAzimuth`, `cloudCoverMax` | The geometry the image was taken in, and for optical the scene conditions ([Viewing geometry and scene conditions](#tax-viewing-geometry)). `offNadirAngle` replaces the SAR `lookAngle`, which is the same angle. `incidenceAngleVariation` is the far-range minus near-range angle within one image — for a steerable sensor, the maximum over the orderable range; mandatory for SAR |
 | `Resolution` | `band`, `axis`, `valueMin` / `valueMax`, `plane`, `referenceAngle`, `averagedOverOrbits` | One resolution figure and the conditions it holds under ([Resolution](#tax-resolution)) |
 | `ProcessingProfile` | 14 shared — grid sampling, projection, terrain, elevation model, pixel encoding, ARD conformance · SAR 19 — looks (`looksRange`, `looksAzimuthMin` / `Max`, `enl`), weighting, pixel spacing, calibration, `pixelScale`, speckle filter, `interferometricUse` · optical 10 — `pixelSpacingX` / `Y`, `radiometricQuantity`, atmospheric, BRDF and cloud-mask disclosures, `pansharpeningApplied`, `resolutionEnhancement` | What was done to the signal before delivery. For SAR `geometryProjection` follows completely from `productType`; `terrainHandling` does not — one product type permits several handlings. For optical the product type restricts the permitted pairs of the two |
@@ -689,7 +685,7 @@ Values and full definitions are in the technical specification; this is the inde
 provenance. Some of them are **discriminators** rather than vocabularies — they select a
 subtype (`accessMode`, `patternType`, `sensorType`) and offer the buyer no choice of content.
 
-todo improve table slash syntax is confusing
+todo improve table slash syntax is confusing and also improve values heading to be more expressive
 | Vocabulary | Values | Source |
 |---|-|---|
 | `SensorType` | 2 | OGC 10-157r4, `eo:sensorType` |
@@ -702,7 +698,6 @@ todo improve table slash syntax is confusing
 | `FrequencyBand` | 5 | IEEE radar band designations |
 | `Polarization` | 4 | OGC `sar:polarisationChannels` |
 | `PolarizationMode` | 4 | **OGC `omeo/1.0/sar.xsd`** — `S`, `D`, `T`, `Q` |
-| `SpectralCategory` | 5 | Planet SkySat and Tanager, MODIS; the category scheme is this model's *(values to be verified todo)* |
 | `BandCommonName` | 20 | **STAC `eo:common_name`**, lowercase spellings kept (todo make captital) |
 | `RadiometricQuantity` | 7 | Planet product documentation, CEOS optical PFS; `VISUAL` a local convention (todo visual is also planet) |
 | `TerrainHandling` | 6 | ESA, Capella, ASF; four of them apply to optical |
@@ -953,8 +948,8 @@ What this baseline does **not** yet support:
   this document; they are in the companion `EO-Matchmaking-Axes.md`.
 * **Optical products, beyond the specification.** The optical attributes are defined in the
   technical specification and summarised here, but have not yet been through the exercise above:
-  no schema, no generated documents, no reference instance. Several optical vocabularies —
-  `SpectralCategory`, the optical asset roles — are still to be verified,
+  no schema, no generated documents, no reference instance. The optical asset roles are still
+  to be verified,
   the optical CEOS ARD families and their required layers are unverified, and derived optical
   variables are deferred. (todo)
 * **Theoretical versus measured quality, in practice.** The model can now say it per group of

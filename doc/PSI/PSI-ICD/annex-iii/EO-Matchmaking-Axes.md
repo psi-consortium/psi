@@ -926,7 +926,7 @@ todo check this table
 | `pixelSpacingRange` / `Azimuth`, `pixelSpacingX` / `pixelSpacingY` | Routinely confused with resolution. Exposing both invites constraining the wrong one; an upsampled optical product wins on spacing and loses on what it resolves |
 | `dataType`, `processingLevel` as separate fields | Both follow from `productType`. Let the buyer state one thing, not three that can contradict. For optical, `radiometricQuantity` does not fully follow from the product type and stays a gate ([Gates](#mm-gates)) |
 | `incidenceAngleVariation`, `squintAngleMax`, `illuminationTime`, `quantisationBits` | Describe the acquisition mechanism, not a purchasable property |
-| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval`, `spectralCategory` | The band description behind A23. `spectralCategory` is derivable from the bands; the rest refine what a band is, and a buyer naming `red` and `nir` has said what they need |
+| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval` | The band description behind A23. They refine what a band is, and a buyer naming `red` and `nir` has said what they need |
 | `atmosphericCorrectionMethod`, `brdfCorrection`, `brdfOutputConvention`, `cloudMask`, `cloudMaskAlgorithm` | Disclosures of how the product was made. The buyer's concern — which quantity arrives — is `radiometricQuantity`; a buyer who insists on one algorithm has a pipeline gate, not a preference |
 | `resamplingMethod` | Matters to a buyer who measures values (`NEAREST` keeps them), but only as a pipeline condition |
 | `footprintAreaNominal` | Describes the acquisition, not the delivered extent; must not be used for pricing or area matching — A4 is the area axis |

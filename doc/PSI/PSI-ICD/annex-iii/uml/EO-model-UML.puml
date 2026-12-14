@@ -207,7 +207,6 @@ class SarSensorProfile {
 }
 
 class OpticalSensorProfile {
-  +spectralCategory : SpectralCategory [1..*] *
   +quantisationBits : Integer *
   +nightImaging : Boolean
   .. hyperspectral ..
@@ -217,13 +216,10 @@ class OpticalSensorProfile {
 
 ' !if $SHOW_NOTES
 ' note right of OpticalSensorProfile
-'   spectralCategory: PAN, MS, HS, SWIR, TIR
-'   (convenience, derivable from the bands).
 '   quantisationBits: at the sensor, not the
 '   delivered bitsPerSample.
 '   Hyperspectral may give bandCount and
 '   spectralSamplingInterval instead of listing bands.
-'   TODO: enum values (SpectralCategory).
 ' end note
 ' !endif
 

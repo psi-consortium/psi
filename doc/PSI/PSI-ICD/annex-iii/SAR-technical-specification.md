@@ -629,7 +629,6 @@ Table: SarSensorProfile dependencies and provenance. {#tbl:spec-sarsensorprofile
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|---|---|---|---|
-| `spectralCategory` | enum `[1..*]` | `PAN` \| `MS` \| `HS` \| `SWIR` \| `TIR` | `D` | Which kinds of spectral data the instrument records |
 | `quantisationBits` | Integer | 8 – 16 | `D` | Bits per sample **at the sensor** |
 | `nightImaging` | Boolean `[0..1]` | `true` \| `false` | `D` | Whether the instrument images at night (thermal or low-light) |
 | `bandCount` | Integer `[0..1]` | 1 – 500 | `D` | Number of bands, for hyperspectral instruments |
@@ -639,15 +638,14 @@ Table: SarSensorProfile dependencies and provenance. {#tbl:spec-sarsensorprofile
 Table: OpticalSensorProfile attributes. {#tbl:spec-opticalsensorprofile-attributes}
 
 For optical products, the band description identifies the delivered spectral
-content. Panchromatic output uses a panchromatic `SpectralBand` and
-`spectralCategory = PAN`; it does not require a separate `ProductType` code.
+content. Panchromatic output uses a panchromatic `SpectralBand`
+(`commonName = pan`); it does not require a separate `ProductType` code.
 An instrument's ability to acquire a panchromatic band does not mean that band
 is delivered in every product. Pansharpening is declared separately in
 `OpticalProcessingProfile`.
 
 | Attribute | Depends on | Source |
 |---|---|---|
-| `spectralCategory` | convenience for filtering; the classification and derivation from bands are local | `PV` complete enum: SkySat documents PAN/MS, Tanager HS and MODIS thermal bands; these do not define the complete category scheme |
 | `quantisationBits` | sensor acquisition depth, distinct from delivered `bitsPerSample` | `NV` 8–16 sensor bits unverified; mosaic file depths do not establish sensor quantisation |
 | `nightImaging` | Boolean representation and product applicability are local | `FV` capability in SkySat and CEOS nighttime lights PFS, §2.11–2.15, PDF pp. 15–16 |
 | `bandCount` / `spectralSamplingInterval` | instrument count and spacing; do not confuse with delivered band count or FWHM | `PV` 1–500 bands and 1–20 nm: Tanager states approximately 426 bands at approximately 5 nm spacing; the domain endpoints are not documented limits |
@@ -817,7 +815,7 @@ appears in the interpretability figures.
 | `valueMin` | Decimal · m | 0.05 – 100 | `D` | Best attainable resolution on this axis |
 | `valueMax` | Decimal · m | 0.05 – 100 | `D` | Worst |
 | `plane` | enum `[0..1]` | `SLANT` \| `GROUND` | `D` | In which plane it was measured |
-| `referenceAngle` | `AngleRange` `[0..1]` | 0 – 60° | `D` | Angle, or angular range, at which the figure holds — incidence angle for SAR, off-nadir angle for optical; `min = max` for a single angle |
+| `referenceAngle` | `AngleRange` `[0..1]` | 0 – 60° | `D` | Angle, or angular range, at which the figure holds — incidence angle for SAR, off-nadir angle for optical |
 | `averagedOverOrbits` | Boolean `[0..1]` | `true` \| `false` | `D` | Whether the figure is an **average over the minimum and the maximum orbit** rather than a figure for one geometry |
 
 Table: Resolution attributes. {#tbl:spec-resolution-attributes}
@@ -1117,7 +1115,7 @@ Table: OpticalRadiometricQuality attributes. {#tbl:spec-opticalradiometricqualit
 | Attribute | Depends on | Source |
 |---|---|---|
 | `snr` | optional figure; when supplied, state its reference radiance | `NV` figure structure, domain and reference requirement are model proposals in this repository review; SkySat and Tanager discuss SNR without numerical figures |
-| `nedt` | optional; thermal bands only (`spectralCategory` contains `TIR`); when supplied, state its reference temperature | `NV` figure structure, domains and thermal/reference dependencies are model proposals in this repository review |
+| `nedt` | optional; thermal bands only (`commonName` is `lwir`, `lwir11` or `lwir12`, or `centreWavelength` in 8 – 14 µm); when supplied, state its reference temperature | `NV` figure structure, domains and thermal/reference dependencies are model proposals in this repository review |
 
 Table: OpticalRadiometricQuality dependencies and provenance. {#tbl:spec-opticalradiometricquality-dependencies}
 
@@ -1883,7 +1881,6 @@ delivered with optical products; the list is not yet complete.
 | `EligibleBuyerClass` | `ANY` \| `GOVERNMENT_ONLY` \| `ACCREDITED_ONLY` |
 | `ExportControl` | `NONE` \| `ITAR` \| `EAR` \| `EU_DUAL_USE` |
 | `SecurityClassification` | `UNCLASSIFIED` \| `CONTROLLED` \| `CLASSIFIED` |
-| `SpectralCategory` | `PAN` \| `MS` \| `HS` \| `SWIR` \| `TIR` |
 | `BandCommonName` | `pan` \| `coastal` \| `blue` \| `green` \| `green05` \| `yellow` \| `red` \| `rededge` \| `rededge071` \| `rededge075` \| `rededge078` \| `nir` \| `nir08` \| `nir09` \| `cirrus` \| `swir16` \| `swir22` \| `lwir` \| `lwir11` \| `lwir12` |
 | `PixelSamplingInterpretation` | `AREA` \| `POINT` |
 | `ResamplingMethod` | `NEAREST` \| `BILINEAR` \| `CUBIC` \| `OTHER` |
