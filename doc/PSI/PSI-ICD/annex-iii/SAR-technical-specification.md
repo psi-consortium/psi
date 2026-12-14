@@ -639,7 +639,7 @@ Table: OpticalSensorProfile attributes. {#tbl:spec-opticalsensorprofile-attribut
 
 For optical products, the band description identifies the delivered spectral
 content. Panchromatic output uses a panchromatic `SpectralBand`
-(`commonName = pan`); it does not require a separate `ProductType` code.
+(`commonName = PAN`); it does not require a separate `ProductType` code.
 An instrument's ability to acquire a panchromatic band does not mean that band
 is delivered in every product. Pansharpening is declared separately in
 `OpticalProcessingProfile`.
@@ -658,7 +658,7 @@ Table: OpticalSensorProfile dependencies and provenance. {#tbl:spec-opticalsenso
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|---|---|---|---|
 | `bandName` | String | open domain | `D` | The provider's band name; referenced by `Resolution.band` and the quality figures |
-| `commonName` | enum `[0..1]` | see [BandCommonName](#spec-remaining-enumerations) | `D` | Standard name of the band (blue, red, nir …) |
+| `commonName` | enum `[0..1]` | see [BandCommonName](#spec-remaining-enumerations) | `D` | Standard name of the band (`BLUE`, `RED`, `NIR` …) |
 | `centreWavelength` | Decimal · nm | 380 – 14 000 | `D` | Centre wavelength |
 | `fwhm` | Decimal · nm | 1 – 2000 | `D` | Full width at half maximum of the band |
 | `spectralResponseRef` | String `[0..*]` | URI | `D` | References to the response function for this band and applicable sensor generation |
@@ -672,7 +672,7 @@ Wavelengths and widths supplied in micrometres are converted to nanometres.
 | Attribute | Depends on | Source |
 |---|---|---|
 | `bandName` | provider-specific identifier | `FV` open identifiers such as B01/B02 in catalog bands |
-| `commonName` | Optional; omit when no STAC common name matches. Use `bandName` and wavelength metadata to describe such bands, including hyperspectral bands | `FV` [STAC `eo:common_name`](https://github.com/stac-extensions/eo#common-band-names); retain the lowercase STAC spellings |
+| `commonName` | Optional; omit when no STAC common name matches. Use `bandName` and wavelength metadata to describe such bands, including hyperspectral bands | `FV` [STAC `eo:common_name`](https://github.com/stac-extensions/eo#common-band-names); codes are the STAC names in upper case |
 | `centreWavelength` / `fwhm` | — | `PV` domains: Tanager extends to approximately 380 nm; PlanetScope gives band-width examples. CEOS SR PFS, §1.10, PDF p. 10, confirms the attributes, not the complete numeric domains |
 | `spectralResponseRef` | omit if the response is included directly in metadata or no URI is disclosed; standards may still require response information | `FV` response information or access in CEOS SR PFS, §1.10, PDF p. 10, and CEOS aquatic reflectance PFS, §1.11, PDF p. 10; `NV` URI representation and multiplicity |
 | `scale` / `offset` | value = stored value × `scale` + `offset`. Fixed product values are declared here; scene-varying values are `O` | `FV` numeric scale and offset in the STAC snapshot and CEOS ST PFS, annex, PDF p. 21; `NV` product-versus-scene representation rule |
@@ -875,7 +875,7 @@ Table: ProcessingProfile attributes: pixel values. {#tbl:spec-processingprofile-
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|---|---|---|---|
-| `ardFamily` | enum | `NRB` \| `POL` \| `ORB` \| `GSLC` \| `INSAR` \| `CB` \| `SR` \| `ST` \| `AR` \| `NLSR` \| `SBT` \| `NONE` | `D` | Conformance to a CEOS ARD family; optical family definitions and verification status below |
+| `ardFamily` | enum | `NRB` \| `POL` \| `ORB` \| `GSLC` \| `INSAR` \| `CB` \| `SR` \| `ST` \| `AR` \| `NLSR` \| `SBT` \| `NONE` | `D` | Conformance to a CEOS ARD family; optical family definitions [below](#spec-optical-ard-families) |
 | `ardConformanceLevel` | enum | `THRESHOLD` \| `GOAL` \| `NONE` | `D` | Conformance level |
 | `ardSpecVersion` | String | e.g. `1.3.1` | `D` | CEOS ARD specification version |
 | `standardConformance` | `StandardConformance` `[0..*]` | see [StandardConformance](#spec-standardconformance) | `D` | Conformance to other standards |
@@ -1115,7 +1115,7 @@ Table: OpticalRadiometricQuality attributes. {#tbl:spec-opticalradiometricqualit
 | Attribute | Depends on | Source |
 |---|---|---|
 | `snr` | optional figure; when supplied, state its reference radiance | `NV` figure structure, domain and reference requirement are model proposals in this repository review; SkySat and Tanager discuss SNR without numerical figures |
-| `nedt` | optional; thermal bands only (`commonName` is `lwir`, `lwir11` or `lwir12`, or `centreWavelength` in 8 – 14 µm); when supplied, state its reference temperature | `NV` figure structure, domains and thermal/reference dependencies are model proposals in this repository review |
+| `nedt` | optional; thermal bands only (`commonName` is `LWIR`, `LWIR11` or `LWIR12`, or `centreWavelength` in 8 – 14 µm); when supplied, state its reference temperature | `NV` figure structure, domains and thermal/reference dependencies are model proposals in this repository review |
 
 Table: OpticalRadiometricQuality dependencies and provenance. {#tbl:spec-opticalradiometricquality-dependencies}
 
@@ -1597,7 +1597,7 @@ For `sensorType = SAR`, use the following codes.
 | `GEC` | Geocoded Ellipsoid Corrected | `AMPLITUDE` | `false` | `L1C` |
 | `GTC` | Geocoded Terrain Corrected | `AMPLITUDE` | `false` | `L1C` |
 | `RTC` | Radiometrically Terrain Corrected | `AMPLITUDE` | `false` | `L1C` |
-| `OCN` | Ocean — geophysical variables | `GEOPHYSICAL` | `false` | `L2` |
+| `OCN` | Ocean — geophysical variables | `GEOPHYSICAL` | `false` | `L2` | (todo ocean is part of SAR?)
 | `COMPOSITE` | Gridded temporal composite | `GEOPHYSICAL` | `false` | `L3` |
 
 Table: SAR ProductType codes. {#tbl:spec-producttype-codes}
@@ -1786,11 +1786,11 @@ Table: AssetRole codes: SAR. {#tbl:spec-assetrole-codes}
 
 | Code | What the layer contains |
 |---|---|
+| `data` | image with no more specific role, such as digital numbers (`DN`, `DN_ORTHO`) |
 | `reflectance` | image in reflectance |
 | `radiance` | image in radiance |
 | `temperature` | image in temperature |
 | `visual` | image for viewing (true colour, enhanced) |
-| `pan` | panchromatic image |
 | `data-mask` | no-data mask |
 | `cloud` | cloud mask |
 | `cloud-shadow` | cloud shadow mask |
@@ -1803,11 +1803,14 @@ Table: AssetRole codes: SAR. {#tbl:spec-assetrole-codes}
 | `terrain-occlusion` | terrain occlusion mask (ground hidden from the sensor) |
 | `sun-glint` | sun glint mask |
 | `defective-pixel` | defective pixel mask, **per band** |
-| `sun-angles` | sun angles per pixel or grid cell |
-| `lunar-angles` | lunar angles per pixel or grid cell |
-| `view-angles` | view angles per pixel or grid cell, **per band** where the detector layout makes them differ |
+| `sun-azimuth` | sun azimuth angle per pixel or grid cell |
+| `sun-elevation` | sun elevation angle per pixel or grid cell |
+| `moon-azimuth` | moon azimuth angle per pixel or grid cell |
+| `moon-elevation` | moon elevation angle per pixel or grid cell |
+| `azimuth` | viewing azimuth angle per pixel or grid cell, **per band** where the detector layout makes it differ |
+| `incidence-angle` | viewing incidence angle per pixel or grid cell, **per band** where the detector layout makes it differ |
 | `rpc` | rational polynomial coefficients |
-| `source-date` | selection composites: acquisition date of the observation chosen for each pixel |
+| `date` | selection composites: acquisition date of the observation chosen for each pixel |
 | `source-scene` | selection composites: index of the source scene chosen for each pixel, with a lookup table of scene IDs |
 | `observation-count` | composites: number of valid observations per pixel |
 
@@ -1816,8 +1819,20 @@ Table: AssetRole codes: optical. {#tbl:spec-assetrole-optical-codes}
 Masks may come on a different grid than the image.
 
 **Source:** `FV` STAC SAR Extension, *Best Practices, Asset Roles*; extended with
-the roles CEOS ARD requires. Optical: `PV` STAC asset roles and the layers
-delivered with optical products; the list is not yet complete.
+the roles CEOS ARD requires. Optical: `FV` STAC asset roles from the
+[common list](https://github.com/radiantearth/stac-spec/blob/master/best-practices.md)
+(`data`, `visual`, `date`, `data-mask`, `snow-ice`, `water-mask`), the
+[EO extension](https://github.com/stac-extensions/eo) (`reflectance`, `temperature`,
+`saturation`, `cloud`, `cloud-shadow`) and the
+[View extension](https://github.com/stac-extensions/view) (the angle and terrain roles).
+`sun-glint` and `floating-vegetation` are not STAC roles; they name layers from CEOS-ARD
+Aquatic Reflectance, §2.9 and §2.15. The remaining roles are local names for documented layers:
+`radiance` and `rpc` from [Planet SkySat](https://docs.planet.com/data/imagery/skysat/),
+`haze` from [Planet UDM2](https://docs.planet.com/data/imagery/udm/), `defective-pixel`
+from [Sentinel-2 L1C](https://sentiwiki.copernicus.eu/web/s2-processing), `source-scene`
+and `observation-count` from the
+[Sentinel-2 Global Mosaic](https://usermanual.readthedocs.io/en/stable/pages/ProductGuide.html).
+The list is not exhaustive.
 
 ### Remaining enumerations {#spec-remaining-enumerations}
 
@@ -1869,7 +1884,7 @@ delivered with optical products; the list is not yet complete.
 | `MultiSceneDelivery` | `SEPARATE` \| `MOSAIC` |
 | `TemporalAggregation` | `SINGLE_DATE` \| `DAILY` \| `WEEKLY` \| `TEN_DAY` \| `MONTHLY` \| `SEASONAL` \| `ANNUAL` \| `CUSTOM` |
 | `GridReferenceSystem` | `MGRS` \| `UTM` \| `GEOGRAPHIC` \| `EASE_GRID_2` \| `OTHER` |
-| `GeophysicalVariable` | `BACKSCATTER` \| `COHERENCE` \| `SOIL_MOISTURE` \| `WIND_SPEED` \| `WAVE_HEIGHT` \| `OTHER` *(SAR vocabulary; derived optical variables deferred)* |
+| `GeophysicalVariable` | `BACKSCATTER` \| `COHERENCE` \| `SOIL_MOISTURE` \| `WIND_SPEED` \| `WAVE_HEIGHT` \| `OTHER` *(SAR vocabulary; derived optical variables deferred)* (todo are those correct) |
 | `GapFillingMethod` | `NONE` \| `TEMPORAL_INTERPOLATION` \| `SPATIAL_INTERPOLATION` \| `NEAREST_VALID` \| `OTHER` |
 | `CommitmentLevel` | `BEST_EFFORT` \| `TARGET` \| `GUARANTEED` |
 | `TimeUnit` | `MILLISECOND` \| `SECOND` \| `MINUTE` \| `HOUR` \| `DAY` \| `WEEK` \| `MONTH` \| `YEAR` |
@@ -1881,7 +1896,7 @@ delivered with optical products; the list is not yet complete.
 | `EligibleBuyerClass` | `ANY` \| `GOVERNMENT_ONLY` \| `ACCREDITED_ONLY` |
 | `ExportControl` | `NONE` \| `ITAR` \| `EAR` \| `EU_DUAL_USE` |
 | `SecurityClassification` | `UNCLASSIFIED` \| `CONTROLLED` \| `CLASSIFIED` |
-| `BandCommonName` | `pan` \| `coastal` \| `blue` \| `green` \| `green05` \| `yellow` \| `red` \| `rededge` \| `rededge071` \| `rededge075` \| `rededge078` \| `nir` \| `nir08` \| `nir09` \| `cirrus` \| `swir16` \| `swir22` \| `lwir` \| `lwir11` \| `lwir12` |
+| `BandCommonName` | `PAN` \| `COASTAL` \| `BLUE` \| `GREEN` \| `GREEN05` \| `YELLOW` \| `RED` \| `REDEDGE` \| `REDEDGE071` \| `REDEDGE075` \| `REDEDGE078` \| `NIR` \| `NIR08` \| `NIR09` \| `CIRRUS` \| `SWIR16` \| `SWIR22` \| `LWIR` \| `LWIR11` \| `LWIR12` |
 | `PixelSamplingInterpretation` | `AREA` \| `POINT` |
 | `ResamplingMethod` | `NEAREST` \| `BILINEAR` \| `CUBIC` \| `OTHER` |
 | `RadiometricQuantity` | `DN` \| `TOA_RADIANCE` \| `TOA_REFLECTANCE` \| `SURFACE_REFLECTANCE` \| `BRIGHTNESS_TEMPERATURE` \| `SURFACE_TEMPERATURE` \| `VISUAL` |
@@ -1993,15 +2008,15 @@ product may still use an elevation model for atmospheric correction.
 
 Table: Optical ArdFamily values. {#tbl:spec-optical-ard-families}
 
-**Source:** `NV` optical family names and requirements have not yet been
-verified against the CEOS specifications.
+**Source:** `FV` CEOS-ARD PFS SR v5.0.2, ST v5.0.1, AR v2.0.1, NLSR v1.0.1 and
+SBT v1.0.0.
 
 An ARD family declares conformance to the applicable CEOS specification;
 it is not inferred from `productType` or `radiometricQuantity`. In particular,
 `SR` and `SR_ORTHO` do not automatically imply `ardFamily = SR`.
 Use `NONE` when no conformance is claimed. The vocabulary includes families
 beyond the current optical product types. Required asset roles and conformance
-criteria for these five families remain open pending source verification.
+criteria for these five families remain open.
 
 ### CEOS ARD → required roles {#spec-ceos-ard-roles}
 

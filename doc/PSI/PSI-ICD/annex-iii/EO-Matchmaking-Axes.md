@@ -838,7 +838,7 @@ orthorectified.
 
 todo 7 and 8 are likely out of scope for now, potential remove
 ### UN-7 — Vegetation and land-surface analysis
-**Gates:** the bands the index needs — at least `red` and `nir` (A23) · `radiometricQuantity`
+**Gates:** the bands the index needs — at least `RED` and `NIR` (A23) · `radiometricQuantity`
 `SURFACE_REFLECTANCE`, or `TOA_REFLECTANCE` where the buyer corrects the atmosphere themselves
 **Ranking:** A24 > A5 > A1 > A9
 **Gives up first:** A9, then A1. **Never the gates** — an index computed from the wrong quantity
@@ -926,7 +926,7 @@ todo check this table
 | `pixelSpacingRange` / `Azimuth`, `pixelSpacingX` / `pixelSpacingY` | Routinely confused with resolution. Exposing both invites constraining the wrong one; an upsampled optical product wins on spacing and loses on what it resolves |
 | `dataType`, `processingLevel` as separate fields | Both follow from `productType`. Let the buyer state one thing, not three that can contradict. For optical, `radiometricQuantity` does not fully follow from the product type and stays a gate ([Gates](#mm-gates)) |
 | `incidenceAngleVariation`, `squintAngleMax`, `illuminationTime`, `quantisationBits` | Describe the acquisition mechanism, not a purchasable property |
-| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval` | The band description behind A23. They refine what a band is, and a buyer naming `red` and `nir` has said what they need |
+| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval` | The band description behind A23. They refine what a band is, and a buyer naming `RED` and `NIR` has said what they need |
 | `atmosphericCorrectionMethod`, `brdfCorrection`, `brdfOutputConvention`, `cloudMask`, `cloudMaskAlgorithm` | Disclosures of how the product was made. The buyer's concern — which quantity arrives — is `radiometricQuantity`; a buyer who insists on one algorithm has a pipeline gate, not a preference |
 | `resamplingMethod` | Matters to a buyer who measures values (`NEAREST` keeps them), but only as a pipeline condition |
 | `footprintAreaNominal` | Describes the acquisition, not the delivered extent; must not be used for pricing or area matching — A4 is the area axis |

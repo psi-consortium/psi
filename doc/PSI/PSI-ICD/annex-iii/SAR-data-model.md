@@ -718,7 +718,7 @@ proposals (`NV`); the review does not establish their availability across vendor
 about an EO product that is **checkable against a published document** — which is
 why `ardSpecVersion` is mandatory: conformance to version 1.2 and to 1.3.1 are
 two different claims. The optical vocabulary includes `SR`, `ST`, `AR`,
-`NLSR` and `SBT` (`NV`, pending verification against CEOS specifications).
+`NLSR` and `SBT`.
 A product type or radiometric quantity does not establish ARD conformance.
 Optical conformance criteria and required-role mappings remain open.
 

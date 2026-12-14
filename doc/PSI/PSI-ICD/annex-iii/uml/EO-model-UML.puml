@@ -235,7 +235,7 @@ class SpectralBand <<valueType>> {
 
 ' !if $SHOW_NOTES
 ' note right of SpectralBand
-'   commonName: optional, lowercase STAC eo:common_name.
+'   commonName: optional, STAC eo:common_name in upper case.
 '   pan, coastal, blue, green, green05, yellow, red,
 '   rededge, rededge071, rededge075, rededge078,
 '   nir, nir08, nir09, cirrus, swir16, swir22,
@@ -402,14 +402,15 @@ class AssetLayer <<valueType>> {
 ' note right of AssetLayer
 '   TODO: optical AssetRole values (STAC roles),
 '   added to the SAR values.
-'   Image: reflectance, radiance, temperature,
-'   visual, pan.
+'   Image: data, reflectance, radiance, temperature,
+'   visual.
 '   Validity masks: data-mask (no-data),
 '   cloud, cloud-shadow, haze, snow-ice,
 '   water-mask, saturation, terrain-shadow,
 '   terrain-occlusion, sun-glint, defective-pixel.
-'   Geometry: sun-angles, view-angles, rpc.
-'   Composites: source-date, source-scene,
+'   Geometry: sun-azimuth, sun-elevation, moon-azimuth,
+'   moon-elevation, azimuth, incidence-angle, rpc.
+'   Composites: date, source-scene,
 '   observation-count.
 '   Masks may use a different grid than the image.
 ' end note

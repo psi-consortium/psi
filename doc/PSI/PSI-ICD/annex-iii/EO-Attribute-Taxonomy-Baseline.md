@@ -292,7 +292,7 @@ a panchromatic band does not deliver it in every product.
 | Field | Type · unit | Domain | Meaning |
 |---|---|---|---|
 | `bandName` | String | open domain | The provider's name for the band (`B04`, `PAN` …). Referenced by `Resolution.band` and by the per-band quality figures |
-| `commonName` | enum, optional | STAC `eo:common_name`: `pan`, `coastal`, `blue`, `green`, `red`, `rededge`, `nir`, `swir16`, `swir22`, `lwir` … (20 values) | A vendor-neutral name, which is what lets a buyer ask for "red and near infrared" without knowing any vendor's numbering. Omitted when none fits, as for most hyperspectral bands |
+| `commonName` | enum, optional | STAC `eo:common_name` in upper case: `PAN`, `COASTAL`, `BLUE`, `GREEN`, `RED`, `REDEDGE`, `NIR`, `SWIR16`, `SWIR22`, `LWIR` … (20 values) | A vendor-neutral name, which is what lets a buyer ask for "red and near infrared" without knowing any vendor's numbering. Omitted when none fits, as for most hyperspectral bands |
 | `centreWavelength` | Decimal · nm | 380 – 14 000 | Centre of the band |
 | `fwhm` | Decimal · nm | 1 – 2000 | Full width at half maximum — how wide the band is |
 | `spectralResponseRef` | URI list, optional | — | The tabulated spectral response function. Centre and width suffice for filtering; the full curve is a reference, one per sensor generation where a constellation mixes them |
@@ -681,54 +681,52 @@ And one attribute per sensor type whose absence **fails silently**:
 ## Controlled vocabularies
 
 Seventy-five named enumerations in the technical specification, grouped into the rows below.
-Values and full definitions are in the technical specification; this is the index with
+The codes and their full definitions are in the technical specification; this is the index with
 provenance. Some of them are **discriminators** rather than vocabularies — they select a
 subtype (`accessMode`, `patternType`, `sensorType`) and offer the buyer no choice of content.
 
-todo improve table slash syntax is confusing and also improve values heading to be more expressive
-| Vocabulary | Values | Source |
-|---|-|---|
-| `SensorType` | 2 | OGC 10-157r4, `eo:sensorType` |
-| `ProductType` | 12 SAR · 7 optical | SAR: OGC `eo:productType`, vendor documentation. Optical: Planet SkySat and Tanager product categories; the codes themselves are this model's |
-| `ProcessingLevel` | 6 | NASA EOSDIS data processing levels, refined for SAR; optical assignments follow EOSDIS, `VISUAL_ORTHO` at `L1B` the closest fit |
-| `DataType` | 5 | derived from product type; SAR only |
-| `ResolutionClass` | 3 | ESA Sentinel-1 Level-1 Product Formatting |
-| `CopernicusCMClass` | 2 | ICEYE performance tables *(thresholds unverified)* |
-| `CollectionStrategy` | 6 SAR · 4 optical | SAR vendor documentation, all three missions; optical: Planet, Sentinel-2 and Sentinel-3 instrument descriptions, `WHISKBROOM` unconfirmed |
-| `FrequencyBand` | 5 | IEEE radar band designations |
-| `Polarization` | 4 | OGC `sar:polarisationChannels` |
-| `PolarizationMode` | 4 | **OGC `omeo/1.0/sar.xsd`** — `S`, `D`, `T`, `Q` |
-| `BandCommonName` | 20 | **STAC `eo:common_name`**, lowercase spellings kept (todo make captital) |
-| `RadiometricQuantity` | 7 | Planet product documentation, CEOS optical PFS; `VISUAL` a local convention (todo visual is also planet) |
-| `TerrainHandling` | 6 | ESA, Capella, ASF; four of them apply to optical |
-| `GeometryProjection` | 4 | ESA, ICEYE, Capella, ASF; `SENSOR_GEOMETRY` for optical |
-| `WeightingFunction` | 6 | ESA, ICEYE |
-| `ResolutionAxis`, `ResolutionPlane` | 4 / 2 | ESA Sentinel-1 Product Definition; `ALONG_TRACK` and `ACROSS_TRACK` for optical |
-| `PixelSamplingInterpretation`, `ResamplingMethod` | 2 / 4 | GeoTIFF, STAC `raster` |
-| `BrdfCorrection`, `ResolutionEnhancement` | 2 / 3 | Planet product documentation; normalised codes are this model's |
-| `TaskingPriority` | 6 | union of ICEYE, Capella and Open Cosmos values |
-| `AcquisitionPatternType`, `IterationFailurePolicy` | 4 / 3 | Open Cosmos recurrent and systematic tasking; `STEREO` for optical |
-| `StereoPassMode` | 2 | UP42 acquisition modes |
-| `PairingScheme` | 3 | model construct, for `memberConstraint` |
-| `OrderingMode`, `CatalogueInterface` | 3 / 5 | CEOS OpenSearch Best Practice, vendor APIs. `OrderingMode`'s domain is narrowed per access subtype: an archive sells `BY_SCENE` and `BY_CONSTRAINT`, tasking sells `BY_CONSTRAINT` and `BY_OPPORTUNITY` |
-| `CommitmentLevel` | 3 | model construct |
-| `QualityScope`, `QualityBasis`, `QualityAggregation` | 4 / 4 / 5 | model construct, the three fields of `qualityQualifier`; `MINIMUM_ACROSS_FLEET` exists because a constellation's figures may hold for its best satellite or for all of them |
-| `NiirsScale` | 4 | the NIIRS family of published scales — visible, infrared, multispectral, radar |
-| `CoverageType`, `RestrictionBasis` | 2 / 3 | model construct, for `serviceArea` |
-| `GeolocationMetric`, `EphemerisClass` | 7 / 3 | ESA, ICEYE |
-| `GcpType` | 3 | model construct — no vendor publishes it |
-| `PixelScale`, `PixelDataType`, `SpeckleFilter` | 3 / 6 / 5 | ASF HyP3, ICEYE |
-| `AssetRole` | 14 SAR · 22 optical | **STAC SAR Extension v1.3.2**, asset roles; optical: STAC asset roles and the layers delivered with optical products *(list not yet complete, values to be verified todo)* |
-| `ArdFamily`, `ArdConformanceLevel` | 12 / 3 | **CEOS-ARD SAR PFS v1.3.1**; the five optical families `SR`, `ST`, `AR`, `NLSR`, `SBT` not yet verified against the CEOS specifications (todo) |
-| `ConformanceStandard` | 6 | NGA SICD/SIDD/CPHD, STAC, OGC, CEOS |
-| `FileFormat`, `MetadataStandard`, `DeliveryChannel`, `OgcService`, `MultiSceneDelivery` | 6 / 4 / 6 / 4 / 2 | OGC service standards, vendor documentation |
-| `LicenceModel`, `EulaTemplate`, `PermittedPurpose`, `EligibleBuyerClass`, `ExportControl`, `SecurityClassification` | 5 / 4 / 4 / 3 / 4 / 3 | commercial practice, export-control regimes |
-| `TemporalAggregation`, `GridReferenceSystem`, `GeophysicalVariable`, `GapFillingMethod` | 8 / 5 / 6 / 5 | NASA L3A, CEOS-ARD Composite Backscatter; `SINGLE_DATE` for optical mosaics |
-| `CompositingMethod`, `RadiometricBalancing` | 3 / 3 | CLMS land surface temperature, MODIS MYD21A2, Planet mosaics |
+| Vocabulary (number of codes) | Source |
+|---|---|
+| `SensorType` (2) | OGC 10-157r4, `eo:sensorType` |
+| `ProductType` (12 SAR, 7 optical) | SAR: OGC `eo:productType`, vendor documentation. Optical: Planet SkySat and Tanager product categories; the codes themselves are this model's |
+| `ProcessingLevel` (6) | NASA EOSDIS data processing levels, refined for SAR; optical assignments follow EOSDIS, `VISUAL_ORTHO` at `L1B` the closest fit |
+| `DataType` (5) | derived from product type; SAR only |
+| `ResolutionClass` (3) | ESA Sentinel-1 Level-1 Product Formatting |
+| `CopernicusCMClass` (2) | ICEYE performance tables *(thresholds unverified)* |
+| `CollectionStrategy` (6 SAR, 4 optical) | SAR vendor documentation, all three missions; optical: Planet, Sentinel-2 and Sentinel-3 instrument descriptions, `WHISKBROOM` unconfirmed |
+| `FrequencyBand` (5) | IEEE radar band designations |
+| `Polarization` (4) | OGC `sar:polarisationChannels` |
+| `PolarizationMode` (4) | **OGC `omeo/1.0/sar.xsd`** — `S`, `D`, `T`, `Q` |
+| `BandCommonName` (20) | **STAC `eo:common_name`**, in upper case |
+| `RadiometricQuantity` (7) | Planet product documentation (including `VISUAL`, from Ortho Visual), CEOS optical PFS |
+| `TerrainHandling` (6) | ESA, Capella, ASF; four of them apply to optical |
+| `GeometryProjection` (4) | ESA, ICEYE, Capella, ASF; `SENSOR_GEOMETRY` for optical |
+| `WeightingFunction` (6) | ESA, ICEYE |
+| `ResolutionAxis` (4), `ResolutionPlane` (2) | ESA Sentinel-1 Product Definition; `ALONG_TRACK` and `ACROSS_TRACK` for optical |
+| `PixelSamplingInterpretation` (2), `ResamplingMethod` (4) | GeoTIFF, STAC `raster` |
+| `BrdfCorrection` (3), `ResolutionEnhancement` (3) | Planet product documentation; normalised codes are this model's |
+| `TaskingPriority` (6) | union of ICEYE, Capella and Open Cosmos values |
+| `AcquisitionPatternType` (4), `IterationFailurePolicy` (3) | Open Cosmos recurrent and systematic tasking; `STEREO` for optical |
+| `StereoPassMode` (2) | UP42 acquisition modes |
+| `PairingScheme` (3) | model construct, for `memberConstraint` |
+| `OrderingMode` (3), `CatalogueInterface` (5) | CEOS OpenSearch Best Practice, vendor APIs. `OrderingMode`'s domain is narrowed per access subtype: an archive sells `BY_SCENE` and `BY_CONSTRAINT`, tasking sells `BY_CONSTRAINT` and `BY_OPPORTUNITY` |
+| `CommitmentLevel` (3) | model construct |
+| `QualityScope` (4), `QualityBasis` (4), `QualityAggregation` (5) | model construct, the three fields of `qualityQualifier`; `MINIMUM_ACROSS_FLEET` exists because a constellation's figures may hold for its best satellite or for all of them |
+| `NiirsScale` (4) | the NIIRS family of published scales — visible, infrared, multispectral, radar |
+| `CoverageType` (2), `RestrictionBasis` (3) | model construct, for `serviceArea` |
+| `GeolocationMetric` (7), `EphemerisClass` (3) | ESA, ICEYE |
+| `GcpType` (3) | model construct — no vendor publishes it |
+| `PixelScale` (3), `PixelDataType` (6), `SpeckleFilter` (5) | ASF HyP3, ICEYE |
+| `AssetRole` (14 SAR, 27 optical) | **STAC SAR Extension v1.3.2**, asset roles; optical: STAC asset roles, CEOS-ARD Aquatic Reflectance, and Planet and Copernicus product documentation |
+| `ArdFamily` (12), `ArdConformanceLevel` (3) | **CEOS-ARD SAR PFS v1.3.1**; optical: **CEOS-ARD PFS** `SR` v5.0.2, `ST` v5.0.1, `AR` v2.0.1, `NLSR` v1.0.1, `SBT` v1.0.0 |
+| `ConformanceStandard` (6) | NGA SICD/SIDD/CPHD, STAC, OGC, CEOS |
+| `FileFormat` (6), `MetadataStandard` (4), `DeliveryChannel` (6), `OgcService` (4), `MultiSceneDelivery` (2) | OGC service standards, vendor documentation |
+| `LicenceModel` (5), `EulaTemplate` (4), `PermittedPurpose` (4), `EligibleBuyerClass` (3), `ExportControl` (4), `SecurityClassification` (3) | commercial practice, export-control regimes |
+| `TemporalAggregation` (8), `GridReferenceSystem` (5), `GeophysicalVariable` (6), `GapFillingMethod` (5) | NASA L3A, CEOS-ARD Composite Backscatter; `SINGLE_DATE` for optical mosaics |
+| `CompositingMethod` (3), `RadiometricBalancing` (3) | CLMS land surface temperature, MODIS MYD21A2, Planet mosaics |
 
 Table: Controlled vocabularies. {#tbl:tax-vocabularies}
 
-todo document has been verified up to this point.
 ## Units
 
 | Quantity | Unit | Attributes |
@@ -882,7 +880,7 @@ Three levels: `FV` verified at source · `PV` partly verified · `NV` not read a
 | `FV` | **OGC Community Standard 25-004 / 25-005** *(STAC, adopted 28 Oct 2025)* | STAC's status as an OGC standard |
 | `FV` | **STAC `eo` and `view` extensions** | Optical: `eo:common_name` band names, `eo:cloud_cover`; `view:off_nadir`, `view:azimuth`, `view:sun_elevation`, `view:sun_azimuth` |
 | `FV` | **CEOS-ARD SAR PFS v1.3.1** | Six sub-product families, Threshold and Goal levels, required asset roles |
-| `PV` | **CEOS-ARD optical PFS** — Surface Reflectance, Surface Temperature, Aquatic Reflectance, Nighttime Lights | Per-band wavelength and response information, scale and offset, night imaging. **Not verified:** (todo check) the family definitions themselves and their required asset roles |
+| `PV` | **CEOS-ARD optical PFS** — Surface Reflectance, Surface Temperature, Aquatic Reflectance, Nighttime Lights Surface Radiance, Surface Brightness Temperature | Family names and conformance levels, per-band wavelength and response information, scale and offset, night imaging. **Not yet mapped:** the required asset roles (todo) |
 | `NV` | **NIIRS** (todo check nv) visible, infrared, multispectral and radar scales | That the scales are separate and not comparable; the scales themselves were not read |
 | `FV` | **CEOS OpenSearch Best Practice** | Catalogue interface conventions |
 | `FV` | **MEF LSO Sonata product schemas** (Access E-Line) | Schema convention: draft-07, URN `$id`, `oneOf` with commented discriminator hints |
@@ -948,10 +946,9 @@ What this baseline does **not** yet support:
   this document; they are in the companion `EO-Matchmaking-Axes.md`.
 * **Optical products, beyond the specification.** The optical attributes are defined in the
   technical specification and summarised here, but have not yet been through the exercise above:
-  no schema, no generated documents, no reference instance. The optical asset roles are still
-  to be verified,
-  the optical CEOS ARD families and their required layers are unverified, and derived optical
-  variables are deferred. (todo)
+  no schema, no generated documents, no reference instance. The layers
+  required by the optical CEOS ARD families are not yet mapped, and derived optical variables
+  are deferred. (todo)
 * **Theoretical versus measured quality, in practice.** The model can now say it per group of
   figures ([Where the quality figures come from — one declaration per group](#tax-where-the-quality-figures-come-from-one-declaration-per-group)); most vendors still do not, and `NOT_STATED` remains the commonest value. A
   buyer treating a declared value as a guarantee may receive a product worse than declared, with
