@@ -856,26 +856,6 @@ Table: Standards used as sources. {#tbl:tax-standards}
 
 Table: Mission and product documentation used as sources. {#tbl:tax-mission-docs}
 
-todo cross check with products
-### Optical product documentation
-
-| | Source | Taken from it |
-|:---:|---|---|
-| `FV` | **Planet SkySat** product documentation | The product categories behind `DN`, `DN_ORTHO`, `TOAR`, `TOAR_ORTHO` and `VISUAL_ORTHO`; frame acquisition; panchromatic and multispectral bands; pansharpening, upsampling and super resolution; night imaging |
-| `FV` | **Planet Tanager** product documentation | Surface-reflectance products `SR` and `SR_ORTHO`; pushbroom hyperspectral acquisition with about 426 bands at about 5 nm spacing; ISOFIT atmospheric correction |
-| `FV` | **PlanetScope, Pelican, ARPS** product documentation | Band widths; 6SV2.1 atmospheric correction; UDM2 cloud masks; BRDF-adjusted (NBAR) reflectance |
-| `FV` | **Planet Process API** and **UP42** acquisition modes | Resampling and upsampling; single-pass and multi-pass stereo |
-| `FV` | **Copernicus Sentinel-3 SLSTR**, **Sentinel-2 MSI** descriptions | Conical scanning; pushbroom acquisition |
-| `PV` | **Planet stereo orders** | Stereo and tri-stereo; convergence quoted as half angles (15°, 27.5°) |
-| `PV` | **CLMS land surface temperature**, **MODIS MYD21A2**, **Planet mosaics** | Median and mean compositing; radiometric balancing across seamlines |
-
-Table: Optical product documentation used as sources. {#tbl:tax-optical-docs}
-
-The optical sources describe what products exist and what they contain. The normalised codes
-built on them — product types, processing levels, the pairing of product type with geometry,
-and the `VISUAL` radiometric quantity — are this model's construction and carry `NV` in the
-technical specification.
-
 ## Status and next steps
 
 **Delivered for review.** What can be said about its completeness, stated as narrowly as the

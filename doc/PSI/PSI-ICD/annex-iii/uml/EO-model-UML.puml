@@ -299,7 +299,6 @@ class OpticalAcquisitionProfile {
 '   afternoon, shadow direction).
 '   cloudCoverMax: acceptance threshold, observed
 '   cloud cover over the requested AOI.
-'   TODO: localTimeOfDay vs sun values (open).
 ' end note
 ' !endif
 
@@ -400,7 +399,7 @@ class AssetLayer <<valueType>> {
 
 ' !if $SHOW_NOTES
 ' note right of AssetLayer
-'   TODO: optical AssetRole values (STAC roles),
+'   Optical AssetRole values (STAC roles),
 '   added to the SAR values.
 '   Image: data, reflectance, radiance, temperature,
 '   visual.
