@@ -1,15 +1,3 @@
-=begin
-
-# EO Matchmaking Axes and Scoring Guidance
-
-**Version:** 0.2 · **Date:** 2026-11-25
-**Activity:** A102010 — EO Domain Modeling & Matchmaking Criteria
-**Status:** drafted for stakeholder review
-
----
-
-=end
-
 ## Matchmaking in PSI
 
 Matchmaking is **step 2 and 3** of the PSI customer journey. One further step follows that is

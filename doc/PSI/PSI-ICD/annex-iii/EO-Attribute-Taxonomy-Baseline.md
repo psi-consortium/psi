@@ -1,15 +1,3 @@
-=begin
-
-# EO Attribute & Taxonomy Baseline
-
-**Version:** 0.2 · **Date:** 2026-11-25
-**Activity:** A102010 — EO Domain Modeling & Matchmaking Criteria
-**Status:** delivered for review
-
----
-
-=end
-
 ## Scope and extensibility
 
 ### What is covered

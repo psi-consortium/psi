@@ -1,16 +1,3 @@
-=begin
-
-# EO Data Model (SAR and optical)
-
-**Version 0.2**
-**Companion files:** `SAR-technical-specification.md` ·
-`uml/EO-model-UML.puml` · `uml/EO-model-UML_access.puml` ·
-`uml/EO-model-UML_processing.puml` · `uml/EO-model-UML_quality.puml`
-
----
-
-=end
-
 **What this chapter is.** The reasoning behind the model, one section per class:
 why each construct is shaped the way it is, and what goes wrong under the
 alternatives. The class diagram carries **structure only** and this description
@@ -1201,11 +1188,3 @@ endpoint response). The `ContinuousAcquisition` variant looks like it needs its
 own density limiter, but the documentation gives no evidence that a second,
 independent limit exists. One quantity under two names is the error already found
 once, at `pixelSpacing*`.
-
-=begin
-
----
-
-**Version:** 0.2
-
-=end

@@ -1,15 +1,3 @@
-=begin
-
-# EO Product Model (SAR and optical) — Technical Specification
-
-**Version 0.2**
-**Class diagrams:** `EO-model-UML.puml` (overview) · `EO-model-UML_access.puml` ·
-`EO-model-UML_processing.puml` · `EO-model-UML_quality.puml`
-
----
-
-=end
-
 ## Conventions
 
 **Attribute role** — who sets the value:
@@ -2075,11 +2063,3 @@ Table: Asset roles required by CEOS ARD. {#tbl:spec-ceos-ard-roles}
 | — | output combines several captures | `CompositeProfile` |
 
 Table: Applicability by subtype selector. {#tbl:spec-selector-applicability}
-
-=begin
-
----
-
-**Version:** 0.2
-
-=end
