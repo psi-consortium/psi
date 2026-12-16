@@ -1,6 +1,6 @@
 =begin
 
-# :book: ​Information for contributors - not included into final document
+# :book: Information for contributors - not included into final document
 
 Documents referenced in this page:
 
