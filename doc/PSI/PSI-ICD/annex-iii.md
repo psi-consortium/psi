@@ -157,7 +157,13 @@ Table: Units. {#tbl:tax-units}
 
 # SAR Data Model
 
-@include [SAR product specification UML model](annex-iii/SAR-model-UML.puml){#fig:sar-product-model width=130%}
+@include [EO product specification UML model: overview](annex-iii/uml/EO-model-UML.puml){#fig:eo-model width=130%}
+
+@include [EO product specification UML model: access and acquisition patterns](annex-iii/uml/EO-model-UML_access.puml){#fig:eo-model-access width=130%}
+
+@include [EO product specification UML model: processing](annex-iii/uml/EO-model-UML_processing.puml){#fig:eo-model-processing width=130%}
+
+@include [EO product specification UML model: quality](annex-iii/uml/EO-model-UML_quality.puml){#fig:eo-model-quality width=130%}
 
 {#page:endlandscape}
 

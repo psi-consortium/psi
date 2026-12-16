@@ -99,6 +99,22 @@ permitted pairs.
 they are **not** a physical quantity, and band `scale` and `offset` must not be read as a
 calibration for them.
 
+> [!IMPORTANT]
+> **Two attributes fail silently when missing.**
+>
+> **`pixelScale`** (SAR) — `POWER` \| `AMPLITUDE` \| `DECIBEL`. The same backscatter value can
+> arrive as linear power, as amplitude (its square root) or in decibels (its logarithm). A
+> recipient treating amplitude as power gets a result that looks correct and is wrong by an
+> order of magnitude.
+>
+> **`radiometricQuantity`** (optical), together with band `scale` and `offset`. The same
+> stored integer can be a digital number, a radiance, a top-of-atmosphere or a surface
+> reflectance, or a display value. A recipient computing a vegetation index from `VISUAL`
+> values, or from reflectance without applying the scale, gets a map that looks plausible and
+> measures nothing.
+>
+> Every other missing field shows up as missing data; these do not.
+
 ### Processing levels {#tax-processing-levels}
 
 How far the vendor has taken the data before handing it over. Each step is work the buyer
@@ -343,7 +359,7 @@ coefficients, which let the buyer reproject the image themselves, are a **delive
 > [!NOTE]
 > **Where the figure came from** — a design budget, a measurement or a guarantee — is not a field
 > of the figure. It is stated once for the geometric group as a whole, in the `GEOMETRIC` entry
-> of `qualityQualifier` ([Where the quality figures come from — one declaration per group](#tax-where-the-quality-figures-come-from-one-declaration-per-group)), and so covers PSLR, ISLR and co-registration as well. That basis
+> of `qualityQualifier` ([Origin of quality figures](#tax-quality-qualifier)), and so covers PSLR, ISLR and co-registration as well. That basis
 > and `ephemerisClass` are independent axes: a **measured** value for a **predicted** orbit is
 > the commonest case in performance reports.
 
@@ -565,36 +581,9 @@ Table: Target limits declared in TargetProfile. {#tbl:tax-target-limits}
 > The first two merged lose the refusal; the last two merged make **clipping invisible**. The
 > last three travel as `RelatedPlaceRefOrValue.role`.
 
-## Full attribute inventory
+## Qualified values {#tax-qualified-values}
 
-Full definitions in the technical specification; this table is the index. Where a group is
-split by sensor type, the attributes are listed as shared · SAR · optical.
-
-| Group | Attributes | What it answers |
-|---|---|---|
-| Root classification | `sensorType`, `productType`, `constellation`, `platform`, `instrument`, `resolutionClass`, `copernicusCMClass`, `systematicProduction`, `dataType`, `processingLevel`, `geophysicalVariable` | What kind of product this is, and from which spacecraft. `dataType` is SAR only. `geophysicalVariable` is present exactly when `dataType = GEOPHYSICAL` — an L2 wind field as much as an L3 composite; it does not apply to the current optical product types |
-| `ArchiveAccess` | `orderingMode`, `standingAccess`, `catalogueInterface`, `archiveDepthFrom`, `includesHistoricalArchive`, `archiveUpdateLatency`, `deliveryLatency`, `sourceSceneRef` | How an already existing scene is obtained |
-| `TaskingAccess` | `orderingMode`, `maxSchedulingHorizon`, `feasibilityHorizon`, `exclusivity`, `holdbackPeriod`, `taskingTier` `[1..*]`, `acquisitionPattern` `[1..*]` | How a new acquisition is ordered |
-| `TaskingTier` | `tierName`, `priority`, `minLeadTime`, `fulfilmentTime`, `deliveryLatency`, `collectionSuccessRate`, `passLimit` | What service levels are sold |
-| `AcquisitionPattern` | `patternType`, `minAcquisitionWindowWidth` + subtype fields | One acquisition, a stereo set, a rhythm, or standing access |
-| `MemberConstraint` | `pairingScheme`, `sameTrack`, `temporalBaselineMax`, `commonCoverageFractionMin` · SAR: `samePassDirection`, `sameLookSide`, `perpendicularBaselineMin` / `Max`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax` · optical: `convergenceAngleMax`, `sunDirectionSeparationMax` | What must hold between the acquisitions of a recurring set — a pair, a stack or a change-detection series ([Acquisition time and acquisition window](#tax-acquisition-time)) |
-| `RevisitProfile` | `revisitTimeMin` / `Max`, `revisitReferenceLatitude`, `repeatCycle`, `orbitTubeDiameter` (SAR) | How soon the same place can be imaged again, and whether the track repeats closely enough for interferometry |
-| `TargetProfile` | `serviceArea`, `timeOfInterest`, `targetGeometryType`, `targetAreaMin` / `Max`, `clippingSupported`, `minCoverageFraction` | The limits on what may be asked for: which geometries, how large, when, how completely covered, and where at all |
-| `SensorProfile` | SAR: `frequencyBand`, `centerFrequency`, `bandwidth`, `polarization`, `polarizationMode` · optical: `quantisationBits`, `nightImaging`, `bandCount`, `spectralSamplingInterval`, `spectralBand` `[0..*]` | What the instrument transmits and receives, or which wavelengths it records ([Spectral bands](#tax-spectral-bands)) |
-| `AcquisitionProfile` | `collectionStrategy`, `incidenceAngle`, `incidenceAngleVariation`, `offNadirAngle`, `orbitDirection`, `coverageGeometry` · SAR: `observationDirection`, `squintAngleMax`, `illuminationTime` · optical: `viewingAzimuth`, `sunElevation`, `sunAzimuth`, `cloudCoverMax` | The geometry the image was taken in, and for optical the scene conditions ([Viewing geometry and scene conditions](#tax-viewing-geometry)). `offNadirAngle` replaces the SAR `lookAngle`, which is the same angle. `incidenceAngleVariation` is the far-range minus near-range angle within one image — for a steerable sensor, the maximum over the orderable range; mandatory for SAR |
-| `Resolution` | `band`, `axis`, `valueMin` / `valueMax`, `plane`, `referenceAngle`, `averagedOverOrbits` | One resolution figure and the conditions it holds under ([Resolution](#tax-resolution)) |
-| `ProcessingProfile` | 14 shared — grid sampling, projection, terrain, elevation model, pixel encoding, ARD conformance · SAR 19 — looks (`looksRange`, `looksAzimuthMin` / `Max`, `enl`), weighting, pixel spacing, calibration, `pixelScale`, speckle filter, `interferometricUse` · optical 10 — `pixelSpacingX` / `Y`, `radiometricQuantity`, atmospheric, BRDF and cloud-mask disclosures, `pansharpeningApplied`, `resolutionEnhancement` | What was done to the signal before delivery. For SAR `geometryProjection` follows completely from `productType`; `terrainHandling` does not — one product type permits several handlings. For optical the product type restricts the permitted pairs of the two |
-| `QualityProfile` | `qualityQualifier`, `qualityValidIncidence` (SAR), `qualityValidOffNadir` (optical) + radiometric (2 shared · SAR 7 · optical `snr`, `nedt`), geometric (2 shared · SAR 12, including `gcpTypeAccepted`), interpretability (`niirs`, `niirsScale` · SAR `informationDensity`) | How good the product is, where the figures come from — per group — and under which conditions they hold |
-| `DeliveryProfile` | `fileFormat` *(format + metadata + `metadataExtensions` + deprecated)*, `assetLayer` `[1..*]`, `volumeMinGB` / `Max`, `maxBandFileSize`, `deliveryChannel`, `ogcService`, `multiSceneDelivery` | In what form and by what route the data arrives. The asset roles include the optical image layers and masks — cloud, cloud shadow, haze, snow, water, saturation, terrain shadow, sun glint — as well as sun and view angles and `rpc` |
-| `CompositeProfile` | `temporalAggregation`, `aggregationPeriod`, `gridReferenceSystem`, `gridSpacing`, `compositingMethod`, `gapFillingMethod` · SAR: `minSourceAcquisitions`, `normalizedIncidenceAngle` · optical: `radiometricBalancing` | Present whenever the output **combines several captures**: a temporal composite, or with `temporalAggregation = SINGLE_DATE` a mosaic of one date. `compositingMethod` and `radiometricBalancing` are mandatory for optical. `normalizedIncidenceAngle` is optional and applies only to backscatter — terrain-flattened `gamma^0` is usually composited without it |
-| `LicensingProfile` | `licenceModel`, `eulaTemplate`, `permittedPurpose`, `eligibleBuyerClass`, `exportControl`, `securityClassification` | What the buyer may do with the data, and whether they may buy it at all |
-
-Table: Attribute groups. {#tbl:tax-attribute-groups}
-
-### Quality attributes
-
-Several attributes carry a qualifier **inside the value**, because the number alone is
-incomparable:
+Several figures are comparable only together with a qualifier carried inside the value:
 
 | Attribute | Qualifier | Why |
 |---|---|---|
@@ -603,71 +592,38 @@ incomparable:
 | Resolution | `plane`, `referenceAngle` (an angle or an angular range), `averagedOverOrbits`; for optical `band` | See [Resolution](#tax-resolution) |
 | `snr` (optical) | `band` + `referenceRadiance` | A signal-to-noise ratio holds at one signal level; the same instrument shows a far higher figure over a bright desert than over dark water |
 | `nedt` (optical, thermal) | `band` + `referenceTemperature` | The same for thermal noise, which depends on the scene temperature |
-| `niirs` | `niirsScale` — `VISIBLE` \| `IR` \| `MS` \| `RADAR` | The interpretability scales differ; a 5 on the radar scale and a 5 on the visible scale are not the same statement. Replaces the SAR-only `rniirs`, which is now `niirsScale = RADAR` |
+| `niirs` | `niirsScale` — `VISIBLE` \| `IR` \| `MS` \| `RADAR` | The interpretability scales differ; a 5 on the radar scale and a 5 on the visible scale are not the same statement |
 
 Table: Qualifiers required by quality attributes. {#tbl:tax-quality-qualifiers}
 
 The optical `snr` and `nedt` figures and their domains are model proposals: no numerical figure
 with its reference condition was found in the reviewed sources.
 
-> [!NOTE]
-> **`archiveUpdateLatency` is measured from the end of sensing** to the moment the scene is
-> discoverable and orderable in the archive. Downlink and processing lie inside the interval;
-> the buyer's own download does not — that is `deliveryLatency`, measured from order placement.
+### Origin of quality figures {#tax-quality-qualifier}
 
-### Where the quality figures come from — one declaration per group {#tax-where-the-quality-figures-come-from-one-declaration-per-group}
+A quality figure alone does not say whether it is a design budget, a measurement or a
+guarantee, nor how one number was obtained where performance varies across sub-swaths, angles
+or satellites. `qualityQualifier` states this once per group of figures — radiometric,
+geometric, interpretability — or once for all of them ([QualityQualifier](#spec-qualityqualifier)).
+One statement for the whole block would be too coarse, since a vendor may publish a measured
+geolocation accuracy and a theoretical noise floor for the same product. The angular range in
+which the figures hold is a single declaration: `qualityValidIncidence` for SAR,
+`qualityValidOffNadir` for optical.
 
-A quality number on its own does not say what kind of statement it is. `qualityQualifier` on
-`QualityProfile` says it **per group of figures** — radiometric, geometric, interpretability —
-rather than once for the whole block or separately for each of twenty-six values. A vendor may
-publish a measured geolocation accuracy and a theoretical noise floor for the same product, so
-one posture for the block is too coarse; one per attribute would be twenty-six. The angular
-range within which all of them hold stays a single declaration: `qualityValidIncidence` for
-SAR, `qualityValidOffNadir` for optical, each a subset of the orderable range of the same
-angle. The scopes are the same for both sensor types.
+The distinction matters commercially. ESA states that its published quality values are
+theoretical, and the measured range PSLR in the 2025 performance report is partly worse than
+the declared threshold. A buyer who reads a declared figure as a guarantee has no basis for
+complaint.
 
-Each entry of `qualityQualifier` carries three fields:
-
-| Field | Values | What it settles |
-|---|---|---|
-| `scope` | `ALL` · `RADIOMETRIC` · `GEOMETRIC` · `INTERPRETABILITY` | Which group the entry describes. `ALL` states one posture for every group and excludes other entries; otherwise each group appears at most once |
-| `basis` | `THEORETICAL` · `MEASURED` · `GUARANTEED` · `NOT_STATED` | Whether the figures are a design budget, a measurement, or a commitment the seller will answer for |
-| `aggregation` | `WORST_CASE` · `TYPICAL` · `RANGE` · `MINIMUM_ACROSS_FLEET` · `NOT_STATED` | How one number was arrived at where performance varies — across sub-swaths, across incidence angles, or across the satellites of a constellation |
-
-Table: Fields of a quality qualifier entry. {#tbl:tax-quality-qualifier-fields}
-
-Why this matters commercially: ESA states outright that its published quality values are
-to be understood **in the theoretical sense**, and the measured Range PSLR in the 2025
-performance report is **partly worse** than the declared threshold. A buyer who reads a
-declared figure as a guarantee may receive a product worse than declared with no basis for
-complaint. One declaration per group removes that ambiguity.
-
-`NOT_STATED` is a real value, not a placeholder. It records that the vendor published
-figures without saying what kind they are — the same distinction `GeolocationMetric`
-draws with `UNDEFINED`. **Across the five SAR reference products it is the commonest value, and
-that is the finding**: Sentinel-1 declares all its figures theoretical, three products state a
-basis for geolocation alone (measured), and one states none at all. The industry mostly does
-not declare this.
-
-And one attribute per sensor type whose absence **fails silently**:
-
-> [!IMPORTANT]
-> **`pixelScale`** (SAR) — `POWER` \| `AMPLITUDE` \| `DECIBEL`. The same backscatter value can
-> arrive as linear power, as amplitude (its square root) or in decibels (its logarithm). A
-> recipient treating amplitude as power gets a result that looks correct and is wrong by an
-> order of magnitude.
->
-> **`radiometricQuantity`** (optical), together with band `scale` and `offset`. The same
-> stored integer can be a digital number, a radiance, a top-of-atmosphere or a surface
-> reflectance, or a display value. A recipient computing a vegetation index from `VISUAL`
-> values, or from reflectance without applying the scale, gets a map that looks plausible and
-> measures nothing.
->
-> Every other missing field shows up as missing data; these do not.
-
-
+`NOT_STATED` records that a vendor published figures without saying what kind they are. Across
+the five SAR reference products it is the commonest value: Sentinel-1 declares all its figures
+theoretical, three products state a basis for geolocation alone, and one states none.
 
 ## Range constraints in TMF620
+
+A catalogue states the permitted range of a numeric characteristic with `valueFrom` and
+`valueTo` on `CharacteristicValueSpecification`. Two kinds of range in this model do not fit
+that mechanism: bounds that are not whole numbers, and ranges over durations.
 
 ### Non-integer range bounds {#tax-non-integer-bounds}
 
