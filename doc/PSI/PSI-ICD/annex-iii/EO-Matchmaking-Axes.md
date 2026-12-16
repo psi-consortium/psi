@@ -935,15 +935,3 @@ rather than for this document.
     top axis last, not never, and only a bound without a `preferred` value is out of reach. They
     are also uneven: "Never the gates" adds nothing, as gates have no band to move in; UN-3 and
     UN-7 leave their top axes neither given up nor protected; UN-6 gives up its top axis.
-
-## Status
-
-| | |
-|---|---|
-| **Sources** | the EO attribute taxonomy and the EO technical specification (SAR and optical); PSID001 and PSID679; PSI-TAD on inquiry and pools; ADR015, ADR022, ADR036 |
-| **Complete** | the [axes](#mm-the-axes), the layer each gate belongs to in [Gates](#mm-gates), and the [normalisation rules](#mm-normalisation), including the comparison of pair-wise bounds across pairing schemes |
-| **Not reviewed** | everything. No stakeholder review has taken place |
-| **Reasoned, not validated** | the [rankings](#mm-user-needs) follow from what each use case physically requires, not from observed buyer behaviour. The optical extension — gates, axes A22 to A26, UN-7 and UN-8 — rests on optical attributes many of which the technical specification marks as unverified |
-| **Proposed, not agreed** | the eight user needs, and the evolution in [Outlook](#mm-outlook) that would put them on the interface |
-
-Table: Status of this document. {#tbl:mm-status}

@@ -374,12 +374,11 @@ Three independent time axes.
 
 Table: Time axes of an acquisition. {#tbl:tax-time-axes}
 
-Supporting fields. **A duration carries no enforceable range** — the Observed column
-below is what real products show, not a rule the catalogue applies; [Where a stated range is not a constraint](#tax-range-not-constraint) says why.
+Supporting fields. Ranges of `Duration` fields are not enforced ([Duration ranges](#tax-range-not-constraint)).
 
-| Field | Type | Observed | Meaning |
+| Field | Type | Domain | Meaning |
 |---|-|-|---|
-| `illuminationTime` | `Duration` | 0.8 – 25 s | SAR only. How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
+| `illuminationTime` | `Duration` | no declared bound | SAR only. How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
 | `minAcquisitionWindowWidth` | `Duration` | hours to days | The narrowest acquisition window the operator will accept. Explained below |
 | `minLeadTime` | `Duration` | hours to days | How much notice an order requires before the window may open. Stated per service level, because it differs between them |
 | `timeOfInterest` | `TimePeriod` | — | The stretch of time the request is about. Explained below |
@@ -666,110 +665,30 @@ And one attribute per sensor type whose absence **fails silently**:
 >
 > Every other missing field shows up as missing data; these do not.
 
-## Units
 
-| Quantity | Unit | Attributes |
-|---|---|---|
-| Length, ground | metre | resolution, pixel spacing, geolocation accuracy, grid spacing, orbit tube diameter, perpendicular baseline |
-| Length, large | kilometre | swath width, strip length, scene dimensions |
-| Wavelength | **nanometre** | centre wavelength, FWHM, spectral sampling interval. Values published in micrometres are converted |
-| Area | square kilometre | target area, nominal footprint |
-| Angle | degree | incidence, off-nadir, squint, reference and normalised angles, viewing and sun azimuth, sun elevation, convergence and sun-direction separation, latitude |
-| Frequency | **gigahertz** | centre frequency, bandwidth |
-| Frequency, narrow | hertz | look bandwidth, Doppler centroid difference |
-| Power ratio | decibel | NESZ, SAR radiometric accuracy and resolution, ambiguity ratios, PSLR, ISLR |
-| Spectral radiance | W m⁻² sr⁻¹ µm⁻¹ | SNR reference radiance |
-| Temperature | kelvin | NEdT and its reference temperature |
-| Data volume | gigabyte | delivery volume |
-| Duration | amount + unit | **every length of time**, as `{amount, unit}` with unit from `MILLISECOND` to `YEAR` |
-| Proportion | percent | achievement rate, collection success rate, cloud cover, optical radiometric accuracy |
-| Count | integer | looks, sub-swaths, bands, quantisation bits, repetitions, viewpoints, control points, pass limit |
-| Pixel offset | pixel | channel and band co-registration accuracy |
 
-Table: Units. {#tbl:tax-units}
+## Range constraints in TMF620
 
-> [!IMPORTANT]
-> **`Duration` and `TimePeriod` are different things and are never interchanged.**
-> `Duration` is a *length* of time with no position on the calendar — a lead time, a latency,
-> a repeat cycle. `TimePeriod` is an *absolute* interval with a start and an end, and the only
-> attribute carrying one is `timeOfInterest`. Both ends of a `TimePeriod` are optional, so an
-> open-ended interval needs no separate encoding.
->
-> **Durations are never enumerated as named tiers.** `{amount, unit}` lets an offering narrow
-> by range, which an enumeration of "8 hours / 24 hours / 72 hours" does not. `amount` is an
-> integer, which is why the unit list reaches down to `MILLISECOND`: the shortest real value
-> in this domain, radar dwell, is sub-second.
->
-> STAC requires **GHz** for `center_frequency` and `bandwidth`, so 600 MHz is written `0.6`.
+### Non-integer range bounds {#tax-non-integer-bounds}
 
-## Value ranges and their provenance
+In TMF620 v5.0 and in PSID620 v5.0.0, which is derived from it, `valueFrom` and `valueTo` on
+`CharacteristicValueSpecification` are typed `integer`. `NumberCharacteristicValueSpecification`
+retypes only `value`, not the bounds. Ranges such as `bandwidth` 0.01–1.5 GHz or `lookOverlap`
+0–0.9 therefore cannot be stated. The catalogue documents generated from this baseline write
+`valueFrom` and `valueTo` as `number` and so do not validate against either schema. As PSID620
+carries the restriction too, it is a question for the consortium.
 
-Each numeric attribute carries a domain in the machine-readable schema as `minimum` and
-`maximum`. Their provenance differs and is stated honestly.
+### Duration ranges {#tax-range-not-constraint}
 
-| Provenance | Example attributes | Status |
-|---|---|---|
-| **Read from a source document** | the incidence angle each resolution figure is stated at, polarisation combinations, weighting coefficients 0.52–0.75, orbit tube diameter 120 m, NESZ, PSLR thresholds | verified |
-| **Physically bounded** | angles 0–90°, sun elevation −90–90°, azimuths 0–360°, percent 0–100, sigma multiplier 1–3, `enl` ≥ 1 | inherent |
-| **Estimated from observed products** | swath width 1–3000 km, strip length 1–1000 km, scene dimensions, target area, delivery volume, tasking lead times and horizons, optical pixel spacing 0.1–1000 m, wavelength 380–14 000 nm, band count 1–500, stereo convergence angle 5–60° | **own estimate — not a vendor declaration** |
-| **Proposed by this model** | optical SNR 10–1000, NEdT 0.01–1 K, sensor quantisation 8–16 bits, `convergenceAngleMax` 0–60°, `sunDirectionSeparationMax` 0–90° | **unverified — no source states them** |
+A `Duration` is an amount and a unit, so a range such as 6 h – 7 d bounds two fields at once,
+while `valueFrom` / `valueTo` bound one. The ranges stated for durations are therefore
+orientation, not constraints a catalogue can enforce. The rules relating durations to each
+other still hold: a tier's lead time within the scheduling horizon, a cadence no shorter than
+revisit, the scheduling horizon within the feasibility horizon.
 
-Table: Provenance of value ranges. {#tbl:tax-range-provenance}
-
-> [!NOTE]
-> The third and fourth rows are stated explicitly so that no reader mistakes an estimate or a
-> proposal for a citation.
-
-### Where a stated range is not a constraint {#tax-range-not-constraint}
-
-Seventeen attributes are of type `Duration` — lead times, latencies, windows, repeat
-cycles. For most of them this document quotes a range: "6 h – 7 d", "7 – 365 d". **None of
-those ranges is enforced anywhere.**
-
-The reason is structural rather than an oversight. A `Duration` is an amount plus a unit, so
-a range from six hours to seven days has its two bounds **on two different fields**, while
-`valueFrom` / `valueTo` constrain one field at a time. In the catalogue the attribute becomes
-two characteristics — an unbounded integer and a unit from an eight-value list — and nothing
-stops a scheduling horizon of three milliseconds.
-
-**How this was settled.** The duration ranges have been taken out of the Domain column
-and the column renamed, because a figure printed under "Domain" reads as a constraint and
-these are not. What remains there is an Observed column: useful as orientation, not a rule.
-
-The relations between durations that genuinely matter were already rules and stay rules —
-a tier's lead time cannot exceed the scheduling horizon, a recurring cadence cannot promise
-more often than revisit allows, and a commitment horizon cannot reach beyond the
-feasibility horizon.
-
-One real problem survives, and it belongs elsewhere. "Show me products delivering in under
-24 hours" is a question a catalogue cannot answer while `amount` and `unit` are two separate
-characteristics. That is a **matchmaking** concern rather than a domain one, and the answer
-is the same shape as the one used for time encoding: a normalised value derived at the
-catalogue adapter, where conversions to another party's format already live.
-
-This was all found by asking whether `illuminationTime` really has a 120-second ceiling. It
-had no ceiling at all; the figure existed only in prose.
-
-### One deliberate deviation, and it is not only TM Forum's
-
-A numeric range in a catalogue is carried by `valueFrom` and `valueTo` on
-`CharacteristicValueSpecification`. Both are typed **integer**.
-
-That cannot express `bandwidth` 0.01–1.5 GHz, `lookOverlap` 0–0.9, `enl` 4.4 or a resolution
-of 0.25 m — all of them ordinary in this domain. Any range whose bounds are not whole numbers
-is simply unstateable, and the obvious escape does not work: the typed subclass
-`NumberCharacteristicValueSpecification` overrides `value` to number but **leaves
-`valueFrom` and `valueTo` as the abstract parent declared them**. So even the explicitly
-numeric subclass can only carry integer bounds.
-
-**This was checked in both places.** It holds in the published TM Forum TMF620 v5.0 OAS, and
-it holds unchanged in **PSID620 Product Catalog Management v5.0.0**, the file the PSI
-consortium derives from it — the derivation does not correct it.
-
-This baseline emits the two fields as **number**. The consequence is that catalogue files
-generated from it will not validate against either schema as published. Because the
-PSI copy carries it too, it is a question for consortium governance rather
-than a note about somebody else's standard.
+The same split also keeps a catalogue from answering "products delivered in under 24 hours",
+since it can only filter `amount` and `unit` separately. That comparison needs a value
+normalised to one unit, which is a matchmaking concern ([Normalisation](#mm-normalisation)).
 
 ## Machine-readable form
 
@@ -843,31 +762,3 @@ Table: Standards used as sources. {#tbl:tax-standards}
 | `NV` | **Sentinel-1 SAR Technical Guide** | **Unavailable at source** — `sentinel.esa.int` no longer resolves; treated as superseded by SentiWiki |
 
 Table: Mission and product documentation used as sources. {#tbl:tax-mission-docs}
-
-## Status and next steps
-
-**Delivered for review.** What can be said about its completeness, stated as narrowly as the
-evidence allows: the SAR attribute set was exercised by generating catalogue, offering and order
-documents from it in three granularities each, by filling five reference products from cited
-vendor documentation, and by writing one complete purchase from enquiry to delivered scene.
-All of that validates against the schema, 53 business rules hold across every product, and
-each of the rules guarding a case no vendor publishes is checked by a test that breaks the
-product on purpose.
-
-That is evidence the set is **internally consistent and sufficient for the documents built
-here**. It is not yet evidence that a PSI catalogue will accept it: no template has been
-loaded into one, and until that happens the claim stops at this sentence.
-
-What this baseline does **not** yet support:
-
-* **Matchmaking axes.** The attribute-to-axis mapping and the scoring guidance are not part of
-  this document; they are in the companion `EO-Matchmaking-Axes.md`.
-* **Optical products, beyond the specification.** The optical attributes are defined in the
-  technical specification and summarised here, but have not yet been through the exercise above:
-  no schema, no generated documents, no reference instance. The layers
-  required by the optical CEOS ARD families are not yet mapped, and derived optical variables
-  are deferred.
-* **Theoretical versus measured quality, in practice.** The model can now say it per group of
-  figures ([Where the quality figures come from — one declaration per group](#tax-where-the-quality-figures-come-from-one-declaration-per-group)); most vendors still do not, and `NOT_STATED` remains the commonest value. A
-  buyer treating a declared value as a guarantee may receive a product worse than declared, with
-  no basis for complaint.

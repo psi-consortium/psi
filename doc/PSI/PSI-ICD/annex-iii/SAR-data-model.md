@@ -9,25 +9,6 @@ state**: what each class and attribute means. This chapter holds the **reasons**
 why something is modelled one way rather than another, and what would go wrong
 under a different choice.
 
-## One model for SAR and optical
-
-**Shared where the meaning is shared, split where it is not.** SAR and optical
-products are described by one specification. Most of it is common: access,
-acquisition patterns, revisit, target, coverage, delivery, licensing. Where a
-class holds both shared and sensor-specific attributes, a base class holds the
-shared fields and `Sar*` or `Optical*` subclasses hold the sensor-specific ones.
-`sensorType` selects the applicable subclass — the same mechanism as `accessMode`
-and `patternType`. `GeometricQuality` and `InterpretabilityQuality` have only a
-SAR subclass; optical products use their concrete base classes. A configuration
-mixing radar looks with an atmospheric correction is then **inexpressible**, not
-merely forbidden.
-
-**What the specification does not hold.** Some values are only known once a
-sample exists — observation time, the actual angles, the CRS of a sample, the
-processing chain version. They are marked `O` (output) in the technical
-specification and travel in the metadata of the sample, not in the
-specification: a buyer cannot filter products on them.
-
 ## Class index
 
 [AccessProfile](#accessprofile) ·
@@ -343,7 +324,7 @@ eighty per cent of the fields.
 It used to be a field with a single permitted value, kept as an extension point
 towards an optical model. With the optical model in place it selects the `Sar*` or
 `Optical*` subclass wherever a class has them — see
-[One model for SAR and optical](#one-model-for-sar-and-optical).
+[How SAR and optical share one model](#tax-sensor-split).
 
 ### Three fields dependent on `productType`
 

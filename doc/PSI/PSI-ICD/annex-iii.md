@@ -108,6 +108,43 @@ Product type codes (`GRD`, `SLC`, `SSC` and the rest) are expanded in [Product t
 levels in [Processing levels](#tax-processing-levels).
 
 
+## Units
+
+| Quantity | Unit | Attributes |
+|---|---|---|
+| Length, ground | metre | resolution, pixel spacing, geolocation accuracy, grid spacing, orbit tube diameter, perpendicular baseline |
+| Length, large | kilometre | swath width, strip length, scene dimensions |
+| Wavelength | **nanometre** | centre wavelength, FWHM, spectral sampling interval. Values published in micrometres are converted |
+| Area | square kilometre | target area, nominal footprint |
+| Angle | degree | incidence, off-nadir, squint, reference and normalised angles, viewing and sun azimuth, sun elevation, convergence and sun-direction separation, latitude |
+| Frequency | **gigahertz** | centre frequency, bandwidth |
+| Frequency, narrow | hertz | look bandwidth, Doppler centroid difference |
+| Power ratio | decibel | NESZ, SAR radiometric accuracy and resolution, ambiguity ratios, PSLR, ISLR |
+| Spectral radiance | W m⁻² sr⁻¹ µm⁻¹ | SNR reference radiance |
+| Temperature | kelvin | NEdT and its reference temperature |
+| Data volume | gigabyte | delivery volume |
+| Duration | amount + unit | **every length of time**, as `{amount, unit}` with unit from `MILLISECOND` to `YEAR` |
+| Proportion | percent | achievement rate, collection success rate, cloud cover, optical radiometric accuracy |
+| Count | integer | looks, sub-swaths, bands, quantisation bits, repetitions, viewpoints, control points, pass limit |
+| Pixel offset | pixel | channel and band co-registration accuracy |
+
+Table: Units. {#tbl:tax-units}
+
+> [!IMPORTANT]
+> **`Duration` and `TimePeriod` are different things and are never interchanged.**
+> `Duration` is a *length* of time with no position on the calendar — a lead time, a latency,
+> a repeat cycle. `TimePeriod` is an *absolute* interval with a start and an end, and the only
+> attribute carrying one is `timeOfInterest`. Both ends of a `TimePeriod` are optional, so an
+> open-ended interval needs no separate encoding.
+>
+> **Durations are never enumerated as named tiers.** `{amount, unit}` lets an offering narrow
+> by range, which an enumeration of "8 hours / 24 hours / 72 hours" does not. `amount` is an
+> integer, which is why the unit list reaches down to `MILLISECOND`: the shortest real value
+> in this domain, radar dwell, is sub-second.
+>
+> STAC requires **GHz** for `center_frequency` and `bandwidth`, so 600 MHz is written `0.6`.
+
+
 # EO Attribute and Taxonomy Baseline
 
 @include [EO-Attribute-Taxonomy-Baseline](annex-iii/EO-Attribute-Taxonomy-Baseline.md)
