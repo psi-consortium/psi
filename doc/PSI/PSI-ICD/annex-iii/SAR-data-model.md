@@ -358,10 +358,16 @@ For optical products, a second ProductType table defines `DN`, `DN_ORTHO`,
 `SR` means surface reflectance. The types fix `radiometricQuantity`, including `VISUAL` for `VISUAL_ORTHO`;
 the suffix specifies whether the output is orthorectified. Panchromatic is
 described by the delivered bands and does not create another product type.
-Optical processing levels use a local normalization: `DN` is `L1A`, `TOAR` is
-`L1B`, orthorectified DN/TOA radiance and visual products are `L1C`, and surface
-reflectance products are `L2`. These assignments are `NV` model
-conventions, not universal equivalents of provider levels. Geometry and
+**Orthorectification is not a level step for optical.** It is a separate
+property at every level, carried by the `_ORTHO` suffix. `L1C` is not used for
+optical: in NASA EOSDIS it describes spectral channels copied from or
+synthesised out of `L1B`, not geometry. `DN` is not `L0`: `L0` is the
+instrument data stream before reconstruction, whereas a `DN` product is a
+reconstructed, time-referenced image with ancillary information (ephemeris,
+sensor model) — the EOSDIS definition of `L1A`. `VISUAL_ORTHO` is rendered from
+calibrated imagery but carries no physical quantity, so no EOSDIS level fits
+exactly; `L1B` is the closest. These assignments are `NV` model conventions,
+not universal equivalents of provider levels. Geometry and
 terrain handling are constrained as described below.
 
 > [!IMPORTANT]

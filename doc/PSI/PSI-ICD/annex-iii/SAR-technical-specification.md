@@ -399,11 +399,7 @@ Table: ContinuousAcquisition dependencies and provenance. {#tbl:spec-continuousa
 Cardinality `0..1` in `RecurringAcquisition`.
 
 Conditions that hold **between** the acquisitions of the set — a pair or a
-longer stack — rather than within any one of them. For SAR this is the
-construction that turns `interferometricUse` from a declaration of suitability
-into an ordering path: without it the model could say a product was fit for
-interferometry and give the buyer no way to order the pair. For optical it makes
-a change-detection series orderable whose members look alike.
+longer stack — rather than within any one of them.
 
 Two kinds of condition. **Equality conditions** (`sameTrack`, and for SAR
 `samePassDirection`, `sameLookSide`) hold across the whole set whatever the
@@ -1645,19 +1641,14 @@ listed in the table. The orthorectification column determines the permitted
 orthorectification. `NV` the product codes and processing-level assignments
 are defined by this model; provider processing-level labels may differ.
 
-`VISUAL_ORTHO` is an RGB visual product, not panchromatic output. It requires
-`radiometricQuantity = VISUAL`: display-oriented colour and brightness values
-that do not declare a physical radiance, reflectance or temperature. Colour
-curves and other visual processing need not preserve a linear relationship
-to a physical quantity; `SpectralBand.scale` and `offset` must not be taken
-as a physical calibration for these values. `NV` this enum value and its
+`VISUAL_ORTHO` is an RGB visual product, not panchromatic output.
+`SpectralBand.scale` and `offset` are not a physical calibration for its values.
+`NV` this enum value and its
 product-type mapping are local modeling conventions, informed by Planet's
 documented visual processing.
 
 Geometry and permitted terrain handling are specified in the
-[optical mapping](#tbl:spec-optical-producttype-geometry). Non-orthorectified
-does not by itself distinguish sensor geometry from a product projected to a
-reference height; the provider declares the permitted pair.
+[optical mapping](#tbl:spec-optical-producttype-geometry).
 
 ### CollectionStrategy {#spec-collectionstrategy}
 
@@ -1719,17 +1710,8 @@ definitions directly; the exact product-type assignments are in
 
 Table: Optical processing-level meanings. {#tbl:spec-optical-processinglevel-codes}
 
-**Orthorectification is not a level step for optical.** It is a separate
-property at every level, carried by the `_ORTHO` suffix. `L1C` is not used for
-optical: in EOSDIS it describes spectral channels copied from or synthesised
-out of `L1B`, not geometry. `DN` is not `L0`: `L0` is the instrument data
-stream before reconstruction, whereas a `DN` product is a reconstructed,
-time-referenced image with ancillary information (ephemeris, sensor model) —
-the EOSDIS definition of `L1A`. `VISUAL_ORTHO` is rendered from calibrated
-imagery but carries no physical quantity, so no EOSDIS level fits exactly;
-`L1B` is the closest.
-
-The current optical product types use neither `L0` nor `L3`. A non-ortho
+`L1C` is not used for optical; orthorectification is carried by the `_ORTHO`
+suffix at every level. The current optical product types use neither `L0` nor `L3`. A non-ortho
 product projected to a reference height retains its assigned `L1A`, `L1B` or
 `L2` level; map projection alone does not make it an ortho product. Likewise,
 combining captures does not automatically change an optical type to `L3`.
