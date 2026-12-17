@@ -37,7 +37,11 @@ under a different choice.
 [TargetProfile](#targetprofile) ·
 [TaskingTier](#taskingtier)
 
+<!-- no section: AngleRange, Duration, StandardConformance, TimePeriod -->
+
 ## AccessProfile
+
+<!-- classes: AccessProfile, ArchiveAccess, TaskingAccess -->
 
 **Subtype selector: `accessMode`.** Inapplicability of attributes here follows
 from the **subtype**, not from a conditional rule. That is the stronger form:
@@ -86,6 +90,8 @@ is fine — its job is to branch, not to hold common fields that, on inspection,
 turned out not to exist.
 
 ## AcquisitionPattern
+
+<!-- classes: AcquisitionPattern, SingleAcquisition, StereoAcquisition, RecurringAcquisition, ContinuousAcquisition -->
 
 **Subtype selector: `patternType`.** It exists to keep the two branches
 symmetrical. The archive branch can express standing access to an area; without
@@ -136,6 +142,8 @@ convention and this geometry rule are local model choices (`NV`).
 
 ## AcquisitionProfile
 
+<!-- classes: AcquisitionProfile, SarAcquisitionProfile, OpticalAcquisitionProfile -->
+
 **`observationDirection` is geometry, not instrument physics.** It says to which
 side of the ground track, relative to the flight direction, the antenna points.
 On its own it says little; together with `orbitDirection` it fixes whether the
@@ -167,6 +175,8 @@ requested area, an acceptance threshold — not over the whole scene, which may 
 mostly outside the area, and not a forecast.
 
 ## AssetLayer
+
+<!-- classes: AssetLayer -->
 
 **A role without presence information is ambiguous.** A flat list of roles does
 not say whether a layer is always in the package or whether the buyer selects
@@ -202,6 +212,8 @@ its underlying algorithm where disclosed. Both are optional open strings; the
 mask itself is an `AssetLayer`.
 
 ## CompositeProfile
+
+<!-- classes: CompositeProfile -->
 
 **`normalizedIncidenceAngle` — for backscatter only, and usually not even then.**
 Backscatter depends on incidence angle, so acquisitions from different
@@ -242,6 +254,8 @@ mandatory throughout.
 
 ## CoverageGeometry
 
+<!-- classes: CoverageGeometry, SwathCoverage, SceneCoverage -->
+
 **Subtype selector: `collectionStrategy`.**
 
 | Values | Subtype |
@@ -277,6 +291,8 @@ SAR-derived estimates pending validation for optical products.
 
 ## DeliveryProfile
 
+<!-- classes: DeliveryProfile, FileFormatSpec -->
+
 `volumeMinGB`/`MaxGB` is a range for the **full acquisition**, not for a cut-out.
 Clipping makes the volume proportionally smaller; adding `ON_REQUEST` layers
 makes it larger. The model does not carry per-layer volume, so on an order with
@@ -302,6 +318,8 @@ proprietary XML it means nothing at all; so the list sits inside the pairing and
 is allowed only where the standard is STAC.
 
 ## EoProductSpecification
+
+<!-- classes: EoProductSpecification -->
 
 ### `productType` is a classifier, not a subtype selector
 
@@ -396,6 +414,8 @@ specification is not decided yet.
 
 ## GcpSet
 
+<!-- classes: GcpSet -->
+
 **Buyer input with an open domain.** The same pattern as `SceneReference`: the
 specification declares the **constraints** (accepted format, point count,
 required accuracy), and the catalogue does not validate the contents of the
@@ -425,6 +445,8 @@ in a form that allows automatic processing; providers refine geolocation against
 their own internal control points, which the model does not describe.
 
 ## GeolocationAccuracy
+
+<!-- classes: GeolocationAccuracy -->
 
 **A composite value type instead of a rule.** A number without its metric and
 its terrain-correction state is incomparable. "2.5 m" and "6 m" may well mean
@@ -466,6 +488,8 @@ dominated by attitude knowledge, and the figure states the result.
 
 ## GeometricQuality
 
+<!-- classes: GeometricQuality, SarGeometricQuality -->
+
 PSLR and ISLR are given **separately for range and azimuth**, as in the ESA
 source. They are independent, arising from separate weighting functions applied
 in range and azimuth compression; Sentinel-1 declares different thresholds for
@@ -488,6 +512,8 @@ spectral bands — the precondition of every band ratio, as polarimetry is for S
 
 ## InterpretabilityQuality
 
+<!-- classes: InterpretabilityQuality, SarInterpretabilityQuality -->
+
 **One `niirs` field with a scale.** The National Imagery Interpretability Rating
 Scale is published as separate scales — visible, infrared, multispectral and
 radar. The radar scale is what the SAR model called `rniirs`. One field with
@@ -501,6 +527,8 @@ rating alongside the native sampling in `Resolution`. SAR products use
 `SarInterpretabilityQuality`, which adds `informationDensity`.
 
 ## LicensingProfile
+
+<!-- classes: LicensingProfile -->
 
 **Four disjoint legal axes.** A single `usageRestriction` field would conflate
 three concepts at once; these do not fold into one another:
@@ -527,6 +555,8 @@ concerns money — every field is legal. A name suggesting commerce invites a pr
 to be inserted here, which is exactly what the pricing layer is for.
 
 ## MemberConstraint
+
+<!-- classes: MemberConstraint, SarMemberConstraint, OpticalMemberConstraint -->
 
 **The hole this closes is an unusual one.** Until it existed the model could
 declare `interferometricUse = true` and leave the buyer with no way to act on
@@ -682,6 +712,8 @@ proposals (`NV`); the review does not establish their availability across vendor
 
 ## ProcessingProfile
 
+<!-- classes: ProcessingProfile, SarProcessingProfile, OpticalProcessingProfile -->
+
 **`ardFamily` declares CEOS ARD conformance.** This is one of the few claims
 about an EO product that is **checkable against a published document** — which is
 why `ardSpecVersion` is mandatory: conformance to version 1.2 and to 1.3.1 are
@@ -790,6 +822,8 @@ delivered finer than the native sampling.
 
 ## QualityProfile
 
+<!-- classes: QualityProfile, QualityQualifier -->
+
 `qualityValidIncidence` declares the **angular range in which all quality figures
 hold** — a validity condition stated once, rather than a flag whose value a system
 would have to compute at runtime.
@@ -839,6 +873,8 @@ angle it means.
 
 ## RadiometricFigure
 
+<!-- classes: RadiometricFigure -->
+
 **A confidence qualifier as structure.** Two ESA sources give the same quantity:
 
 | Source | Value |
@@ -861,6 +897,8 @@ fixed by `sensorType` instead of being a field: a field would add a choice witho
 adding information.
 
 ## RadiometricQuality
+
+<!-- classes: RadiometricQuality, SarRadiometricQuality, OpticalRadiometricQuality, SnrFigure, NedtFigure -->
 
 **NESZ as a range.** NESZ varies across the swath, so a single number is the same
 error that was corrected for resolution. `neszMin` is **numerically smaller**
@@ -890,6 +928,8 @@ and reference requirements remain model proposals (`NV`): the repository review
 did not establish numerical vendor figures with these reference conditions.
 
 ## Resolution
+
+<!-- classes: Resolution -->
 
 **A composite value type instead of a rule.** Structurally, a ground figure
 cannot be given without its plane and its reference angle. The difference
@@ -946,6 +986,8 @@ convention and is mandatory for SAR only.
 
 ## RevisitProfile
 
+<!-- classes: RevisitProfile -->
+
 **Revisit is not the repeat cycle.**
 
 | Field | What it says |
@@ -974,6 +1016,8 @@ baseline. No optical counterpart is required.
 
 ## SceneReference
 
+<!-- classes: SceneReference -->
+
 **A bare scene identifier is ambiguous** across catalogues. Identity requires a
 triple: **catalogue → collection → item**, i.e. the STAC pattern.
 
@@ -987,6 +1031,8 @@ a specific scene belongs to the order; the specification only says that such an
 identifier is required and what shape it must take.
 
 ## SensorProfile
+
+<!-- classes: SensorProfile, SarSensorProfile, OpticalSensorProfile, SpectralBand -->
 
 **What is left here is physics.** In `SarSensorProfile`, band, centre frequency,
 bandwidth, polarisation and polarimetric mode are fixed by the instrument; none of them is chosen per
@@ -1023,6 +1069,8 @@ per scene, the values are `O`.
 
 ## ServiceCommitment
 
+<!-- classes: ServiceCommitment -->
+
 **An SLA as a composite value type.** A bare number of hours is ambiguous:
 `{8 h, GUARANTEED, 99%}` and `{8 h, BEST_EFFORT}` are **two entirely different
 products behind the same number** — and the difference is what the buyer pays for
@@ -1041,6 +1089,8 @@ its qualifier is uninterpretable, so the qualifier becomes structurally
 inseparable.
 
 ## TargetProfile
+
+<!-- classes: TargetProfile, ServiceArea -->
 
 **This class declares limits, not the request.** The requested area is not a
 characteristic and does not live here. It travels as `Product.place` with
@@ -1128,6 +1178,8 @@ TMF620 v5.0 has no `minimumQuantity` field, so the minimum is the lower bound of
 the characteristic's domain (`valueFrom`).
 
 ## TaskingTier
+
+<!-- classes: TaskingTier -->
 
 **A tuple, not four loose numbers.** ICEYE sells three bundles and only three:
 

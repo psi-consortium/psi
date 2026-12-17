@@ -24,8 +24,13 @@ The script checks that a source is stated, not that the source is correct or com
 
 Finally, every name in a "Field", "Fields" or "Adds" column of the taxonomy baseline must be an
 attribute or a class of the specification, so that renamed or removed fields are caught there.
+Every class of the specification must be named in exactly one comment of the data model,
+either under the section that covers it or in the list of classes without a section:
 
-Usage: python check_spec_coverage.py [--spec FILE] [--uml DIR] [--taxonomy FILE]
+    <!-- classes: AccessProfile, ArchiveAccess, TaskingAccess -->
+    <!-- no section: AngleRange, Duration -->
+
+Usage: python check_spec_coverage.py [--spec FILE] [--uml DIR] [--taxonomy FILE] [--model FILE]
 Exit code: 0 = no findings, 1 = findings, 2 = input could not be read.
 """
 
@@ -47,6 +52,7 @@ ANY_HEADING = re.compile(r"^#{1,6}\s")
 CELL_SEPARATOR = re.compile(r"(?<!\\)\|")
 SOURCE_PARAGRAPH = re.compile(r"^\*\*(Source|Dependencies and provenance):\*\*")
 SOURCE_COMMENT = re.compile(r"^<!--\s*sources:\s*(.*?)\s*-->\s*$")
+CLASSES_COMMENT = re.compile(r"^<!--\s*(?:classes|no section):\s*(.*?)\s*-->\s*$")
 
 
 @dataclass
@@ -170,6 +176,15 @@ def read_taxonomy_fields(path: Path) -> list[tuple[int, str]]:
     return cells_found
 
 
+def read_model_classes(path: Path) -> list[tuple[int, str]]:
+    """Return the class names in the "classes" and "no section" comments of the data model."""
+    names: list[tuple[int, str]] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if match := CLASSES_COMMENT.match(line):
+            names.extend((number, name.strip()) for name in match[1].split(",") if name.strip())
+    return names
+
+
 def resolve_names(cell: str, known: set[str]) -> tuple[set[str], list[str]]:
     """Expand the shorthand of a source table cell into attribute names.
 
@@ -197,7 +212,7 @@ def resolve_names(cell: str, known: set[str]) -> tuple[set[str], list[str]]:
     return found, unknown
 
 
-def check(uml: dict[str, UmlClass], spec_path: Path, taxonomy_path: Path) -> dict[str, list[str]]:
+def check(uml: dict[str, UmlClass], spec_path: Path, taxonomy_path: Path, model_path: Path) -> dict[str, list[str]]:
     spec, inventory, errors = read_spec(spec_path)
     findings: dict[str, list[str]] = {
         "Class without a heading in the specification": [],
@@ -207,8 +222,23 @@ def check(uml: dict[str, UmlClass], spec_path: Path, taxonomy_path: Path) -> dic
         "In the specification but not in the UML": [],
         "Unknown names and format errors": errors,
         "Taxonomy field not in the specification": [],
+        "Data model: class not covered, covered twice, or unknown": [],
     }
-    no_heading, no_inventory, no_attribute, no_source, not_in_uml, unknown_names, taxonomy_unknown = findings.values()
+    no_heading, no_inventory, no_attribute, no_source, not_in_uml, unknown_names, taxonomy_unknown, model_coverage = (
+        findings.values()
+    )
+
+    # Group headings such as "Processing" match HEADING too; they have no attributes and are not classes.
+    spec_classes = {name for name, section in spec.items() if section.attributes or name in uml or name in inventory}
+    seen: dict[str, int] = {}
+    for number, name in read_model_classes(model_path):
+        if name not in spec_classes:
+            model_coverage.append(f"{model_path.name}:{number}: '{name}' is not a class of the specification")
+        elif name in seen:
+            model_coverage.append(f"{model_path.name}:{number}: '{name}' already named on line {seen[name]}")
+        else:
+            seen[name] = number
+    model_coverage.extend(f"{name}  (spec line {spec[name].line})" for name in sorted(spec_classes - set(seen)))
 
     spec_names = set(spec).union(*(section.attributes for section in spec.values()))
     for number, cell in read_taxonomy_fields(taxonomy_path):
@@ -279,6 +309,7 @@ def main() -> int:
     parser.add_argument("--spec", type=Path, default=ANNEX / "SAR-technical-specification.md")
     parser.add_argument("--uml", type=Path, default=ANNEX / "uml")
     parser.add_argument("--taxonomy", type=Path, default=ANNEX / "EO-Attribute-Taxonomy-Baseline.md")
+    parser.add_argument("--model", type=Path, default=ANNEX / "SAR-data-model.md")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -288,7 +319,7 @@ def main() -> int:
         if not uml:
             print(f"No UML classes found in {args.uml}", file=sys.stderr)
             return 2
-        findings = check(uml, args.spec, args.taxonomy)
+        findings = check(uml, args.spec, args.taxonomy, args.model)
     except OSError as error:
         print(error, file=sys.stderr)
         return 2
