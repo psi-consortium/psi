@@ -63,7 +63,7 @@ Updates an existing party's profile via a standard interface specification.
 
 In addition to the standard party profile properties, the governance needs to be able to update additional characteristics as part of the accreditation process:
 
-* *responseTime*: Specifies the time the provider is given to respond to orders or inquiries to avoid long delays on the customer side.
+* *responseTime*: Specifies the time a provider, or another PSS, is given to respond to orders, inquiries, qualifications or quotes to avoid long delays on the customer side.
 * *maxPriority*: Specifies the maximum priority of a customer when requesting access to resources.
 
 **REST Endpoints**

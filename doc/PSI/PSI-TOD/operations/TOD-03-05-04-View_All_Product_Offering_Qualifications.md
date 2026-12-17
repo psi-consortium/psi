@@ -59,7 +59,7 @@ Product Offering Qualifications exist in the PSS or Provider datastore.
 **Main operation**
 
 Retrieves the qualifications the client may read via a standard interface specification, page by page with *offset* and *limit* (see [PSI-ICD], High-Level Connection).
-A server may also offer filtering by attributes, e.g. by *state* or by *qualificationResult*; as for every list in PSI, filtering is optional (PSI-ICD).
+The list can be filtered at least by *state*, with attribute filtering as described in [PSI-ICD], High-Level Connection; a server may also offer other filters, e.g. by *qualificationResult*.
 The customer lists their qualifications at the PSS; the PSS lists the qualifications it created at a provider or at another PSS.
 
 The list contains only qualifications the client may read: those it created, unless their owner extended the access (see [PSI-ICD], Authorization and Data Visibility).

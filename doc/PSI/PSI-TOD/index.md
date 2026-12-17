@@ -84,6 +84,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Kinga Kocierz, Dominik Ogrodnik'
    message: 'Added Quote Management (TOD-03-06), Product Offering Qualification Management (TOD-03-05), and event guidance; aligned update rules with the ICD and TMF630.'
+ - dcr:
+   from: '2026-12-12'
+   to: '2026-12-16'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Amended TOD-03-05 after the review of MS13; added qualifications and quotes to the response time of a provider (TOD-01-01-02, TOD-03-05, TOD-03-06).'
 =end
 
 # Document Meta Information
