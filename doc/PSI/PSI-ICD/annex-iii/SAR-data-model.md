@@ -726,7 +726,6 @@ why `ardSpecVersion` is mandatory: conformance to version 1.2 and to 1.3.1 are
 two different claims. The optical vocabulary includes `SR`, `ST`, `AR`,
 `NLSR` and `SBT`.
 A product type or radiometric quantity does not establish ARD conformance.
-Optical conformance criteria and required-role mappings remain open.
 
 **`pixelScale` is the only field in the model whose absence fails silently.** The
 same backscatter value may arrive as linear power, amplitude (square root) or

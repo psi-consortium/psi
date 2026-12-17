@@ -173,7 +173,7 @@ A list of characteristics, each with its values, their `precedence` and the char
 may sensibly go in it.
 
 This is a lot to ask of a buyer who says *"there is a flood here and I need to see it this
-week"*. [User needs and rankings](#mm-user-needs) writes out what that sentence means in characteristics, for eight recurring cases.
+week"*. [User needs and rankings](#mm-user-needs) writes out what that sentence means in characteristics, for six recurring cases.
 Today someone — the buyer, or the PSS's own front end — has to do that translation before the
 inquiry is sent. [Outlook](#mm-outlook) describes where this is heading.
 
@@ -713,7 +713,7 @@ constrains half a dozen axes at once.
 
 **Today, someone has to do that translation before the inquiry is sent** — the buyer, or the
 front end they are typing into. PSID001 carries characteristics and nothing else. What follows
-is that translation, written out for eight recurring cases: the **gates** each implies, the
+is that translation, written out for six recurring cases: the **gates** each implies, the
 **ranking** it sets, and what it can afford to give up when nothing matches ([Relaxing the request](#mm-relaxing-the-request)).
 The column *Sensor* says which sensor types serve the need; where both do, the inquiry carries one
 inquired product per type, each with the axes of its type.
@@ -726,8 +726,6 @@ inquired product per type, each with the axes of its type.
 | **UN-4** | Maritime and wide-area surveillance | both | "Show me everything on this stretch of sea" |
 | **UN-5** | Infrastructure and asset inspection | both | "Show me this structure in detail, from this angle" |
 | **UN-6** | Analysis-ready pipelines | both | "Feed my pipeline; it will not negotiate about the format" |
-| **UN-7** | Vegetation and land-surface analysis | optical | "Tell me how healthy these fields are" |
-| **UN-8** | Elevation and 3D extraction | optical | "I need the height of this terrain and these buildings" |
 
 Table: User needs. {#tbl:mm-user-needs}
 
@@ -827,35 +825,9 @@ The gates dominate. A pipeline consuming CEOS-ARD NRB cannot use a better non-co
 and one consuming surface reflectance cannot use top-of-atmosphere values, however well
 orthorectified.
 
-### UN-7 — Vegetation and land-surface analysis
-**Gates:** the bands the index needs — at least `RED` and `NIR` (A22) · `radiometricQuantity`
-`SURFACE_REFLECTANCE`, or `TOA_REFLECTANCE` where the buyer corrects the atmosphere themselves
-**Ranking:** A23 > A5 > A1 > A9
-**Gives up first:** A9, then A1. **Never the gates** — an index computed from the wrong quantity
-is a number, not a measurement.
-
-Optical only. Spectral content and a physical quantity do the work that resolution does
-elsewhere: a 10 m surface-reflectance product serves a field better than a 50 cm visual one. A
-buyer comparing seasons adds the change-detection constraints of UN-2; a buyer accepting a
-composite (`compositingMethod`, `temporalAggregation`) trades revisit for a cloud-free result.
-
-### UN-8 — Elevation and 3D extraction
-**Gates:** `patternType = STEREO` · a non-orthorectified product type with the `rpc` layer —
-heights are extracted from the sensor geometry, not from an image already flattened onto an
-elevation model
-**Ranking:** A26 > A1 > A23 > A9
-**Gives up first:** A9, then A23, then A1. **Never A26** — the geometry of the views is the
-measurement.
-
-Optical only in this model; whether SAR radargrammetry should use the `STEREO` pattern too is
-open. The convergence angle sets the height precision against the occlusions, and the buyer
-knows which they need: open terrain wants a wide angle, a city a narrow one or a third view.
-`passMode = SINGLE_PASS` keeps sun and ground unchanged between the views, which a multi-pass
-set must instead bound by `passSeparationMax`.
-
 ### Other needs
 
-The eight cases above must never be the only way in: a buyer who knows the vocabulary states
+The six cases above must never be the only way in: a buyer who knows the vocabulary states
 characteristics directly. **A user need must always be equivalent to the characteristics it
 expands to**, so that an expert can reproduce one by hand and a provider can audit what was
 asked on the buyer's behalf. A need that cannot be written out as [axes](#mm-the-axes) is not a need, it is a
@@ -942,5 +914,10 @@ rather than for this document.
 12. **What do the "Never" statements in the user needs mean, and who applies them?** No rule in
     [Relaxing the request](#mm-relaxing-the-request) derives them: reverse rank order reaches the
     top axis last, not never, and only a bound without a `preferred` value is out of reach. They
-    are also uneven: "Never the gates" adds nothing, as gates have no band to move in; UN-3 and
-    UN-7 leave their top axes neither given up nor protected; UN-6 gives up its top axis.
+    are also uneven: "Never the gates" adds nothing, as gates have no band to move in; UN-3
+    leaves its top axis neither given up nor protected; UN-6 gives up its top axis.
+13. **Does the PSS check that a product claiming CEOS ARD conformance carries what the claim
+    requires?** The CEOS product family specifications require certain layers, such as a local
+    incidence angle or a mask. The [required roles](#spec-ceos-ard-roles) table maps them for SAR
+    only, and is verified only for `NRB`; for optical there is no mapping. Whether the PSS
+    enforces these layers, and against which mapping, is open.

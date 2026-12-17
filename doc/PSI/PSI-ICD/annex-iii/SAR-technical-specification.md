@@ -2010,8 +2010,7 @@ An ARD family declares conformance to the applicable CEOS specification;
 it is not inferred from `productType` or `radiometricQuantity`. In particular,
 `SR` and `SR_ORTHO` do not automatically imply `ardFamily = SR`.
 Use `NONE` when no conformance is claimed. The vocabulary includes families
-beyond the current optical product types. Required asset roles and conformance
-criteria for these five families remain open.
+beyond the current optical product types.
 
 ### CEOS ARD → required roles {#spec-ceos-ard-roles}
 

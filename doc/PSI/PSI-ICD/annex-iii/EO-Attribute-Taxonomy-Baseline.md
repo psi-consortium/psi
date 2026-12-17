@@ -45,6 +45,10 @@ only) and `CompositeProfile` (`minSourceAcquisitions` and `normalizedIncidenceAn
 has no counterpart for: the `SpectralBand` list, the `STEREO` acquisition pattern, and the
 `SnrFigure` and `NedtFigure` quality figures.
 
+The model is published as two product types, `SarProduct` and `OpticalProduct`. A product
+specification names its type in `targetProductSchema`, and its `sensorType` must match: `SAR`
+for `SarProduct`, `OPTICAL` for `OpticalProduct`.
+
 ## Product type taxonomy
 
 ### Product types {#tax-product-types}
@@ -664,40 +668,38 @@ real product shows.
 
 ## Source register
 
-Three levels: `FV` verified at source · `PV` partly verified · `NV` not read at source.
-
 ### Standards
 
-| | Document | Taken from it |
-|:---:|---|---|
-| `FV` | **TMF620 Product Catalog Management, OAS v5.0.0** | Characteristic structure, `charSpecRelationship` with aggregation/dependency/exclusivity, `targetProductSchema`, `@valueSchemaLocation`. **Negative finding:** no `minimumQuantity`, no `Constraint` schema |
-| `FV` | **OGC 10-157r4**, schema `omeo/1.0/sar.xsd` | The seven SAR elements; `polarisationMode` values including `T`; the enumerated set of permitted polarisation channel combinations |
-| `FV` | **STAC Specification 1.1** + `sar` 1.3.2, `product`, `processing`, `raster`, `sat`, `view`, `proj` | Asset roles, field mapping, deprecated fields |
-| `FV` | **OGC Community Standard 25-004 / 25-005** *(STAC, adopted 28 Oct 2025)* | STAC's status as an OGC standard |
-| `FV` | **STAC `eo` and `view` extensions** | Optical: `eo:common_name` band names, `eo:cloud_cover`; `view:off_nadir`, `view:azimuth`, `view:sun_elevation`, `view:sun_azimuth` |
-| `FV` | **CEOS-ARD SAR PFS v1.3.1** | Six sub-product families, Threshold and Goal levels, required asset roles |
-| `PV` | **CEOS-ARD optical PFS** — Surface Reflectance, Surface Temperature, Aquatic Reflectance, Nighttime Lights Surface Radiance, Surface Brightness Temperature | Family names and conformance levels, per-band wavelength and response information, scale and offset, night imaging. **Not yet mapped:** the required asset roles |
-| `NV` | **NIIRS** visible, infrared, multispectral and radar scales | That the scales are separate and not comparable; the scales themselves were not read |
-| `FV` | **CEOS OpenSearch Best Practice** | Catalogue interface conventions |
-| `FV` | **MEF LSO Sonata product schemas** (Access E-Line) | Schema convention: draft-07, URN `$id`, `oneOf` with commented discriminator hints |
-| `FV` | **PSI consortium product schemas** (satelliteCapacity) | Directory and reference convention, GeoJSON binding |
-| `PV` | **OGC 17-084r1**, **OGC 13-026r9** | Document character and scope |
-| `NV` | **NGA SICD / SIDD / CPHD** | Present as conformance values; the metadata field sets were not reviewed |
-| `NV` | **NASA EOSDIS Data Processing Levels** | Basis of the level mapping |
+| Document | Taken from it |
+|---|---|
+| **TMF620 Product Catalog Management, OAS v5.0.0** | Characteristic structure, `charSpecRelationship` with aggregation/dependency/exclusivity, `targetProductSchema`, `@valueSchemaLocation`. **Negative finding:** no `minimumQuantity`, no `Constraint` schema |
+| **OGC 10-157r4**, schema `omeo/1.0/sar.xsd` | The seven SAR elements; `polarisationMode` values including `T`; the enumerated set of permitted polarisation channel combinations |
+| **STAC Specification 1.1** + `sar` 1.3.2, `product`, `processing`, `raster`, `sat`, `view`, `proj` | Asset roles, field mapping, deprecated fields |
+| **OGC Community Standard 25-004 / 25-005** *(STAC, adopted 28 Oct 2025)* | STAC's status as an OGC standard |
+| **STAC `eo` and `view` extensions** | Optical: `eo:common_name` band names, `eo:cloud_cover`; `view:off_nadir`, `view:azimuth`, `view:sun_elevation`, `view:sun_azimuth` |
+| **CEOS-ARD SAR PFS v1.3.1** | Six sub-product families, Threshold and Goal levels, required asset roles |
+| **CEOS-ARD optical PFS** — Surface Reflectance, Surface Temperature, Aquatic Reflectance, Nighttime Lights Surface Radiance, Surface Brightness Temperature | Family names and conformance levels, per-band wavelength and response information, scale and offset, night imaging. **Not yet mapped:** the required asset roles |
+| **NIIRS** visible, infrared, multispectral and radar scales | That the scales are separate and not comparable; the scales themselves were not read |
+| **CEOS OpenSearch Best Practice** | Catalogue interface conventions |
+| **MEF LSO Sonata product schemas** (Access E-Line) | Schema convention: draft-07, URN `$id`, `oneOf` with commented discriminator hints |
+| **PSI consortium product schemas** (satelliteCapacity) | Directory and reference convention, GeoJSON binding |
+| **OGC 17-084r1**, **OGC 13-026r9** | Document character and scope |
+| **NGA SICD / SIDD / CPHD** | Present as conformance values; the metadata field sets were not reviewed |
+| **NASA EOSDIS Data Processing Levels** | Basis of the level mapping |
 
 Table: Standards used as sources. {#tbl:tax-standards}
 
 ### Mission and product documentation
 
-| | Source | Taken from it |
-|:---:|---|---|
-| `PV` | **Sentinel-1 Product Definition, S1-RS-MDA-52-7440**, issue 2/7 (2016) | Product Performance Parameters table; the caveat that all values are theoretical; the incidence angle at which each resolution figure is stated, averaged over orbits; PSLR, NESZ, radiometric accuracy and ALE declarations |
-| `NV` | **Sentinel-1 Product Definition, issue 2/11** (Nov 2025) | **Deliberately unverified.** Behind a Confluence REST API returning 403. Numeric values in examples come from issue 2/7 and may be out of date; the **field structure**, which is what this baseline takes, is stable between issues |
-| `FV` | **Sentinel-1 Annual Performance Report 2025** | Measured versus declared figures; the reporting format `−20.56 ± 0.49 (311)`; per-sub-swath and per-satellite breakdown |
-| `FV` | **SentiWiki — S1 Products / S1 Mission** | Current product breakdown |
-| `FV` | **Capella Space SAR Imagery Products Guide** | Product formats; the three-way confusion between trade name, strategy and parameter set; adaptive azimuth looks. |
-| `FV` | **ICEYE Data Product Specification** (sar.iceye.com) | Imaging modes, tasking priorities and lead times, delivery service levels |
-| `NV` | **ASF HyP3 Products (RTC)** | Classification of RTC as L2 by ASF, from the service description |
-| `NV` | **Sentinel-1 SAR Technical Guide** | **Unavailable at source** — `sentinel.esa.int` no longer resolves; treated as superseded by SentiWiki |
+| Source | Taken from it |
+|---|---|
+| **Sentinel-1 Product Definition, S1-RS-MDA-52-7440**, issue 2/7 (2016) | Product Performance Parameters table; the caveat that all values are theoretical; the incidence angle at which each resolution figure is stated, averaged over orbits; PSLR, NESZ, radiometric accuracy and ALE declarations |
+| **Sentinel-1 Product Definition, issue 2/11** (Nov 2025) | **Deliberately unverified.** Behind a Confluence REST API returning 403. Numeric values in examples come from issue 2/7 and may be out of date; the **field structure**, which is what this baseline takes, is stable between issues |
+| **Sentinel-1 Annual Performance Report 2025** | Measured versus declared figures; the reporting format `−20.56 ± 0.49 (311)`; per-sub-swath and per-satellite breakdown |
+| **SentiWiki — S1 Products / S1 Mission** | Current product breakdown |
+| **Capella Space SAR Imagery Products Guide** | Product formats; the three-way confusion between trade name, strategy and parameter set; adaptive azimuth looks. |
+| **ICEYE Data Product Specification** (sar.iceye.com) | Imaging modes, tasking priorities and lead times, delivery service levels |
+| **ASF HyP3 Products (RTC)** | Classification of RTC as L2 by ASF, from the service description |
+| **Sentinel-1 SAR Technical Guide** | **Unavailable at source** — `sentinel.esa.int` no longer resolves; treated as superseded by SentiWiki |
 
 Table: Mission and product documentation used as sources. {#tbl:tax-mission-docs}
