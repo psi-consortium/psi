@@ -66,7 +66,7 @@ A bundle composed by the PSS is sent on per component, each to the provider of t
 Some properties of a qualification are:
 
 * *checkProductOfferingQualificationItem* - One item per offering to qualify; at least one item is required, each with its *id* within the qualification, its *action* and its *product*.
-  Each item names the *productOffering* and, in *product*, the full configuration the customer wants, as characteristics of the product; what is taken over from an inquiry result or a catalog offering, and what the customer completes, is described in [TOD-03-05](#tod-03-05-productofferingqualificationmanagement).
+  Each item, except one with *action* `delete`, names the *productOffering* and, in *product*, the full configuration the customer wants, as characteristics of the product; what is taken over from an inquiry result or a catalog offering, and what the customer completes, is described in [TOD-03-05](#tod-03-05-productofferingqualificationmanagement).
   Its *action* is `add` for a new product, `modify` for a change of an active product and `delete` for its termination. For `modify` and `delete`, *product.id* refers to the active product, and a change sends the complete target configuration.
   `noChange` marks an active product that stays as it is, e.g. a component of a bundle that does not change while another component does.
   A change may set another product offering of the same product specification, e.g. an upgrade, but not another product specification or another provider.

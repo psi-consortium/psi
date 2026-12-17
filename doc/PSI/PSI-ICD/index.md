@@ -84,6 +84,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Kinga Kocierz, Dominik Ogrodnik'
    message: 'Added PSID648 Quote Management and PSID679 Product Offering Qualification APIs, aligned their update models and states, adopted TMF630 offset pagination, and added observability.'
+ - dcr:
+   from: '2026-12-12'
+   to: '2026-12-15'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Added a chapter on errors and validation.'
 =end
 
 # Document Meta Information
@@ -191,6 +197,10 @@ The GET endpoints returning lists of objects are paged by offset, as *Part 1* de
 ## Observability
 
 @include [observability](observability.md)
+
+## Errors and Validation
+
+@include [errors](errors.md)
 
 ## Types and Characteristics
 

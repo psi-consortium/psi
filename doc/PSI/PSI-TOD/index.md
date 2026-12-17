@@ -90,6 +90,12 @@ dcr_overrides:
    version: 'MS14 [2.2.0]'
    author: 'Dominik Ogrodnik'
    message: 'Amended TOD-03-05 after the review of MS13; added qualifications and quotes to the response time of a provider (TOD-01-01-02, TOD-03-05, TOD-03-06).'
+ - dcr:
+   from: '2026-12-17'
+   to: '2026-12-17'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD.'
 =end
 
 # Document Meta Information
