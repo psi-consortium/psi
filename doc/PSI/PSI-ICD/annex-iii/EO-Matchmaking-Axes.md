@@ -477,7 +477,7 @@ axes of its own type and those marked *both*.
 |-|-|-|---|-|-|
 | **A6** | Frequency band | SAR | `sensorProfile.frequencyBand` | `alternative` | `X` and `C` are near-substitutes for surface work, `L` is not |
 | **A7** | Polarimetric capability | SAR | `polarizationMode`, `polarization` | `alternative` or `minimum` | preference order `QUAD ⊃ DUAL ⊃ SINGLE` |
-| **A8** | Processing level | both | `processingLevel`, `productType` | `alternative` | not ordered — higher is more processed, not better. For optical the product type also fixes the physical quantity and whether the image is orthorectified |
+| **A8** | Product type | both | `productType` | `alternative` | not ordered — more processed is not better. For optical, the product type also fixes whether the image is orthorectified; the physical quantity is a gate (`radiometricQuantity`) |
 | **A9** | Geolocation accuracy | both | `geolocationAccuracy.value` | `maximum` | lower is better |
 | **A10** | Viewing angle | both | `acquisitionProfile.incidenceAngle` (SAR) · `acquisitionProfile.offNadirAngle` (optical) | buyer's angle inside the range | indicative until POQ confirms. Optical buyers usually state a maximum off-nadir angle: nearer nadir means less relief displacement and finer ground sampling |
 | **A11** | Archive depth | both | `archiveAccess.archiveDepthFrom` | `maximum` on the date | earlier is better |

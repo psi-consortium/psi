@@ -79,6 +79,8 @@ use the base class itself.
 | `OpticalMemberConstraint` | sensor subtype | — | optical conditions between members: view and illumination |
 | `RevisitProfile` | group | `1` | how often the target can be revisited |
 | `TargetProfile` | group | `1` | what the buyer points at, and within which limits |
+| `ServiceArea` | value type | `0..*` in `TargetProfile` | one included or excluded area of the declared reach |
+| `TimePeriod` | value type | `0..1` in `TargetProfile` | an absolute time interval |
 | `SensorProfile` | abstract | `1` | instrument physics |
 | `SarSensorProfile` | sensor subtype | — | radar instrument |
 | `OpticalSensorProfile` | sensor subtype | — | optical instrument |
@@ -110,6 +112,7 @@ use the base class itself.
 | `GcpSet` | value type | `0..1` in `SarGeometricQuality` | buyer-supplied control points |
 | `DeliveryProfile` | group | `1` | how the product reaches the buyer |
 | `AssetLayer` | value type | `1..*` in `DeliveryProfile` | one raster layer |
+| `FileFormatSpec` | value type | `1..*` in `DeliveryProfile` | one pairing of file format and metadata standard |
 | `CompositeProfile` | group | `0..1` | parameters of a product combining several captures: temporal composite or mosaic |
 | `LicensingProfile` | group | `1` | legal terms |
 | `SceneReference` | value type | `0..*` in `ArchiveAccess` | pointer to an archive scene |
@@ -148,9 +151,10 @@ which a buyer finds it in a catalogue.
 | `resolutionClass` | enum `[0..1]` | `F` \| `H` \| `M` | `D` | ESA resolution class for `GRD` products, setting the degree of multi-looking applied. Distinguishes `IW_GRDH` from `IW_GRDM` |
 | `copernicusCMClass` | enum `[0..1]` | `VHR1` \| `VHR2` | `D` | Copernicus Contributing Mission class |
 | `systematicProduction` | Boolean | `true` \| `false` | `D` | Whether the product is generated for **every** acquisition or only on demand |
-| `dataType` | enum `[0..1]` | `COMPLEX` \| `AMPLITUDE` \| `PHASE_HISTORY` \| `GEOPHYSICAL` | `D*` | Class of data in the file |
+| `dataType` | enum `[0..1]` | `RAW` \| `COMPLEX` \| `AMPLITUDE` \| `PHASE_HISTORY` \| `GEOPHYSICAL` | `D*` | Class of data in the file |
 | `processingLevel` | enum | `L0` \| `L1A` \| `L1B` \| `L1C` \| `L2` \| `L3` | `D*` | Normalized processing level; sensor-specific meanings and assignments defined below |
 | `geophysicalVariable` | enum `[0..1]` | see [GeophysicalVariable](#spec-remaining-enumerations) | `D` | Which geophysical variable the product carries — an L2 ocean wind field as much as an L3 backscatter composite |
+| `resolution` | `Resolution` `[1..*]` | see `Resolution` | `D` | Resolution, one or more entries per axis (optical: per band set and axis) |
 
 Table: EoProductSpecification attributes. {#tbl:spec-eoproductspecification-attributes}
 
@@ -167,6 +171,7 @@ Table: EoProductSpecification attributes. {#tbl:spec-eoproductspecification-attr
 | `dataType` | mandatory when `sensorType = SAR`; follows from `productType` — [mapping](#spec-producttype-dependent-fields) | `FV` follows from product physics |
 | `processingLevel` | follows from `productType` for both sensor types — [mapping](#spec-producttype-dependent-fields) | `NV` normalized assignments constructed by this model. SAR equivalents of `L1A`/`L1B`/`L1C` are our own construction; optical assignments follow the EOSDIS definitions, except `VISUAL_ORTHO`, whose `L1B` is the closest fit |
 | `geophysicalVariable` | SAR: present exactly when `dataType = GEOPHYSICAL`, at `L2` and `L3` alike. Optical: not applicable to the currently defined image product types. Derived optical variables are deferred to a future extension | `PV` SAR values collected from market products; `NV` optical scope restriction |
+| `resolution` | — | `NV` structure of this model; sources of the figures under `Resolution` |
 
 Table: EoProductSpecification dependencies and provenance. {#tbl:spec-eoproductspecification-dependencies}
 
@@ -239,6 +244,7 @@ Ordering **new** acquisitions.
 | `feasibilityHorizon` | `Duration` | up to three months | `D` | How far ahead candidate passes can be **searched for**. Must not be shorter than the above |
 | `exclusivity` | enum | `NONE` \| `DELAYED` \| `PERMANENT` | `D · C` | Whether acquired data enters the public archive |
 | `holdbackPeriod` | `Duration` `[0..1]` | 0 – 24 months | `D · C` | Publication deferral period |
+| `taskingTier` | `TaskingTier` `[1..*]` | see `TaskingTier` | `D` | The tasking service tiers on offer, one entry per tier |
 
 Table: TaskingAccess attributes. {#tbl:spec-taskingaccess-attributes}
 
@@ -246,8 +252,10 @@ Table: TaskingAccess attributes. {#tbl:spec-taskingaccess-attributes}
 |---|---|---|
 | `orderingMode` | `BY_OPPORTUNITY` means the buyer first receives candidate passes and orders one of them - carried in PSID by Check POQ, with the chosen pass referenced from `productOfferingQualificationItem` on the order item. **Narrower domain than on the archive side**: `BY_SCENE` would mean ordering a scene that does not exist yet | `FV` STAPI (Opportunity); Capella and OpenCosmos both expose pass search before ordering |
 | `maxSchedulingHorizon` | must be ≥ the `minLeadTime` of **every** service tier | `FV` Capella: rolling one-week window; OpenCosmos: 14 days |
+| `feasibilityHorizon` | must not be shorter than `maxSchedulingHorizon` | `NV` domain estimated |
 | `exclusivity` | `DELAYED` makes `holdbackPeriod` mandatory; `PERMANENT` combined with `CONTINUOUS` is contradictory | `FV` Capella documents optional exclusivity |
 | `holdbackPeriod` | mandatory **only** under `exclusivity = DELAYED` | `FV` Capella: 30 days and 1 year |
+| `taskingTier` | — | `NV` structure of this model; sources of the tier fields under `TaskingTier` |
 
 Table: TaskingAccess dependencies and provenance. {#tbl:spec-taskingaccess-dependencies}
 
@@ -558,6 +566,7 @@ Table: TargetProfile attributes. {#tbl:spec-targetprofile-attributes}
 | `targetAreaMin` | **the only place the model expresses an order minimum** — TMF620 v5.0 has no `minimumQuantity` field | `FV` TMF620 OAS v5.0.0, checked in the schema |
 | `targetAreaMax` | — | `PV` domain estimated |
 | `clippingSupported` | `false` → the buyer always receives the full acquisition footprint | `FV` ESA and commercial vendors offer clipping |
+| `minCoverageFraction` | the buyer may only narrow it | `NV` construct of this model |
 
 Table: TargetProfile dependencies and provenance. {#tbl:spec-targetprofile-dependencies}
 
@@ -601,7 +610,7 @@ Table: SarSensorProfile attributes. {#tbl:spec-sarsensorprofile-attributes}
 
 | Attribute | Depends on | Source |
 |---|---|---|
-| `frequencyBand` | sets penetration depth: `X` — surface, `L` — through tree canopy | `FV` physics: wavelength versus scatterer size |
+| `frequencyBand` | sets penetration depth: `X` — surface, `L` — through tree canopy | `FV` IEEE Std 521 radar band designations; physics: wavelength versus scatterer size |
 | `centerFrequency` | must lie within `frequencyBand` | `FV` all vendors |
 | `bandwidth` | **sets resolution in the `range` direction** — wider band, better resolution | `FV` physics: range resolution = c / (2 · B) |
 | `polarization` | only the combinations enumerated in OGC `sar.xsd` are permitted; cardinality must agree with `polarizationMode`. Fixed for a series: a per-pass order item does not set it | `FV` OGC 10-157r4, schema `omeo/1.0/sar.xsd` |
@@ -879,8 +888,8 @@ Table: ProcessingProfile attributes: fitness and conformance. {#tbl:spec-process
 | `resamplingMethod` | mandatory when `sensorType = OPTICAL`. `NEAREST` keeps the original values | `FV` STAC `raster` extension practice; ASF HyP3, Sentinel-2 processing |
 | `geometryProjection` | SAR: `SLANT_RANGE`, `GROUND_RANGE_SENSOR`, `MAP_PROJECTED`; set according to `productType`, which fixes the geometry for `SSC`, `SLC`, `CPHD`, `SGC`, `MGD`, `GRD`, `GEC`, `GTC` and `RTC` (`RAW`, `OCN`, `COMPOSITE`: not fixed by product type). Optical: `SENSOR_GEOMETRY`, `MAP_PROJECTED`; `*_ORTHO` requires `MAP_PROJECTED`, while non-ortho types permit sensor geometry or projection to a reference height, paired with the appropriate `terrainHandling` — [mapping](#spec-producttype-dependent-fields). `MAP_PROJECTED` makes `mapProjectionFamily` and `epsgCode` mandatory | `FV` ESA, ICEYE, Capella, ASF product geometry definitions; `NV` normalized optical product-type mapping |
 | `terrainHandling` | `DEM_*` makes `elevationModel` mandatory. Optical: `NONE`, `ELLIPSOID_SCENE_HEIGHT` (projected to one base height, e.g. "ortho ready"), `DEM_GEOMETRIC` (orthorectified), `DEM_RADIOMETRIC` (plus topographic illumination correction). SAR: **not determined by `productType` alone** — vendors use one label for different handling: ICEYE `GRD` is `ELLIPSOID_FLAT`, Sentinel-1 `GRD` is `ELLIPSOID_AZIMUTH_VARYING`; the values permitted for each type are fixed — [mapping](#spec-producttype-dependent-fields) | `FV` ESA, ICEYE, Capella, ASF |
-| `elevationModel` | optical: also used for atmospheric correction and terrain masks. **Accuracy in mountains depends on this, not on the declared `geolocationAccuracy`** | `FV` ASF RTC: Copernicus GLO-30 |
-| `mapProjectionFamily` / `epsgCode` | mandatory under `MAP_PROJECTED` | `FV` STAC `proj:code` |
+| `elevationModel` | optical: also used for atmospheric correction and terrain masks. **Accuracy in mountains depends on this, not on the declared `geolocationAccuracy`** | `FV` ASF RTC: Copernicus GLO-30. `NV` other named codes identify public elevation models (SRTM 1″/3″: NASA/USGS; Copernicus DEM GLO-90: ESA; ASTER GDEM: NASA/METI), use in vendor products not checked. `NATIONAL`, `CUSTOMER_SUPPLIED`, `NONE`, `OTHER`: model codes |
+| `mapProjectionFamily` / `epsgCode` | mandatory under `MAP_PROJECTED` | `mapProjectionFamily`: `NV` model construct. `epsgCode`: `FV` STAC `proj:code` |
 | `pixelDataType` | `CINT16` and `CFLOAT32` only under `dataType = COMPLEX` | `FV` STAC `data_type` |
 | `bitsPerSample` | — | `FV` STAC `raster:bits_per_sample`; ICEYE: 16 |
 | `noDataValue` | absent means validity is given by a mask layer only | `FV` STAC `nodata` |
@@ -1366,7 +1375,9 @@ or both"*, so **an open interval is supported natively**.
 
 Table: ServiceArea attributes. {#tbl:spec-servicearea-attributes}
 
-**Source:** `FV` a construct of this model, forced by PSID620
+<!-- sources: area, coverageType, restrictionBasis, note -->
+
+**Source:** `NV` a construct of this model, forced by PSID620
 (`ProductOffering.place` is a bare `PlaceRef`) and by the absence of a Place API
 in PSI.
 
@@ -1394,9 +1405,9 @@ Table: FileFormatSpec attributes. {#tbl:spec-fileformatspec-attributes}
 
 Used by `fileFormat` in `DeliveryProfile`.
 
-<!-- sources: format, metadataFormat, metadataExtensions -->
+<!-- sources: format, metadataFormat, metadataExtensions, deprecated -->
 
-**Source:** `FV` a construct of this model, forced by a vendor practice the previous
+**Source:** `NV` a construct of this model, forced by a vendor practice the previous
 shape could not express: ICEYE runs COG with STAC JSON as its current set and GeoTIFF
 with proprietary XML as legacy. A list of formats beside a single metadata standard
 cannot say which goes with which, and a list beside a list implies four combinations
@@ -1430,7 +1441,9 @@ A **length** of time with no position on the calendar. An absolute interval is
 
 Table: Duration attributes. {#tbl:spec-duration-attributes}
 
-**Source:** `FV` a construct of this model — it lets an offering narrow by range,
+<!-- sources: amount, unit -->
+
+**Source:** `NV` a construct of this model — it lets an offering narrow by range,
 which an enum of tiers ("fast delivery", "standard") does not allow.
 
 > [!NOTE]
@@ -1455,7 +1468,9 @@ The domain depends on the use: 0 – 90° for incidence and off-nadir angles,
 −90 – 90° for sun elevation, 0 – 360° for azimuths. An azimuth range may cross
 north, written with `min > max` (e.g. 315 – 45°).
 
-**Source:** `FV` a construct of this model. Incidence angle and off-nadir angle are
+<!-- sources: min, max -->
+
+**Source:** `NV` a construct of this model. Incidence angle and off-nadir angle are
 **not automatically convertible**, hence separate fields of the same type rather
 than one field.
 
@@ -1559,7 +1574,7 @@ Table: GcpSet attributes. {#tbl:spec-gcpset-attributes}
 Used by `gcpSet` in `SarGeometricQuality`. All fields carry role `C!` — the buyer supplies them. Validation includes
 that every `pointType` is one of the `gcpTypeAccepted` values.
 
-<!-- sources: pointType -->
+<!-- sources: reference, format, pointType, epsgCode, pointCount, declaredAccuracy -->
 
 **Source:** `FV` commercial vendors offering geolocation improvement from
 customer control points; `pointType` `NV` — no vendor publishes it.
@@ -1879,7 +1894,7 @@ The list is not exhaustive.
 | `MultiSceneDelivery` | `SEPARATE` \| `MOSAIC` |
 | `TemporalAggregation` | `SINGLE_DATE` \| `DAILY` \| `WEEKLY` \| `TEN_DAY` \| `MONTHLY` \| `SEASONAL` \| `ANNUAL` \| `CUSTOM` |
 | `GridReferenceSystem` | `MGRS` \| `UTM` \| `GEOGRAPHIC` \| `EASE_GRID_2` \| `OTHER` |
-| `GeophysicalVariable` | `BACKSCATTER` \| `COHERENCE` \| `SOIL_MOISTURE` \| `WIND_SPEED` \| `WAVE_HEIGHT` \| `OTHER` *(SAR vocabulary; derived optical variables deferred)* |
+| `GeophysicalVariable` | `BACKSCATTER` \| `COHERENCE` \| `SOIL_MOISTURE` \| `WIND_SPEED` \| `WAVE_HEIGHT` \| `RADIAL_VELOCITY` \| `OTHER` *(SAR vocabulary; derived optical variables deferred)* |
 | `GapFillingMethod` | `NONE` \| `TEMPORAL_INTERPOLATION` \| `SPATIAL_INTERPOLATION` \| `NEAREST_VALID` \| `OTHER` |
 | `CommitmentLevel` | `BEST_EFFORT` \| `TARGET` \| `GUARANTEED` |
 | `TimeUnit` | `MILLISECOND` \| `SECOND` \| `MINUTE` \| `HOUR` \| `DAY` \| `WEEK` \| `MONTH` \| `YEAR` |

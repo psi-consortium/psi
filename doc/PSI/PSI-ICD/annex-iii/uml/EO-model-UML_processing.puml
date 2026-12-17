@@ -1,22 +1,10 @@
 @startuml EO_ProductSpecification_processing
-' =============================================================
-' EO Product Specification (SAR and optical) — processing
-' Legend, roles and sensor split: see EO-model-UML.puml.
-'   *  mandatory attribute (no asterisk = optional)
-' =============================================================
-
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam linetype ortho
 hide empty methods
 
 class EoProductSpecification
-
-' root shown as a stub; full class in EO-model-UML.puml
-
-' =============================================================
-' PROCESSING — subtype selector: sensorType
-' =============================================================
 
 abstract class ProcessingProfile {
   .. grid sampling ..
@@ -83,81 +71,10 @@ class OpticalProcessingProfile {
   +resolutionEnhancement : ResolutionEnhancement *
 }
 
-' note right of ProcessingProfile
-'   pixelSamplingInterpretation: AREA or POINT
-'   STAC raster:sampling: cell region / centre sample.
-'   Keep consistent with GeoTIFF PixelIsArea / PixelIsPoint
-'   georeferencing; corner/centre confusion can cause
-'   a half-pixel positional offset.
-'   resamplingMethod: NEAREST, BILINEAR, CUBIC,
-'   OTHER. NEAREST keeps the original values.
-'   Mandatory when sensorType = OPTICAL.
-'   noDataValue: fill value for pixels without data;
-'   absent = validity given by a mask layer only.
-'   geometryProjection (optical): SENSOR_GEOMETRY,
-'   MAP_PROJECTED (SAR SLANT_RANGE and
-'   GROUND_RANGE_SENSOR don't apply).
-'   terrainHandling (optical): NONE,
-'   ELLIPSOID_SCENE_HEIGHT (projected to one
-'   base height, e.g. "ortho ready"), DEM_GEOMETRIC
-'   (orthorectified), DEM_RADIOMETRIC (plus
-'   topographic illumination correction).
-'   Optical product constraints (NV):
-'   *_ORTHO: MAP_PROJECTED with DEM_GEOMETRIC
-'   or DEM_RADIOMETRIC. DN, TOAR, SR:
-'   SENSOR_GEOMETRY with NONE, or MAP_PROJECTED
-'   with ELLIPSOID_SCENE_HEIGHT. Validate pairs.
-'   MAP_PROJECTED requires projection family
-'   and EPSG code; DEM_* requires elevationModel.
-'   elevationModel (optical): also used for
-'   atmospheric correction and terrain masks.
-' end note
-
-' note right of OpticalProcessingProfile
-'   Optical ArdFamily: SR, ST, AR, NLSR, SBT.
-'   NV: CEOS definitions/requirements unverified.
-'   Conformance is not inferred from productType.
-'   radiometricQuantity: counterpart of SAR
-'   backscatterConvention. DN, TOA_RADIANCE,
-'   TOA_REFLECTANCE, SURFACE_REFLECTANCE,
-'   BRIGHTNESS_TEMPERATURE, SURFACE_TEMPERATURE, VISUAL.
-'   DN = no declared physical calibration.
-'   Physical quantities: see SpectralBand scale/offset.
-'   VISUAL = display colour/brightness, no implied
-'   physical calibration; may be nonlinear.
-'   VISUAL_ORTHO requires VISUAL (NV local convention).
-'   atmosphericCorrection: NONE, HAZE_REDUCTION
-'   (cosmetic, visual products), FULL (surface
-'   reflectance or surface temperature).
-'   FULL requires radiometricQuantity
-'   SURFACE_REFLECTANCE or SURFACE_TEMPERATURE.
-'   atmosphericCorrectionMethod: where disclosed,
-'   e.g. Sen2Cor, LaSRC, MAJA, FORCE, ACOLITE,
-'   6S, FLAASH, ATCOR, dark object subtraction.
-'   brdfCorrection: mandatory per-scene state:
-'   NONE, APPLIED or UNSPECIFIED.
-'   brdfOutputConvention: optional, only when
-'   brdfCorrection = APPLIED, e.g. NBAR.
-'   cloudMask: algorithm, e.g. NONE, FMASK,
-'   SEN2COR_SCL, S2CLOUDLESS, OTHER. The mask itself
-'   is delivered as an AssetLayer.
-'   pansharpeningApplied: true or false.
-'   True requires PAN and multispectral source imagery;
-'   the delivered product need not include the PAN band.
-'   resolutionEnhancement: NONE (native GSD),
-'   UPSAMPLED, SUPER_RESOLUTION.
-'   visualEnhancement: DYNAMIC_RANGE_ADJUSTMENT,
-'   SHARPENING, MTF_COMPENSATION. Empty = analytic.
-' end note
-
 class StandardConformance <<valueType>> {
   +standard : ConformanceStandard *
   +version : String *
 }
-
-' =============================================================
-' ASSOCIATIONS
-' =============================================================
 
 EoProductSpecification "1" *-- "1" ProcessingProfile
 ProcessingProfile <|-- SarProcessingProfile

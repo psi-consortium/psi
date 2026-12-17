@@ -678,7 +678,7 @@ real product shows.
 | **OGC Community Standard 25-004 / 25-005** *(STAC, adopted 28 Oct 2025)* | STAC's status as an OGC standard |
 | **STAC `eo` and `view` extensions** | Optical: `eo:common_name` band names, `eo:cloud_cover`; `view:off_nadir`, `view:azimuth`, `view:sun_elevation`, `view:sun_azimuth` |
 | **CEOS-ARD SAR PFS v1.3.1** | Six sub-product families, Threshold and Goal levels, required asset roles |
-| **CEOS-ARD optical PFS** — Surface Reflectance, Surface Temperature, Aquatic Reflectance, Nighttime Lights Surface Radiance, Surface Brightness Temperature | Family names and conformance levels, per-band wavelength and response information, scale and offset, night imaging. **Not yet mapped:** the required asset roles |
+| **CEOS-ARD optical PFS** — Surface Reflectance v5.0.2, Surface Temperature v5.0.1, Aquatic Reflectance v2.0.1, Nighttime Lights Surface Radiance v1.0.1, Surface Brightness Temperature v1.0.0 | Family names and conformance levels, per-band wavelength and response information, scale and offset, night imaging |
 | **NIIRS** visible, infrared, multispectral and radar scales | That the scales are separate and not comparable; the scales themselves were not read |
 | **CEOS OpenSearch Best Practice** | Catalogue interface conventions |
 | **MEF LSO Sonata product schemas** (Access E-Line) | Schema convention: draft-07, URN `$id`, `oneOf` with commented discriminator hints |
@@ -703,3 +703,15 @@ Table: Standards used as sources. {#tbl:tax-standards}
 | **Sentinel-1 SAR Technical Guide** | **Unavailable at source** — `sentinel.esa.int` no longer resolves; treated as superseded by SentiWiki |
 
 Table: Mission and product documentation used as sources. {#tbl:tax-mission-docs}
+
+### Optical vendor documentation and APIs
+
+| Source | Taken from it |
+|---|---|
+| **Planet** product documentation (PlanetScope, SkySat, Tanager, Pelican, mosaics), retrieved November 2026 | Product types, bands, radiometric quantities, atmospheric correction, masks, compositing |
+| **Planet APIs**: Data 1.0, Orders 2.0, Tasking 2.0; Sentinel Hub Catalog and Process 1.0 | Ordering, tasking and processing parameters |
+| **UP42 API** 1.2 | Tasking parameters, stereo acquisition modes |
+| **SkyFi Platform API** 2.0.0 | Archive and tasking order parameters |
+| **Copernicus Data Space Ecosystem STAC catalogue** | Sentinel-2, Sentinel-3 and CLMS collection metadata |
+
+Table: Optical vendor documentation and APIs used as sources. {#tbl:tax-optical-docs}

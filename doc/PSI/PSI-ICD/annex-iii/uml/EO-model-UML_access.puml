@@ -1,22 +1,10 @@
 @startuml EO_ProductSpecification_access
-' =============================================================
-' EO Product Specification (SAR and optical) — access and acquisition patterns
-' Legend, roles and sensor split: see EO-model-UML.puml.
-'   *  mandatory attribute (no asterisk = optional)
-' =============================================================
-
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam linetype ortho
 hide empty methods
 
 class EoProductSpecification
-
-' root shown as a stub; full class in EO-model-UML.puml
-
-' =============================================================
-' ACCESS — subtype selector: accessMode
-' =============================================================
 
 abstract class AccessProfile {
   +accessMode : AccessMode *
@@ -51,19 +39,10 @@ class TaskingTier <<valueType>> {
   +passLimit : Integer
 }
 
-' =============================================================
-' ACQUISITION PATTERN — subtype selector: patternType
-' =============================================================
-
 abstract class AcquisitionPattern {
   +patternType : AcquisitionPatternType *
   +minAcquisitionWindowWidth : Duration *
 }
-
-' note right of AcquisitionPattern
-'   patternType: SINGLE, RECURRING, CONTINUOUS,
-'   STEREO (new, optical).
-' end note
 
 class SingleAcquisition {
   +retaskOnFailure : Boolean *
@@ -75,17 +54,6 @@ class StereoAcquisition {
   +convergenceAngle : AngleRange *
   +passSeparationMax : Duration
 }
-
-' note right of StereoAcquisition
-'   viewpointCount: 2 = stereo, 3 = tri-stereo.
-'   passMode: SINGLE_PASS, MULTI_PASS.
-'   convergenceAngle: full angle between the
-'   lines of sight (not the half angle from the
-'   bisector). Base-to-height ratio follows:
-'   B/H = 2 tan(angle / 2).
-'   passSeparationMax: MULTI_PASS only.
-'   Open: SAR radargrammetry could use it too.
-' end note
 
 class RecurringAcquisition {
   +cadenceMin : Duration *
@@ -124,31 +92,6 @@ class OpticalMemberConstraint {
   +sunDirectionSeparationMax : Decimal <<deg>>
 }
 
-' note right of OpticalMemberConstraint
-'   Change detection: members must look alike.
-'   Pair-wise bounds under pairingScheme.
-'   convergenceAngleMax: largest angle between
-'   the lines of sight of two members (same
-'   quantity as StereoAcquisition.convergenceAngle,
-'   which stereo wants large).
-'   sunDirectionSeparationMax: largest angle
-'   between the sun directions of two members
-'   (shadow length and direction).
-'   Vector angles, not azimuth differences:
-'   azimuth is meaningless near nadir and
-'   at a high sun.
-' end note
-
-' note right of MemberConstraint
-'   Only constrain how members relate to each
-'   other; don't restate values already fixed
-'   in AcquisitionProfile.
-'   sameTrack (optical): systematic missions
-'   (Landsat path/row, Sentinel-2 relative orbit),
-'   comparable viewing geometry for change
-'   detection. Not set for agile satellites.
-' end note
-
 class ContinuousAcquisition {
   +coveragePeriodMin : Duration *
   +coveragePeriodMax : Duration *
@@ -159,10 +102,6 @@ class SceneReference <<valueType>> {
   +collectionId : String *
   +itemId : String *
 }
-
-' =============================================================
-' ASSOCIATIONS
-' =============================================================
 
 EoProductSpecification "1" *-- "1..2" AccessProfile
 AccessProfile <|-- ArchiveAccess
