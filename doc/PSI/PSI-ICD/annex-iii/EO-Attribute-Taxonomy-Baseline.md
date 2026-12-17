@@ -224,7 +224,9 @@ categories.
 
 ## Core metadata set
 
-The five fields named in the activity, with their semantics.
+The five fields named in the activity, plus acquisition patterns and viewing geometry: what each one means, and why a bare figure is not
+comparable without the fields around it. Types, domains and rules are defined in the technical
+specification.
 
 ### Resolution {#tax-resolution}
 
@@ -236,14 +238,14 @@ entries, at least one per axis** — for optical products, at least one per band
 the SAR figure differs by beam, the product carries one entry per beam, each at that beam's
 incidence angle — the angle identifies the beam, so no beam field is needed.
 
-| Field | Type · unit | Domain | Meaning |
-|--|-|--|---|
-| `band` | String list | `SpectralBand.bandName` | **Optical only, and mandatory there.** Which bands the figure holds for — a panchromatic band and the multispectral bands of the same instrument typically differ by a factor of four |
-| `axis` | enum | `RANGE` \| `AZIMUTH` (SAR) · `ALONG_TRACK` \| `ACROSS_TRACK` (optical) | SAR: range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms. Optical: a vendor publishing a single figure states it once per axis |
-| `valueMin` / `valueMax` | Decimal · m | 0.05 – 100 | Best and worst attainable on this axis |
-| `plane` | enum | `SLANT` \| `GROUND` | **SAR only.** A slant value is always numerically better than the corresponding ground value by 1/sin(incidence angle) — **exactly a factor of two at 30°**. Optical figures are always in the ground plane |
-| `referenceAngle` | `AngleRange` · ° | 0 – 60 | The angle, or angular range, at which the figure holds — the **incidence** angle for SAR, the **off-nadir** angle for optical. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a SAR `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle. **Mandatory for every optical figure**, because ground sampling distance grows with the off-nadir angle |
-| `averagedOverOrbits` | Boolean | — | **SAR only.** Whether the figure is an average over the minimum and the maximum orbit, as ESA states it for Sentinel-1, rather than a figure for one geometry. Where the figure holds and how it was averaged are two independent statements, hence two fields |
+| Field | Meaning |
+|--|------|
+| `band` | **Optical only, and mandatory there.** Which bands the figure holds for — a panchromatic band and the multispectral bands of the same instrument typically differ by a factor of four |
+| `axis` | SAR: range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms. Optical: a vendor publishing a single figure states it once per axis |
+| `valueMin` / `valueMax` | Best and worst attainable on this axis |
+| `plane` | **SAR only.** A slant value is always numerically better than the corresponding ground value by 1/sin(incidence angle) — **exactly a factor of two at 30°**. Optical figures are always in the ground plane |
+| `referenceAngle` | The angle, or angular range, at which the figure holds — the **incidence** angle for SAR, the **off-nadir** angle for optical. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a SAR `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle. **Mandatory for every optical figure**, because ground sampling distance grows with the off-nadir angle |
+| `averagedOverOrbits` | **SAR only.** Whether the figure is an average over the minimum and the maximum orbit, as ESA states it for Sentinel-1, rather than a figure for one geometry. Where the figure holds and how it was averaged are two independent statements, hence two fields |
 
 Table: Resolution fields. {#tbl:tax-resolution-fields}
 
@@ -255,13 +257,13 @@ interpretability figures, not here.
 
 **Companion fields**, in `ProcessingProfile`:
 
-| Field | Type · unit | Domain | Meaning |
-|--|-|-|---|
-| `pixelSpacingRange` / `Azimuth` (SAR) · `pixelSpacingX` / `pixelSpacingY` (optical) | Decimal · m | 0.1 – 100 (SAR) · 0.1 – 1000 (optical) | Grid sampling interval. For SAR usually finer than the resolution — the image is oversampled so that later interpolation does not lose information. For optical it is the delivered grid, which may be coarser than the native figure (aggregated) or finer (upsampled or pansharpened) |
-| `resolutionEnhancement` (optical) | enum | `NONE` \| `UPSAMPLED` \| `SUPER_RESOLUTION` | Whether the product is delivered finer than the native ground sampling distance, and by which means |
-| `looksRange` | Integer | 1 – 30 | How many independent samples were averaged in range. Smoothness is bought with resolution |
-| `looksAzimuthMin` / `Max` | Integer | 1 – 30 | The same in azimuth, as a range: equal where the number is fixed, apart where the seller selects it per image — Capella chooses azimuth looks adaptively and publishes ranges such as 9 to 10 |
-| `enl` | Decimal | 1 – 500 | **Equivalent number of looks** — how much smoothing was actually achieved, as against how much was attempted. Explained below |
+| Field | Meaning |
+|--|------|
+| `pixelSpacingRange` / `Azimuth` (SAR) · `pixelSpacingX` / `pixelSpacingY` (optical) | Grid sampling interval. For SAR usually finer than the resolution — the image is oversampled so that later interpolation does not lose information. For optical it is the delivered grid, which may be coarser than the native figure (aggregated) or finer (upsampled or pansharpened) |
+| `resolutionEnhancement` (optical) | Whether the product is delivered finer than the native ground sampling distance, and by which means |
+| `looksRange` | How many independent samples were averaged in range. Smoothness is bought with resolution |
+| `looksAzimuthMin` / `Max` | The same in azimuth, as a range: equal where the number is fixed, apart where the seller selects it per image — Capella chooses azimuth looks adaptively and publishes ranges such as 9 to 10 |
+| `enl` | **Equivalent number of looks** — how much smoothing was actually achieved, as against how much was attempted. Explained below |
 
 Table: Resolution companion fields in ProcessingProfile. {#tbl:tax-resolution-companion-fields}
 
@@ -293,14 +295,14 @@ counts.
 per band. The list describes the **delivered** spectral content: an instrument that can acquire
 a panchromatic band does not deliver it in every product.
 
-| Field | Type · unit | Domain | Meaning |
-|---|---|---|---|
-| `bandName` | String | open domain | The provider's name for the band (`B04`, `PAN` …). Referenced by `Resolution.band` and by the per-band quality figures |
-| `commonName` | enum, optional | STAC `eo:common_name` in upper case: `PAN`, `COASTAL`, `BLUE`, `GREEN`, `RED`, `REDEDGE`, `NIR`, `SWIR16`, `SWIR22`, `LWIR` … (20 values) | A vendor-neutral name, which is what lets a buyer ask for "red and near infrared" without knowing any vendor's numbering. Omitted when none fits, as for most hyperspectral bands |
-| `centreWavelength` | Decimal · nm | 380 – 14 000 | Centre of the band |
-| `fwhm` | Decimal · nm | 1 – 2000 | Full width at half maximum — how wide the band is |
-| `spectralResponseRef` | URI list, optional | — | The tabulated spectral response function. Centre and width suffice for filtering; the full curve is a reference, one per sensor generation where a constellation mixes them |
-| `scale` / `offset` | Decimal, optional | — | value = stored value × `scale` + `offset`, giving the `radiometricQuantity`. Declared here when fixed for the product; values that vary per scene travel with the scene |
+| Field | Meaning |
+|--|------|
+| `bandName` | The provider's name for the band (`B04`, `PAN` …). Referenced by `Resolution.band` and by the per-band quality figures |
+| `commonName` | A vendor-neutral name from STAC `eo:common_name` (`RED`, `NIR` …), which is what lets a buyer ask for "red and near infrared" without knowing any vendor's numbering. Omitted when none fits, as for most hyperspectral bands |
+| `centreWavelength` | Centre of the band |
+| `fwhm` | Full width at half maximum — how wide the band is |
+| `spectralResponseRef` | The tabulated spectral response function. Centre and width suffice for filtering; the full curve is a reference, one per sensor generation where a constellation mixes them |
+| `scale` / `offset` | value = stored value × `scale` + `offset`, giving the `radiometricQuantity`. Declared here when fixed for the product; values that vary per scene travel with the scene |
 
 Table: Spectral band fields. {#tbl:tax-spectral-band-fields}
 
@@ -321,13 +323,13 @@ optical counterpart of the SAR `backscatterConvention`.
 spectral bands in the optical sense; the corresponding characteristic is the transmitted
 frequency and its bandwidth.
 
-| Field | Type · unit | Domain | Meaning |
-|---|---|---|---|
-| `frequencyBand` | enum | `X` \| `C` \| `S` \| `L` \| `P` | Sets penetration depth: X reaches the surface, L penetrates tree canopy |
-| `centerFrequency` | Decimal · GHz | 0.4 – 12.0 | Centre frequency of the transmitted signal |
-| `bandwidth` | Decimal · GHz | 0.01 – 1.5 | **Determines range resolution** — resolution equals c divided by twice the bandwidth |
-| `polarization` | enum list `[1..4]` | `HH` \| `VV` \| `HV` \| `VH` | Transmit and receive polarisation pairs. In a specification or an offering the list is the **domain** the product supports; in an order it is the **set of channels acquired together** on every image, not a choice among alternatives, and it is fixed for a whole series |
-| `polarizationMode` | enum | `SINGLE` \| `DUAL` \| `TWIN` \| `QUAD` | `DUAL` records two channels simultaneously, `TWIN` alternately, pulse by pulse |
+| Field | Meaning |
+|--|------|
+| `frequencyBand` | Sets penetration depth: X reaches the surface, L penetrates tree canopy |
+| `centerFrequency` | Centre frequency of the transmitted signal |
+| `bandwidth` | **Determines range resolution** — resolution equals c divided by twice the bandwidth |
+| `polarization` | Transmit and receive polarisation pairs. In a specification or an offering the list is the **domain** the product supports; in an order it is the **set of channels acquired together** on every image, not a choice among alternatives, and it is fixed for a whole series |
+| `polarizationMode` | `DUAL` records two channels simultaneously, `TWIN` alternately, pulse by pulse |
 
 Table: Radar frequency and bandwidth fields. {#tbl:tax-frequency-fields}
 
@@ -343,12 +345,12 @@ Table: Radar frequency and bandwidth fields. {#tbl:tax-frequency-fields}
 meaningless; the baseline carries four fields together, and a fifth statement for the whole
 geometric group.
 
-| Field | Type · unit | Domain | Meaning |
-|---|---|---|---|
-| `value` | Decimal · m | 0.01 – 30 | The figure |
-| `metric` | enum | `UNDEFINED` \| `CE90` \| `CE95` \| `LE90` \| `RMSE` \| `SIGMA_1` \| `SIGMA_3` | Which statistic. `UNDEFINED` means the vendor published a number without stating the statistic — distinct from publishing nothing |
-| `terrainCorrected` | Boolean | — | Whether stated after terrain correction |
-| `ephemerisClass` | enum | `PREDICTED` \| `RESTITUTED` \| `PRECISE` | **For which orbital ephemeris the figure holds.** SAR only, and mandatory there. Optical geolocation is dominated by attitude knowledge rather than by the orbit, and the value states the result |
+| Field | Meaning |
+|--|------|
+| `value` | The figure |
+| `metric` | Which statistic. `UNDEFINED` means the vendor published a number without stating the statistic — distinct from publishing nothing |
+| `terrainCorrected` | Whether stated after terrain correction |
+| `ephemerisClass` | **For which orbital ephemeris the figure holds.** SAR only, and mandatory there. Optical geolocation is dominated by attitude knowledge rather than by the orbit, and the value states the result |
 
 Table: Geolocation accuracy fields. {#tbl:tax-geolocation-fields}
 
@@ -390,19 +392,19 @@ Three independent time axes.
 
 Table: Time axes of an acquisition. {#tbl:tax-time-axes}
 
-Supporting fields. Ranges of `Duration` fields are not enforced ([Duration ranges](#tax-range-not-constraint)).
+Supporting fields:
 
-| Field | Type | Domain | Meaning |
-|---|-|-|---|
-| `illuminationTime` | `Duration` | no declared bound | SAR only. How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
-| `minAcquisitionWindowWidth` | `Duration` | hours to days | The narrowest acquisition window the operator will accept. Explained below |
-| `minLeadTime` | `Duration` | hours to days | How much notice an order requires before the window may open. Stated per service level, because it differs between them |
-| `timeOfInterest` | `TimePeriod` | — | The stretch of time the request is about. Explained below |
-| `maxSchedulingHorizon` | `Duration` | days to a year | How far ahead a **commitment** can be placed |
-| `feasibilityHorizon` | `Duration` | up to three months | How far ahead candidate passes can be **searched for**. A different question from the one above, and the one a campaign planner asks |
-| `revisitReferenceLatitude` | Decimal · ° | 0 – 90 | **The latitude at which the revisit figures hold.** Without it "daily revisit" is a marketing claim, because revisit grows towards the equator |
-| `repeatCycle` | `Duration` | 1 – 60 d | When the satellite returns to *exactly* the same track — a precondition of interferometry, and for optical the interval after which the same viewing geometry recurs. **Not the same as revisit** |
-| `orbitTubeDiameter` | Decimal · m | 10 – 1000 | SAR only. Diameter of the tube the orbital track is held within |
+| Field | Meaning |
+|--|------|
+| `illuminationTime` | SAR only. How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
+| `minAcquisitionWindowWidth` | The narrowest acquisition window the operator will accept. Explained below |
+| `minLeadTime` | How much notice an order requires before the window may open. Stated per service level, because it differs between them |
+| `timeOfInterest` | The stretch of time the request is about. Explained below |
+| `maxSchedulingHorizon` | How far ahead a **commitment** can be placed |
+| `feasibilityHorizon` | How far ahead candidate passes can be **searched for**. A different question from the one above, and the one a campaign planner asks |
+| `revisitReferenceLatitude` | **The latitude at which the revisit figures hold.** Without it "daily revisit" is a marketing claim, because revisit grows towards the equator |
+| `repeatCycle` | When the satellite returns to *exactly* the same track — a precondition of interferometry, and for optical the interval after which the same viewing geometry recurs. **Not the same as revisit** |
+| `orbitTubeDiameter` | SAR only. Diameter of the tube the orbital track is held within |
 
 Table: Acquisition time supporting fields. {#tbl:tax-time-fields}
 
@@ -411,12 +413,6 @@ achieves along-track resolution by combining echoes collected while the target s
 the beam: the longer the dwell, the longer the synthetic aperture, the finer the result. That
 is the whole difference between stripmap and spotlight — spotlight steers the beam to keep
 staring at one place instead of sweeping past it.
-
-There is **no fixed ceiling**, and the schema declares none. Observed values run from about
-0.8 s for one Sentinel-1 interferometric-wide burst, through 2–3 s in stripmap, to 10–25 s in
-spotlight and dwell modes. The figures in this document are observations from the reference
-instances and the cited mission documentation, not limits a vendor has declared. Because
-`Duration` carries an integer amount, sub-second dwell is written in `MILLISECOND`.
 
 **`minAcquisitionWindowWidth` — why you cannot order "tomorrow at 10:00".** When a new
 acquisition is tasked, the buyer does not name a time; they name a **window within which the
@@ -446,23 +442,18 @@ twelve-month agreement carries its own dates on the order item, and may ask for 
 three specific weeks inside it. Those are two different statements and the model keeps them
 apart.
 
+### Acquisition patterns
+
 Acquisition can follow four patterns, which carry disjoint attribute sets:
 
 | Pattern | Adds |
 |---|---|
 | `SINGLE` | `retaskOnFailure` |
-| `STEREO` | `viewpointCount` (2 or 3), `passMode` (`SINGLE_PASS` \| `MULTI_PASS`), `convergenceAngle`, `passSeparationMax` (multi-pass only) |
+| `STEREO` | `viewpointCount`, `passMode`, `convergenceAngle`, `passSeparationMax` (multi-pass only) |
 | `RECURRING` | `cadenceMin` / `cadenceMax`, `repetitionCountMin` / `Max`, `iterationFailurePolicy`, optionally `memberConstraint` |
 | `CONTINUOUS` | `coveragePeriodMin` / `Max` |
 
 Table: Acquisition patterns. {#tbl:tax-acquisition-patterns}
-
-**`STEREO` — two or three views of one target, for elevation models and 3D extraction.**
-Introduced for optical products. `convergenceAngle` is the **full** angle between the lines of
-sight, not the half angle from the bisector that some vendors quote; for three viewpoints it is
-the angle between the two extreme views. For symmetric geometry the base-to-height ratio
-follows as B/H = 2 · tan(angle / 2). Whether SAR radargrammetry should use the pattern as well
-is open.
 
 **`memberConstraint` — what must hold between the acquisitions of a set.** A recurring order is
 how a buyer orders an interferometric pair, a longer interferometric stack, an optical
@@ -470,25 +461,20 @@ change-detection series or a monitoring series; the difference lies in what is c
 between the members. The shared conditions sit in the base class; `SarMemberConstraint` and
 `OpticalMemberConstraint` add the sensor-specific ones.
 
-| Field | Sensor | Type · unit | Meaning |
-|---|---|---|---|
-| `sameTrack` | both | Boolean | Equality condition: all members from the same orbital track. Holds across the **whole set**, whatever the pairing. For optical it is meaningful for systematic missions with a fixed ground track (path/row, relative orbit); agile satellites do not set it |
-| `samePassDirection`, `sameLookSide` | SAR | Boolean | Further equality conditions, across the whole set |
-| `pairingScheme` | both | `CONSECUTIVE` \| `COMMON_REFERENCE` \| `ALL_PAIRS` | **Which pairs the pair-wise bounds below hold between**: each member and the next; each member and one reference acquisition, which the seller selects, normally to minimise baseline spread; or every pair. Mandatory as soon as any pair-wise bound is present. For a set of two all three name the same pair |
-| `temporalBaselineMax` | both | `Duration` | Largest time between paired acquisitions. Adds information only under `COMMON_REFERENCE` (distance from the reference) and `ALL_PAIRS` (span of the stack); under `CONSECUTIVE` it would restate `cadenceMax` and is not allowed. No minimum — the smallest gap is always a consecutive one, which `cadenceMin` already bounds |
-| `perpendicularBaselineMin` / `Max` | SAR | Decimal · m | Bounds on the perpendicular baseline. The maximum keeps a pair from decorrelating geometrically; the minimum exists for a pair meant for height retrieval, where the height of ambiguity is inversely proportional to the baseline, and is allowed only for a set of two |
-| `burstSyncTolerance` | SAR | Decimal · ms | Largest burst synchronisation error — the interferometry condition of the burst modes `TOPSAR` and `SCANSAR` |
-| `dopplerCentroidDifferenceMax` | SAR | Decimal · Hz | Largest difference in Doppler centroid between paired acquisitions — the stripmap and spotlight counterpart: once the azimuth spectra stop overlapping the pair does not interfere, however good the baselines are |
-| `convergenceAngleMax` | optical | Decimal · ° | Largest angle between the lines of sight of two members — the same quantity as the stereo `convergenceAngle`, which stereo wants large and change detection wants small, so that relief displacement does not appear as change |
-| `sunDirectionSeparationMax` | optical | Decimal · ° | Largest angle between the sun directions of two members, so that shadows do not appear as change |
-| `commonCoverageFractionMin` | both | Decimal · 0 – 1 | Smallest fraction of the requested area covered by **every** member at once — the set counterpart of `minCoverageFraction`. Independent of the pairing scheme. For optical it counts cloud-free area only |
+| Field | Sensor | Meaning |
+|--|--|------|
+| `sameTrack` | both | Equality condition: all members from the same orbital track. Holds across the **whole set**, whatever the pairing. For optical it is meaningful for systematic missions with a fixed ground track (path/row, relative orbit); agile satellites do not set it |
+| `samePassDirection`, `sameLookSide` | SAR | Further equality conditions, across the whole set |
+| `pairingScheme` | both | **Which pairs the pair-wise bounds below hold between**: each member and the next; each member and one reference acquisition, which the seller selects, normally to minimise baseline spread; or every pair. Mandatory as soon as any pair-wise bound is present. For a set of two all three name the same pair |
+| `temporalBaselineMax` | both | Largest time between paired acquisitions. Adds information only under `COMMON_REFERENCE` (distance from the reference) and `ALL_PAIRS` (span of the stack); under `CONSECUTIVE` it would restate `cadenceMax` and is not allowed. No minimum — the smallest gap is always a consecutive one, which `cadenceMin` already bounds |
+| `perpendicularBaselineMin` / `Max` | SAR | Bounds on the perpendicular baseline. The maximum keeps a pair from decorrelating geometrically; the minimum exists for a pair meant for height retrieval, where the height of ambiguity is inversely proportional to the baseline, and is allowed only for a set of two |
+| `burstSyncTolerance` | SAR | Largest burst synchronisation error — the interferometry condition of the burst modes `TOPSAR` and `SCANSAR` |
+| `dopplerCentroidDifferenceMax` | SAR | Largest difference in Doppler centroid between paired acquisitions — the stripmap and spotlight counterpart: once the azimuth spectra stop overlapping the pair does not interfere, however good the baselines are |
+| `convergenceAngleMax` | optical | Largest angle between the lines of sight of two members — the same quantity as the stereo `convergenceAngle`, which stereo wants large and change detection wants small, so that relief displacement does not appear as change |
+| `sunDirectionSeparationMax` | optical | Largest angle between the sun directions of two members, so that shadows do not appear as change |
+| `commonCoverageFractionMin` | both | Smallest fraction of the requested area covered by **every** member at once — the set counterpart of `minCoverageFraction`. Independent of the pairing scheme. For optical it counts cloud-free area only |
 
 Table: Conditions between the acquisitions of a set (memberConstraint). {#tbl:tax-member-constraint}
-
-The two optical bounds are angles between direction **vectors**, not differences of azimuth:
-an azimuth difference is meaningless near nadir and under a high sun. The absolute ranges —
-which off-nadir angles and sun elevations are acceptable at all — stay in
-`AcquisitionProfile`; the member constraint bounds only how far the members may differ.
 
 An acquisition outside a bound counts as a failed iteration under `iterationFailurePolicy`, and
 under `CONSECUTIVE` that policy cannot be `SKIP`, because a skipped member would create a new
@@ -497,20 +483,20 @@ moment — is not described: the pattern assumes acquisitions at different times
 
 ### Viewing geometry and scene conditions {#tax-viewing-geometry}
 
-Not one of the five fields the activity names, but where SAR and optical differ most visibly.
-Both sensor types share the angles of the line of sight; optical adds the sun and the clouds,
-because a passive sensor sees only what is lit and not covered.
+Where SAR and optical differ most visibly. Both sensor types share the angles of the line of
+sight; optical adds the sun and the clouds, because a passive sensor sees only what is lit and
+not covered.
 
-| Field | Sensor | Type · unit | Meaning |
-|---|---|---|---|
-| `incidenceAngle` | both | `AngleRange` · ° | Angle of the line of sight against the vertical **on the ground** |
-| `offNadirAngle` | both | `AngleRange` · ° | Angle between nadir and the line of sight **at the satellite** — the SAR look angle, and the angle optical vendors usually quote. Not convertible to the incidence angle without the orbital altitude, hence two fields |
-| `orbitDirection` | both | enum list | `ASCENDING` \| `DESCENDING` |
-| `observationDirection` | SAR | enum list | `LEFT` \| `RIGHT` — the side of the ground track the antenna looks to; with `orbitDirection` it fixes whether the scene is lit from the east or the west |
-| `viewingAzimuth` | optical | `AngleRange` · ° | Direction from the ground point towards the satellite, clockwise from north. With `offNadirAngle` it fixes the line of sight, and so the side a building is seen from |
-| `sunElevation` | optical | `AngleRange` · ° | Height of the sun above the horizon. Sets illumination and shadow length; negative for night imaging |
-| `sunAzimuth` | optical | `AngleRange` · ° | Direction towards the sun — morning or afternoon, and the direction shadows fall |
-| `cloudCoverMax` | optical | Percent | Largest acceptable **observed** cloud cover over the requested area. An acceptance threshold: an acquisition above it is not delivered. The observed value of a delivered scene is a fact about that scene, not about the specification |
+| Field | Sensor | Meaning |
+|--|--|------|
+| `incidenceAngle` | both | Angle of the line of sight against the vertical **on the ground** |
+| `offNadirAngle` | both | Angle between nadir and the line of sight **at the satellite** — the SAR look angle, and the angle optical vendors usually quote. Not convertible to the incidence angle without the orbital altitude, hence two fields |
+| `orbitDirection` | both | Pass direction, ascending or descending |
+| `observationDirection` | SAR | The side of the ground track the antenna looks to; with `orbitDirection` it fixes whether the scene is lit from the east or the west |
+| `viewingAzimuth` | optical | Direction from the ground point towards the satellite, clockwise from north. With `offNadirAngle` it fixes the line of sight, and so the side a building is seen from |
+| `sunElevation` | optical | Height of the sun above the horizon. Sets illumination and shadow length; negative for night imaging |
+| `sunAzimuth` | optical | Direction towards the sun — morning or afternoon, and the direction shadows fall |
+| `cloudCoverMax` | optical | Largest acceptable **observed** cloud cover over the requested area. An acceptance threshold: an acquisition above it is not delivered. The observed value of a delivered scene is a fact about that scene, not about the specification |
 
 Table: Viewing geometry and scene conditions. {#tbl:tax-viewing-geometry}
 
@@ -526,27 +512,24 @@ Product capability, in `CoverageGeometry`:
 
 | Subtype | Selected by | Fields |
 |---|---|---|
-| `SwathCoverage` | SAR strip and burst modes; optical `PUSHBROOM`, `CONICAL_SCAN`, `WHISKBROOM` | `swathWidth` (1 – 3000 km), `subSwathCount` (1 – 6, SAR only), `stripLengthMin` / `Max` (1 – 1000 km), `footprintAreaNominal` |
-| `SceneCoverage` | SAR spotlight modes; optical `FRAME` | `sceneWidth` (2 – 300 km), `sceneLengthMin` / `Max` (2 – 300 km), `footprintAreaNominal` |
+| `SwathCoverage` | SAR strip and burst modes; optical `PUSHBROOM`, `CONICAL_SCAN`, `WHISKBROOM` | `swathWidth`, `subSwathCount` (SAR only), `stripLengthMin` / `Max`, `footprintAreaNominal` |
+| `SceneCoverage` | SAR spotlight modes; optical `FRAME` | `sceneWidth`, `sceneLengthMin` / `Max`, `footprintAreaNominal` |
 
 Table: Coverage geometry subtypes. {#tbl:tax-coverage-subtypes}
-
-The domains are wide because they span a 5 km SAR spotlight scene and a 2000 km optical
-wide-swath scanner. They are estimates from observed products, not vendor declarations.
 
 > [!NOTE]
 > `footprintAreaNominal` describes the **acquisition**, not the delivered extent.
 
 The limits the seller declares on what may be asked for, in `TargetProfile`:
 
-| Field | Type | Domain | Meaning |
-|---|---|---|---|
-| `serviceArea` | `ServiceArea` `[0..*]` | — | Where the product may be ordered **at all**, with the reason the limit is drawn (`ORBITAL` \| `COMMERCIAL` \| `REGULATORY`). Written as inclusions and exclusions, so a worldwide product with two embargoed countries is two exclusions rather than a hand-cut polygon |
-| `targetGeometryType` | enum list | `POINT` \| `POLYGON` \| `CORRIDOR` | Which geometries the product accepts. Corridor mode matters for linear infrastructure |
-| `targetAreaMin` / `Max` | Decimal · km² | 1 – 25 000 / 1 – 250 000 | Smallest and largest orderable area |
-| `timeOfInterest` | `TimePeriod` | — | That the product accepts an interval, and under which ordering modes — [Acquisition time and acquisition window](#tax-acquisition-time) |
-| `clippingSupported` | Boolean | — | Whether the delivered extent can be narrowed to the requested area, or the buyer always receives the full acquisition footprint |
-| `minCoverageFraction` | Decimal | 0 – 1 | The smallest fraction of the requested area the seller will offer a pass for. A long thin target is refused by this, so the buyer can tell before asking. It bounds each pass on its own; for a set, the share all members cover together is `commonCoverageFractionMin` ([Acquisition time and acquisition window](#tax-acquisition-time)) |
+| Field | Meaning |
+|--|------|
+| `serviceArea` | Where the product may be ordered **at all**, with the reason the limit is drawn (`ORBITAL` \| `COMMERCIAL` \| `REGULATORY`). Written as inclusions and exclusions, so a worldwide product with two embargoed countries is two exclusions rather than a hand-cut polygon |
+| `targetGeometryType` | Which geometries the product accepts. Corridor mode matters for linear infrastructure |
+| `targetAreaMin` / `Max` | Smallest and largest orderable area |
+| `timeOfInterest` | That the product accepts an interval, and under which ordering modes — [Acquisition time and acquisition window](#tax-acquisition-time) |
+| `clippingSupported` | Whether the delivered extent can be narrowed to the requested area, or the buyer always receives the full acquisition footprint |
+| `minCoverageFraction` | The smallest fraction of the requested area the seller will offer a pass for. A long thin target is refused by this, so the buyer can tell before asking. It bounds each pass on its own; for a set of acquisitions, the share all members cover together is `commonCoverageFractionMin` in the member constraint |
 
 Table: Target limits declared in TargetProfile. {#tbl:tax-target-limits}
 

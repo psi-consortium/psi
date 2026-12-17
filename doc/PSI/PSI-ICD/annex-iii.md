@@ -50,16 +50,17 @@ Table: Reference Documents. {#tbl:reference-documents}
 
 ## Scope of Document
 
-This document answers four questions, in order:
+This document defines how SAR and optical EO products are described in a PSI product
+catalogue. It is the input to build PSI product data sheet templates and to define candidate
+matchmaking axes. It has four parts:
 
-1. **Which EO product types** are represented, and how is the set extended later?
-2. **What is the core metadata set**, and what does each field mean?
-3. **Which controlled vocabularies, units and value ranges** apply to each attribute?
-4. **Where does each value come from**, and how well was that source verified?
-
-It is the input to build PSI product data sheet templates and to define candidate axes.
-
-It is not the full technical reference. This baseline states what the attribute set is, **not** why it came out that way.
+1. **EO Attribute and Taxonomy Baseline:** which product types are represented and how the set
+   is extended, and what the core metadata fields mean.
+2. **EO Matchmaking Axes and Scoring Guidance:** how a buyer's needs are compared with
+   offerings.
+3. **SAR Data Model:** the structure of the model and why it came out that way.
+4. **SAR Technical Specification:** every class and attribute with its type, domain, rules and
+   source. Where the other parts disagree with it, the specification applies.
 
 The following sections heavily refer to terms, abbreviations and definitions defined in the [PSI-TAD].
 

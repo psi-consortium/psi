@@ -25,6 +25,11 @@ marks a mandatory multi-valued one. An attribute that is mandatory for one
 sensor type only is marked `[0..1]` and carries the rule "mandatory when
 `sensorType = …`" in its dependency table.
 
+**Domain** — the domain of a `Duration` attribute is orientation, not an
+enforceable bound ([Duration ranges](#tax-range-not-constraint)). Domains with
+non-integer bounds cannot be stated in a TMF620 catalogue as it stands
+([Non-integer range bounds](#tax-non-integer-bounds)).
+
 **The "Source" column** states where the attribute came from: which document,
 which vendor's product, or which physical property. Confidence markers:
 
@@ -449,7 +454,7 @@ Table: SarMemberConstraint attributes. {#tbl:spec-sarmemberconstraint-attributes
 | `perpendicularBaselineMin` | allowed only for a set of two, `repetitionCountMax = 2`; not above `perpendicularBaselineMax`. The height of ambiguity is inversely proportional to the baseline, so a pair meant for height retrieval needs a lower bound as well as an upper one | `NV` **constructed** from interferometric physics |
 | `perpendicularBaselineMax` | bounded in practice by `orbitTubeDiameter`; not below `perpendicularBaselineMin` | `PV` **domain estimated** from the critical-baseline limit, not from a price list |
 | `burstSyncTolerance` | burst modes only, `collectionStrategy ∈ {TOPSAR, SCANSAR}`; requires `dataType ∈ {COMPLEX, PHASE_HISTORY}` | `PV` `SAR-L1-L3`. **Exact vendor figures not verified in this work** |
-| `dopplerCentroidDifferenceMax` | only outside the burst modes, and only under `dataType ∈ {COMPLEX, PHASE_HISTORY}`. A different squint shifts the azimuth (Doppler) spectrum; once the spectra stop overlapping the pair does not interfere. Stated as an angle because `squintAngleMax` is one; it converts to a Doppler centroid difference given platform velocity and wavelength | `NV` **constructed** from SAR physics |
+| `dopplerCentroidDifferenceMax` | only outside the burst modes, and only under `dataType ∈ {COMPLEX, PHASE_HISTORY}`. A different squint shifts the azimuth (Doppler) spectrum; once the spectra stop overlapping the pair does not interfere. Related to `squintAngleMax` through platform velocity and wavelength | `NV` **constructed** from SAR physics |
 
 Table: SarMemberConstraint dependencies and provenance. {#tbl:spec-sarmemberconstraint-dependencies}
 
@@ -533,7 +538,7 @@ Table: RevisitProfile dependencies and provenance. {#tbl:spec-revisitprofile-dep
 | `timeOfInterest` | `TimePeriod` `[0..1]` | — | `C!` | The stretch of time the request is about: acquisition window under tasking, archive search window under `BY_CONSTRAINT` |
 | `targetGeometryType` | enum `[1..*]` | `POINT` \| `POLYGON` \| `CORRIDOR` | `D` | Which geometries the product accepts |
 | `targetAreaMin` | Decimal · km² | 1 – 25,000 | `D` | Smallest orderable area |
-| `targetAreaMax` | Decimal · km² | — | `D` | Largest area in a single order |
+| `targetAreaMax` | Decimal · km² | 1 – 250,000 | `D` | Largest area in a single order |
 | `clippingSupported` | Boolean | `true` \| `false` | `D` | Whether the delivered extent can be narrowed to the requested area |
 | `minCoverageFraction` | Decimal | 0 – 1 | `D · C` | The smallest fraction of the requested area for which the seller will offer a pass. The buyer narrows it on the order |
 
@@ -761,7 +766,7 @@ Table: SwathCoverage attributes. {#tbl:spec-swathcoverage-attributes}
 
 | Attribute | Depends on | Source |
 |---|---|---|
-| `swathWidth` | SAR: a wider swath means worse resolution at the same transmit power | `PV` ESA: IW 250 km, EW 400 km. **Domain 5–500 km estimated** from observed products |
+| `swathWidth` | SAR: a wider swath means worse resolution at the same transmit power | `PV` ESA: IW 250 km, EW 400 km. **Domain estimated** from observed products |
 | `subSwathCount` | mandatory when `sensorType = SAR`; not used for optical. > 1 means a multi-beam mode; raises `incidenceAngleVariation` | `FV` ESA: IW has 3 sub-swaths, EW has 5 |
 | `stripLengthMin` / `Max` | — | `PV` **domain estimated**; vendors do not publish limits |
 
@@ -773,7 +778,7 @@ When `collectionStrategy ∈ {SPOTLIGHT, SLIDING_SPOTLIGHT, FRAME}`.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
 |---|---|---|---|---|
-| `sceneWidth` | Decimal · km | 2 – 309 | `D` | Scene width, set by the SAR beam or optical frame footprint |
+| `sceneWidth` | Decimal · km | 2 – 300 | `D` | Scene width, set by the SAR beam or optical frame footprint |
 | `sceneLengthMin` | Decimal · km | 2 – 300 | `D · C` | Shortest orderable scene length |
 | `sceneLengthMax` | Decimal · km | 2 – 300 | `D` | Longest orderable length |
 

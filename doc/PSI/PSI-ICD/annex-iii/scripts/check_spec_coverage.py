@@ -22,7 +22,10 @@ specification but not in the UML, and names in source tables or annotations that
 
 The script checks that a source is stated, not that the source is correct or complete.
 
-Usage: python check_spec_coverage.py [--spec FILE] [--uml DIR]
+Finally, every name in a "Field", "Fields" or "Adds" column of the taxonomy baseline must be an
+attribute or a class of the specification, so that renamed or removed fields are caught there.
+
+Usage: python check_spec_coverage.py [--spec FILE] [--uml DIR] [--taxonomy FILE]
 Exit code: 0 = no findings, 1 = findings, 2 = input could not be read.
 """
 
@@ -148,6 +151,25 @@ def read_spec(path: Path) -> tuple[dict[str, SpecClass], dict[str, int], list[st
     return classes, inventory, errors
 
 
+def read_taxonomy_fields(path: Path) -> list[tuple[int, str]]:
+    """Return the cells of the "Field", "Fields" and "Adds" columns of the taxonomy tables."""
+    cells_found: list[tuple[int, str]] = []
+    header = None
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.lstrip("> ")
+        if not line.startswith("|"):
+            header = None
+            continue
+        cells = split_row(line)
+        if header is None:
+            header = cells
+            continue
+        if all(re.fullmatch(r":?-+:?", cell) for cell in cells) or len(cells) != len(header):
+            continue
+        cells_found.extend((number, cells[i]) for i, name in enumerate(header) if name in ("Field", "Fields", "Adds"))
+    return cells_found
+
+
 def resolve_names(cell: str, known: set[str]) -> tuple[set[str], list[str]]:
     """Expand the shorthand of a source table cell into attribute names.
 
@@ -175,7 +197,7 @@ def resolve_names(cell: str, known: set[str]) -> tuple[set[str], list[str]]:
     return found, unknown
 
 
-def check(uml: dict[str, UmlClass], spec_path: Path) -> dict[str, list[str]]:
+def check(uml: dict[str, UmlClass], spec_path: Path, taxonomy_path: Path) -> dict[str, list[str]]:
     spec, inventory, errors = read_spec(spec_path)
     findings: dict[str, list[str]] = {
         "Class without a heading in the specification": [],
@@ -184,8 +206,14 @@ def check(uml: dict[str, UmlClass], spec_path: Path) -> dict[str, list[str]]:
         "Attribute without a documented source": [],
         "In the specification but not in the UML": [],
         "Unknown names and format errors": errors,
+        "Taxonomy field not in the specification": [],
     }
-    no_heading, no_inventory, no_attribute, no_source, not_in_uml, unknown_names = findings.values()
+    no_heading, no_inventory, no_attribute, no_source, not_in_uml, unknown_names, taxonomy_unknown = findings.values()
+
+    spec_names = set(spec).union(*(section.attributes for section in spec.values()))
+    for number, cell in read_taxonomy_fields(taxonomy_path):
+        _, unknown = resolve_names(cell, spec_names)
+        taxonomy_unknown.extend(f"{taxonomy_path.name}:{number}: '{token}'" for token in unknown)
 
     for name, uml_class in uml.items():
         where = f"{uml_class.file}:{uml_class.line}"
@@ -250,6 +278,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--spec", type=Path, default=ANNEX / "SAR-technical-specification.md")
     parser.add_argument("--uml", type=Path, default=ANNEX / "uml")
+    parser.add_argument("--taxonomy", type=Path, default=ANNEX / "EO-Attribute-Taxonomy-Baseline.md")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -259,7 +288,7 @@ def main() -> int:
         if not uml:
             print(f"No UML classes found in {args.uml}", file=sys.stderr)
             return 2
-        findings = check(uml, args.spec)
+        findings = check(uml, args.spec, args.taxonomy)
     except OSError as error:
         print(error, file=sys.stderr)
         return 2
