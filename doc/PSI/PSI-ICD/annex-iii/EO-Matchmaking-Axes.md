@@ -70,7 +70,7 @@ is a real design question this document does not settle — [Open questions](#mm
 **The result set is partly a function of who answered in time.** `responseTime.maximum` is
 required when an inquiry is created, the PSS passes it on when forwarding, and *"in case the
 provider exceeds the given deadline, its product offerings may not be considered for the issued
-inquiry."* A slow provider disappears, and nothing in the result says so — gap M-6.
+inquiry."* A slow provider disappears, and nothing in the result says so — gap M-5.
 
 The mechanism is settled: **ADR015 chose "common inquiry with synchronisation"**, so one inquiry
 id travels to every system, each carries its own `inquiredProvider[].state`, and the PSS
@@ -203,7 +203,7 @@ offer perfectly or only partially matches the inquiry"*.
 against free text and chose free text, because a flag invites the provider to decide what counts
 as a "real" deviation. The prose explains a result to the person reading it, after the PSS has
 already ranked. That is the right shape for a single PSS. It becomes a problem only where one
-PSS must re-rank another's results — [Who answers an inquiry](#mm-who-answers), gap M-4.
+PSS must re-rank another's results — [Who answers an inquiry](#mm-who-answers), gap M-3.
 
 ## Gates {#mm-gates}
 
@@ -313,7 +313,7 @@ the pools they can access: a specification may be visible while no offering for 
 case the buyer *"will have to request a quote since there is no visible product"*. So a product
 missing from a result set may have been excluded on a legal rule, excluded by a constraint, out
 of scope for the respondents that answered, dropped because its provider missed the deadline, or
-simply not visible to this customer. **Five causes, one appearance** — gaps M-1 and M-6.
+simply not visible to this customer. **Five causes, one appearance** — gaps M-1 and M-5.
 
 The buyer's goal also implies requirements, which the PSS derives:
 
@@ -398,7 +398,7 @@ consequences invites the buyer to over-constrain the query and receive nothing.
 
 ### Relaxing the request {#mm-relaxing-the-request}
 
-A buyer who states eight constraints usually states them more tightly than they mean, and an
+A buyer who states a handful of constraints usually states them more tightly than they mean, and an
 empty result set is not a useful answer. **The PSS may loosen the request rather than return
 nothing** — within limits the buyer has already drawn.
 
@@ -434,7 +434,7 @@ buyer who stated a bound with no target beside it has said there is nothing to g
 
 **Relaxation does not survive the relay.** In distributed matchmaking ([Who answers an inquiry](#mm-who-answers)) the downstream PSS
 or provider receives the characteristics and their ranks, and relaxes to its own taste within
-them. The aggregator learns what each did only from prose — gap M-4.
+them. The aggregator learns what each did only from prose — gap M-3.
 
 **Relaxation is not the only remedy, and may not be the right one.** The standard's own answer
 to an empty result set is to escalate: **RFQ** when a provider could serve the request but
@@ -519,6 +519,31 @@ Table: Cross-vendor classification axis. {#tbl:mm-cross-vendor-axis}
 > **label quoted from the vendor**, not a verifiable claim. Usable as a coarse filter, not as a
 > tie-breaker.
 
+### Attributes that are not axes {#mm-non-axes}
+
+Attributes a reader might expect to be axes, and why they are not. An attribute missing from
+the tables above is not an axis either. Exposing these would let a buyer over-constrain a query
+and receive nothing, while appearing to have asked something reasonable.
+
+| Attribute | Why not |
+|---|---|
+| `enl`, `looksRange`, `looksAzimuthMin` / `Max`, `lookOverlap*`, `lookBandwidth*` | Consequences of processing choices. The real concern — sharpness against smoothness — is already carried by A1 |
+| `weightingFunction*`, `weightingCoefficient*`, PSLR, ISLR | Internal to signal processing. PSLR is meaningful only relative to the weighting function it was measured under |
+| `pixelDataType`, `bitsPerSample`, `pixelScale`, `noDataValue`, `pixelSamplingInterpretation`, band `scale` / `offset` | Integration details. They decide whether the buyer's software reads the values correctly — a pipeline gate, not a preference |
+| `pixelSpacingRange` / `Azimuth`, `pixelSpacingX` / `pixelSpacingY` | Routinely confused with resolution. Exposing both invites constraining the wrong one; an upsampled optical product wins on spacing and loses on what it resolves |
+| `dataType`, `processingLevel` as separate fields | Both follow from `productType`. Let the buyer state one thing, not three that can contradict. For optical, `radiometricQuantity` does not fully follow from the product type and stays a gate ([Gates](#mm-gates)) |
+| `incidenceAngleVariation`, `squintAngleMax`, `illuminationTime`, `quantisationBits` | Describe the acquisition mechanism, not a purchasable property |
+| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval` | The band description behind A22. They refine what a band is, and a buyer naming `RED` and `NIR` has said what they need. `fwhm` counts only where no common name fits ([Gates](#mm-gates)) |
+| `atmosphericCorrectionMethod`, `brdfCorrection`, `brdfOutputConvention`, `cloudMask`, `cloudMaskAlgorithm` | Disclosures of how the product was made. The buyer's concern — which quantity arrives — is `radiometricQuantity`; a buyer who insists on one algorithm has a pipeline gate, not a preference |
+| `resamplingMethod` | Matters to a buyer who measures values (`NEAREST` keeps them), but only as a pipeline condition |
+| `footprintAreaNominal` | Describes the acquisition, not the delivered extent; must not be used for pricing or area matching — A4 is the area axis |
+| `systematicProduction` | Relevant to whether the archive contains the product, already answered by the access gate and A11 |
+| `radiometricAccuracyAbs` / `Rel` | Matters to a buyer who measures values, as a condition on the product rather than a ranking. Where compared, normalise the sigma multiplier first and stay within one sensor type ([Quality figures](#mm-quality-figures)) |
+| `nedt` | Carried only by offerings with a thermal band; too narrow to be an axis. Where compared, compare it as A24, at the same reference temperature ([Quality figures](#mm-quality-figures)) |
+| `orbitDirection`, `observationDirection` (SAR), `viewingAzimuth`, `sunAzimuth` (optical) | Fix the side a scene is seen and lit from. The offering states what it can do; whether a pass over the target has that geometry is confirmed only at POQ ([Gates checked at POQ](#mm-gates-poq)) |
+
+Table: Attributes that are not matchmaking axes. {#tbl:mm-non-axes}
+
 ## Normalisation {#mm-normalisation}
 
 Several attributes are **not comparable as raw numbers across offerings**. A matchmaking engine
@@ -533,8 +558,8 @@ is one reason SAR and optical are separate product types ([Gates](#mm-gates-matc
 **Distributed matchmaking makes this worse, not merely larger.** When answers come from several
 respondents ([Who answers an inquiry](#mm-who-answers)), the rules below must run **either at every respondent identically, or at
 the aggregator on values that still carry their qualifiers**. Anything else compares a
-normalised figure against a raw one and produces a ranking nobody can defend. The rules have no
-home today — gap M-3 — and federation is what makes that homelessness expensive.
+normalised figure against a raw one and produces a ranking nobody can defend. Which of the two
+is an [open question](#mm-open-questions).
 
 ### Resolution {#mm-normalise-resolution}
 
@@ -566,7 +591,7 @@ Three further conditions:
   the maximum orbit rather than stated for one geometry. A mismatch is not convertible; say so in
   the `note` of the `InquiryResult` rather than adjusting either number.
 
-**Recommendation:** rank on `max(ground_equivalent(range), ground_equivalent(azimuth))` — the
+**Implementation recommendation:** rank on `max(ground_equivalent(range), ground_equivalent(azimuth))` — the
 worse of the two axes, because that is what limits what the buyer can see.
 
 **Optical figures need no plane conversion** — they are always on the ground — but three other
@@ -588,6 +613,12 @@ rules take its place:
 
 Rank on the worse of `ALONG_TRACK` and `ACROSS_TRACK`, as for SAR.
 
+### Durations
+
+A `Duration` is an amount and a unit, so `{1, DAY}` and `{24, HOUR}` are the same figure. Convert
+every duration to one unit before comparing or adding durations. `MONTH` and `YEAR` have no fixed
+length; count them as 30 and 365 days.
+
 ### Delivery latency
 
 | Access mode | Measured from |
@@ -605,13 +636,13 @@ front of `deliveryLatency`: `archiveUpdateLatency`, measured from the **end of s
 moment the scene is discoverable and orderable. Downlink and processing lie inside it, the
 buyer's own download does not.
 
-**Recommendation:** normalise to **time from order to file in hand** and compare that.
+**Implementation recommendation:** normalise to **time from order to file in hand** and compare that.
 
 ### SLA figures {#mm-sla-figures}
 
 `{8 h, GUARANTEED, 99%}` and `{8 h, BEST_EFFORT}` are two different products behind one number.
 
-**Recommendation:** treat `commitmentLevel` as a secondary sort key, or penalise `BEST_EFFORT`.
+**Implementation recommendation:** treat `commitmentLevel` as a secondary sort key, or penalise `BEST_EFFORT`.
 Do not compare a best-effort duration against a guaranteed one as if they were the same quantity.
 
 ### Revisit
@@ -624,11 +655,11 @@ describe very different constellations.
 Note also that **narrowing the accepted incidence or off-nadir angle range lengthens real
 revisit**. An inquiry constraining A10 tightly has implicitly worsened A5.
 
-**For optical, revisit is geometric, not usable.** The figure counts passes, not clear views.
-Over a region that is cloudy two days in three, a daily revisit yields a usable image about
-every third day, and a tight A23 lengthens that further. Neither the catalogue nor this model
-carries a cloud-free revisit; a buyer comparing optical revisit against SAR revisit should
-know the optical figure is an upper bound on what they will receive.
+**For optical, revisit counts passes, not clear views.** Over a region that is cloudy two days
+in three, a daily revisit yields a usable image about every third day, and a tight A23
+lengthens that further. Neither the catalogue nor this model carries a cloud-free revisit; a
+buyer comparing optical revisit against SAR revisit should know the optical figure is a best
+case.
 
 ### Quality figures {#mm-quality-figures}
 
@@ -644,7 +675,7 @@ know the optical figure is an upper bound on what they will receive.
 
 Table: Qualifiers required before comparing accuracy figures. {#tbl:mm-accuracy-qualifiers}
 
-**Recommendation:** normalise the sigma multiplier before comparing. For geolocation, **do not
+**Implementation recommendation:** normalise the sigma multiplier before comparing. For geolocation, **do not
 convert between metrics** — compare within metric groups, or treat a mismatch as incomparable
 rather than guessing. Treat the basis as a secondary sort key, as with `commitmentLevel` ([SLA figures](#mm-sla-figures)):
 between two equal figures a guaranteed one ranks above a measured one, and a measured one above
@@ -667,7 +698,7 @@ optical:
 
 Table: Pair-wise bounds by pairing scheme. {#tbl:mm-pairing-schemes}
 
-**Recommendation:** compare pair-wise bounds only under the same scheme. Across schemes a bound
+**Implementation recommendation:** compare pair-wise bounds only under the same scheme. Across schemes a bound
 converts one way only: an `ALL_PAIRS` bound *b* satisfies a `COMMON_REFERENCE` or `CONSECUTIVE`
 request of *b*; a `COMMON_REFERENCE` bound *b* is certain to satisfy an `ALL_PAIRS` request only
 of 2b or more. For a set of two all three schemes name the same pair and the question
@@ -824,8 +855,8 @@ set must instead bound by `passSeparationMax`.
 
 ### Other needs
 
-A buyer who knows the vocabulary states characteristics directly, and the eight cases above must
-never be the only way in. **A user need must always be equivalent to the characteristics it
+The eight cases above must never be the only way in: a buyer who knows the vocabulary states
+characteristics directly. **A user need must always be equivalent to the characteristics it
 expands to**, so that an expert can reproduce one by hand and a provider can audit what was
 asked on the buyer's behalf. A need that cannot be written out as [axes](#mm-the-axes) is not a need, it is a
 hidden policy.
@@ -838,7 +869,7 @@ produced them stays in the front end.
 The evolution is to let `CustomerInquiry` carry the need itself, so the **PSS** performs the
 translation rather than the buyer. Three things change when it does:
 
-* a non-technical buyer states a goal instead of eight constraints;
+* a non-technical buyer states a goal instead of a handful of constraints;
 * the result can be explained back in the buyer's own terms, because the need is still there to
   explain it with;
 * **relaxation becomes answerable across systems** — a downstream PSS that receives the need
@@ -849,7 +880,7 @@ and where it lives are [open questions](#mm-open-questions).
 
 ## Gaps in the current API
 
-Six gaps, each traceable to a field that exists or does not. Four of the six only appear once
+Five gaps, each traceable to a field that exists or does not. Three of the five only appear once
 matchmaking is distributed ([Who answers an inquiry](#mm-who-answers)); on a single PSS answering from its own catalogue, the
 interface does what is asked of it.
 
@@ -857,40 +888,18 @@ interface does what is asked of it.
 |---|---|---|
 | **M-1** | **The inquiry carries the customer's facts, not the constraints derived from them.** `customerProfile` holds `country` and `securityGrade`; the [product-level exclusions](#mm-automatic-requirements) are derived by the PSS and recorded in no field of the inquiry or the result | The buyer cannot tell an offering that was never on the market from one excluded on a legal rule. Both look like absence. POQ has `eligibilityResultReason` for exactly this purpose; matchmaking has no counterpart |
 | **M-2** | **A rank without a distance, and therefore no way to merge two of them.** `InquiryResult.priority` orders the results, but `InquiredProductRelationship.coverage` is only `complete`\|`partial` and nothing carries how well an offering matched | Within one PSS this is harmless — it ranks, and the order is the answer. Across respondents it is structural: each returns its own list numbered from 1, and merging N ordinal lists has no defined answer without a comparable quantity. The aggregating PSS must invent one, and two hubs will invent different ones |
-| **M-3** | **The [normalisation rules](#mm-normalisation) have no home.** They are not in the catalogue, not in the inquiry, not in the result | Every implementation will either reinvent them or skip them, and skipping them produces a ranking that is confidently wrong. Across respondents the cost compounds: unless every system applies them identically, the aggregator compares normalised figures against raw ones |
-| **M-4** | **An aggregating PSS has to re-rank on prose.** ADR022 deliberately chose free text over deviation flags, because a flag lets the provider decide what counts as a real deviation. For a single PSS that is right — it sorts, and the prose explains the result to a person | In distributed matchmaking the consumer of that prose is another system, which must place the offering in an order without being able to read it. The same choice that protects the buyer from a provider's judgement withholds from the aggregator the one thing it needs |
-| **M-5** | **The ranking is built before anyone asks whether the top row is deliverable.** `CustomerInquiry` answers which offerings exist; which passes are free comes from POQ, which runs after the customer has selected and needs a configuration the inquiry need not have carried ([Matchmaking and POQ](#mm-matchmaking-and-poq)) | For a buyer whose real constraint is "I need an image before Friday", **feasibility is not an axis** — and it is often the deciding one. They choose from a ranking nobody has tested, and learn at POQ that the top three have no pass in the window. The remedy is not to qualify everything, which is waste, but the buyer has no way to signal that feasibility is what they are ranking on |
-| **M-6** | **A respondent that answers late is indistinguishable from one with nothing to offer.** `responseTime.maximum` is required when the inquiry is created, the PSS passes it on, and *"in case the provider exceeds the given deadline, its product offerings may not be considered for the issued inquiry"* | The result set is partly a function of who answered in time. `inquiredProvider[].state` records it per provider, so the PSS knows — but nothing ties a missing offering to a missed deadline, and the buyer sees only absence. Together with M-1, five different causes produce the same empty space ([Automatic requirements](#mm-automatic-requirements)) |
+| **M-3** | **An aggregating PSS has to re-rank on prose.** ADR022 deliberately chose free text over deviation flags, because a flag lets the provider decide what counts as a real deviation. For a single PSS that is right — it sorts, and the prose explains the result to a person | In distributed matchmaking the consumer of that prose is another system, which must place the offering in an order without being able to read it. The same choice that protects the buyer from a provider's judgement withholds from the aggregator the one thing it needs |
+| **M-4** | **The ranking is built before anyone asks whether the top row is deliverable.** `CustomerInquiry` answers which offerings exist; which passes are free comes from POQ, which runs after the customer has selected and needs a configuration the inquiry need not have carried ([Matchmaking and POQ](#mm-matchmaking-and-poq)) | For a buyer whose real constraint is "I need an image before Friday", **feasibility is not an axis** — and it is often the deciding one. They choose from a ranking nobody has tested, and learn at POQ that the top three have no pass in the window. The remedy is not to qualify everything, which is waste, but the buyer has no way to signal that feasibility is what they are ranking on |
+| **M-5** | **A respondent that answers late is indistinguishable from one with nothing to offer.** `responseTime.maximum` is required when the inquiry is created, the PSS passes it on, and *"in case the provider exceeds the given deadline, its product offerings may not be considered for the issued inquiry"* | The result set is partly a function of who answered in time. `inquiredProvider[].state` records it per provider, so the PSS knows — but nothing ties a missing offering to a missed deadline, and the buyer sees only absence. Together with M-1, five different causes produce the same empty space ([Automatic requirements](#mm-automatic-requirements)) |
 
 Table: API gaps affecting matchmaking. {#tbl:mm-api-gaps}
 
 > [!NOTE]
 > **The pattern is worth naming.** Every one of these is about **what one party knows and
 > another cannot see**: the PSS's derived exclusions (M-1), one respondent's sense of fit
-> (M-2, M-4), everyone's assumptions about units (M-3), the provider's calendar (M-5), and who
-> stayed silent (M-6). The interface carries offerings well. It carries reasons poorly, and in a
-> federation reasons are what the next system needs.
-
-## Attributes that are not axes
-
-Exposing these would let a buyer over-constrain a query and receive nothing, while appearing to
-have asked something reasonable.
-
-| Attribute | Why not |
-|---|---|
-| `enl`, `looksRange`, `looksAzimuthMin` / `Max`, `lookOverlap*`, `lookBandwidth*` | Consequences of processing choices. The real concern — sharpness against smoothness — is already carried by A1 |
-| `weightingFunction*`, `weightingCoefficient*`, PSLR, ISLR | Internal to signal processing. PSLR is meaningful only relative to the weighting function it was measured under |
-| `pixelDataType`, `bitsPerSample`, `pixelScale`, `noDataValue`, `pixelSamplingInterpretation`, band `scale` / `offset` | Integration details. They decide whether the buyer's software reads the values correctly — a pipeline gate, not a preference |
-| `pixelSpacingRange` / `Azimuth`, `pixelSpacingX` / `pixelSpacingY` | Routinely confused with resolution. Exposing both invites constraining the wrong one; an upsampled optical product wins on spacing and loses on what it resolves |
-| `dataType`, `processingLevel` as separate fields | Both follow from `productType`. Let the buyer state one thing, not three that can contradict. For optical, `radiometricQuantity` does not fully follow from the product type and stays a gate ([Gates](#mm-gates)) |
-| `incidenceAngleVariation`, `squintAngleMax`, `illuminationTime`, `quantisationBits` | Describe the acquisition mechanism, not a purchasable property |
-| `spectralResponseRef`, `fwhm`, `bandCount`, `spectralSamplingInterval` | The band description behind A22. They refine what a band is, and a buyer naming `RED` and `NIR` has said what they need. `fwhm` counts only where no common name fits ([Gates](#mm-gates)) |
-| `atmosphericCorrectionMethod`, `brdfCorrection`, `brdfOutputConvention`, `cloudMask`, `cloudMaskAlgorithm` | Disclosures of how the product was made. The buyer's concern — which quantity arrives — is `radiometricQuantity`; a buyer who insists on one algorithm has a pipeline gate, not a preference |
-| `resamplingMethod` | Matters to a buyer who measures values (`NEAREST` keeps them), but only as a pipeline condition |
-| `footprintAreaNominal` | Describes the acquisition, not the delivered extent; must not be used for pricing or area matching — A4 is the area axis |
-| `systematicProduction` | Relevant to whether the archive contains the product, already answered by the access gate and A11 |
-
-Table: Attributes that are not matchmaking axes. {#tbl:mm-non-axes}
+> (M-2, M-3), the provider's calendar (M-4), and who stayed silent (M-5). The interface
+> carries offerings well. It carries reasons poorly, and in a federation reasons are what the
+> next system needs.
 
 ## Open questions {#mm-open-questions}
 
@@ -906,10 +915,10 @@ rather than for this document.
    answer, and two hubs will produce different orders from identical inputs. Gap M-2.
 3. **Where do the [normalisation rules](#mm-normalisation) run in a distributed matchmaking** — at every
    respondent or at the aggregator? [Normalisation](#mm-normalisation) holds either way; the two give different answers unless
-   every system implements them identically. Gap M-3.
+   every system implements them identically.
 4. **Should the result say who answered, and who did not answer in time?**
    `inquiredProvider[].state` carries it for the PSS. Whether the buyer should see it is a
-   policy question: it exposes which providers were asked. Gap M-6.
+   policy question: it exposes which providers were asked. Gap M-5.
 5. **How is "incomparable" represented?** Two offerings quoting geolocation accuracy under
    different metrics cannot be ranked against each other. Does the PSS have a way to say so, or
    must it guess?
@@ -917,7 +926,7 @@ rather than for this document.
    to the offering, and after step 6 it belongs to pricing discovery — but it is certainly a
    precedence-bearing buyer concern.
 7. **Should a buyer be able to say that feasibility is what they are ranking on?** Today the
-   only answer is to qualify candidates after selecting them. Gap M-5.
+   only answer is to qualify candidates after selecting them. Gap M-4.
 8. **Does `CustomerInquiry` grow a user-need field, and who then owns the list?** [Outlook](#mm-outlook). A list
    each PSS maintains privately is not interoperable; a list only CCN4 can extend will not keep
    pace with the market.
