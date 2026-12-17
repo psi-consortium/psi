@@ -84,6 +84,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Kinga Kocierz, Dominik Ogrodnik'
    message: 'Added requirements for PSID648 Quote Management (REQ-03-06) and PSID679 Product Offering Qualification Management (REQ-03-05).'
+ - dcr:
+   from: '2026-12-12'
+   to: '2026-12-16'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Amended REQ-03-05 and REQ-03-06 after the review of MS13.'
 =end
 
 # Document Meta Information

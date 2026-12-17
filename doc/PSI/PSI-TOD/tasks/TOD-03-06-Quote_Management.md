@@ -177,8 +177,11 @@ A quote can be processed synchronously or asynchronously; the client states its 
 In both cases the quote is created and the server answers with `201` and the quote in the response; the state of the quote tells the client which answer it got.
 Though *instantSyncQuote* signals the expectation of the client, the server may answer asynchronously when it cannot price the quote at once, and the client has to handle both answers (as for Check Product Stock, see [TOD-05-04-01](#tod-05-04-01-checkproductstock)).
 A synchronous answer from the PSS requires that the PSS in turn obtains a synchronous answer from the provider (from each provider of a bundle offering).
+In synchronous processing, the server answers within the HTTP request, before the HTTP timeout of the client.
 
 For an asynchronous quote, the PSS learns the provider's answer from the provider's notifications, and the customer learns it from the notifications of the PSS (see [TOD-01-02](#tod-01-02-eventmanagement)); both can also view the quote at any time.
+In asynchronous processing, to avoid long delays, the governance of the PSS can set in the profile of each provider or PSS the time it is given to return the priced quote (*responseTime*, see [TOD-01-01-02](#tod-01-01-02-updatepartyprofile)).
+What the PSS does when the requested party has not answered in time is up to its implementation, e.g. it ends the quote `rejected`, naming the part that was not answered (see Bundles and several providers above).
 
 The provider states for how long the quote is valid (*validFor*); the customer accepts or refuses the quote within that period, and an accepted quote is referenced by the product order.
 After the validity period has ended, the quote stays in the state `approved` but can no longer be accepted; there is no separate state for an expired quote.

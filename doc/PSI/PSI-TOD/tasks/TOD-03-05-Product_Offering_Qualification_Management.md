@@ -183,11 +183,14 @@ Otherwise the qualification is returned in a state that is not final, `acknowled
 The client has to handle both cases.
 A PSS that passes the qualification on can return it `done` in its `201` answer only when every provider, or other PSS, to which it passed an item has returned the result in its own `201` answer.
 When it cannot, it returns the qualification in a state that is not final and completes it later.
+In synchronous processing, the server answers within the HTTP request, before the HTTP timeout of the client.
+In asynchronous processing, to avoid long delays, the governance of the PSS can set in the profile of each provider or PSS the time it is given to return the result of a qualification (*responseTime*, see [TOD-01-01-02](#tod-01-01-02-updatepartyprofile)).
+What the PSS does when the requested party has not answered in time is up to its implementation, e.g. it ends the qualification `terminatedWithError` (see Bundles and several providers above).
 
 The state and the result of a qualification are separate:
 
 * The **state** says how far the processing has got (see the lifecycle below).
-* The **result** of each item says what the server answered, the provider or the PSS itself: `green` if the item can be delivered as requested, `yellow` if that cannot be fully confirmed, `red` if it cannot be delivered as requested.
+* The **result** of each item says what the server answered, the provider or the PSS: `green` if the item can be delivered as requested, `yellow` if the server can neither confirm nor refuse that, e.g. because it depends on a check that requires extended time, `red` if it cannot be delivered as requested, which does not mean that nothing can be delivered.
   An item that is `yellow` or `red` may carry alternative proposals, where the client asked for them (*provideAlternative*).
   Besides the answer of the provider, the result may reflect rules of the governance of the PSS, e.g. a policy that does not allow a customer an offering; how the PSS applies them is up to its implementation.
   The result of the whole qualification, and of an item that contains other items, follows from the results of its items:
