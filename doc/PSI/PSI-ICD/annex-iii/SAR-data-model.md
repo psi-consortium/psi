@@ -382,8 +382,8 @@ terrain handling are constrained as described below.
 ### `geophysicalVariable` on the root
 Which variable a geophysical product carries is a property of the product, not
 of compositing. For SAR, it sits on the root, present exactly when `dataType = GEOPHYSICAL`, so that an L2 product — an ocean wind field — can state its variable as
-well as an L3 composite can. Kept inside `CompositeProfile`, it was reachable only
-at L3.
+well as a composite can. Kept inside `CompositeProfile`, it was reachable only
+for products that combine captures.
 
 For the currently defined optical image product types, `geophysicalVariable`
 is not applicable (`NV` scope rule). Derived optical variables are deferred
@@ -1070,7 +1070,7 @@ alone does not satisfy CEOS requirements for per-band wavelength information.
 
 **Scale and offset sit with the band**, as in STAC: they convert the stored value
 into the declared `radiometricQuantity` and may differ by band. Where they change
-per scene, the values are `O`.
+per scene, the values are `D*`, set at delivery.
 
 ## ServiceCommitment
 

@@ -7,17 +7,14 @@
 | `D` | set by the **seller** when publishing the specification |
 | `C` | supplied by the **buyer** at order time, within the declared domain |
 | `C!` | supplied by the buyer, **mandatory** — the order is incomplete without it |
-| `D*` | the seller sets the value **based on another attribute**; the dependency is stated in the dependency table |
-| `O` | **output only** — known once a sample exists, carried in its metadata or the product inventory; cannot be filtered on in the specification |
+| `D*` | the seller sets the value **based on another attribute**, as stated in the dependency table, or **at delivery**, once the value is known |
 
 Table: Attribute role markers. {#tbl:spec-role-markers}
 
-`O` values are not attributes of the model; the marker names them where the
-text refers to them. Examples: observation time and duration, integration
-duration, footprint (`acquisitionFootprint`), delivered extent, image
-orientation, grid origin, image dimensions, the actual CRS of a sample, the
-actual viewing and sun angles of a sample, per-scene scale and offset,
-processing chain reference and version.
+Values known only at delivery, such as the observation time or the actual
+viewing angles of a sample, are not yet attributes of the model; where the text
+refers to them they are marked `D*`. Whether the model should carry them is
+[open question 14](#mm-open-questions).
 
 **Cardinality** — an attribute with no stated cardinality is **mandatory**
 (exactly one value). `[0..1]` and `[0..*]` mark optional attributes; `[1..*]`
@@ -673,7 +670,7 @@ Wavelengths and widths supplied in micrometres are converted to nanometres.
 | `commonName` | Optional; omit when no STAC common name matches. Use `bandName` and wavelength metadata to describe such bands, including hyperspectral bands | `FV` [STAC `eo:common_name`](https://github.com/stac-extensions/eo#common-band-names); codes are the STAC names in upper case |
 | `centreWavelength` / `fwhm` | — | `PV` domains: Tanager extends to approximately 380 nm; PlanetScope gives band-width examples. CEOS SR PFS, §1.10, PDF p. 10, confirms the attributes, not the complete numeric domains |
 | `spectralResponseRef` | omit if the response is included directly in metadata or no URI is disclosed; standards may still require response information | `FV` response information or access in CEOS SR PFS, §1.10, PDF p. 10, and CEOS aquatic reflectance PFS, §1.11, PDF p. 10; `NV` URI representation and multiplicity |
-| `scale` / `offset` | value = stored value × `scale` + `offset`. Fixed product values are declared here; scene-varying values are `O` | `FV` numeric scale and offset in the STAC snapshot and CEOS ST PFS, annex, PDF p. 21; `NV` product-versus-scene representation rule |
+| `scale` / `offset` | value = stored value × `scale` + `offset`. Fixed product values are declared here; scene-varying values are `D*`, set at delivery | `FV` numeric scale and offset in the STAC snapshot and CEOS ST PFS, annex, PDF p. 21; `NV` product-versus-scene representation rule |
 
 Table: SpectralBand dependencies and provenance. {#tbl:spec-spectralband-dependencies}
 
@@ -736,7 +733,7 @@ Table: OpticalAcquisitionProfile attributes. {#tbl:spec-opticalacquisitionprofil
 | `viewingAzimuth` | together with `offNadirAngle` fixes the line of sight | `FV` STAC `view:azimuth` |
 | `sunElevation` | negative values for night imaging (`nightImaging = true`); sets shadow length and illumination | `FV` STAC `view:sun_elevation` |
 | `sunAzimuth` | morning versus afternoon, and shadow direction | `FV` STAC `view:sun_azimuth` |
-| `cloudCoverMax` | an acceptance threshold: an acquisition above it is not delivered. Measured over the requested area, not over the whole scene. The observed value of a sample is `O` | `FV` STAC `eo:cloud_cover`; acceptance thresholds offered by commercial vendors |
+| `cloudCoverMax` | an acceptance threshold: an acquisition above it is not delivered. Measured over the requested area, not over the whole scene. The observed value of a sample is `D*`, set at delivery | `FV` STAC `eo:cloud_cover`; acceptance thresholds offered by commercial vendors |
 
 Table: OpticalAcquisitionProfile dependencies and provenance. {#tbl:spec-opticalacquisitionprofile-dependencies}
 
@@ -2064,3 +2061,32 @@ Table: Asset roles required by CEOS ARD. {#tbl:spec-ceos-ard-roles}
 | — | output combines several captures | `CompositeProfile` |
 
 Table: Applicability by subtype selector. {#tbl:spec-selector-applicability}
+
+### Sensor-specific attributes in shared classes {#spec-sensor-specific-attributes}
+
+Attributes of classes shared by SAR and optical that are not used, or not
+mandatory, for both sensor types. Attributes not listed apply to both alike.
+
+| Class | Attribute | SAR | Optical |
+|---|---|---|---|
+| root | `dataType` | mandatory | — |
+| root | `geophysicalVariable` | exactly when `dataType = GEOPHYSICAL` | — |
+| `RevisitProfile` | `orbitTubeDiameter` | optional; mandatory when `interferometricUse = true` | — |
+| `SwathCoverage` | `subSwathCount` | mandatory | — |
+| `Resolution` | `band` | — | mandatory |
+| `Resolution` | `plane` | mandatory | — |
+| `Resolution` | `referenceAngle` | mandatory when `plane = GROUND` | mandatory |
+| `Resolution` | `averagedOverOrbits` | mandatory | optional |
+| `ProcessingProfile` | `resamplingMethod` | optional | mandatory |
+| `QualityProfile` | `qualityValidIncidence` | mandatory | — |
+| `QualityProfile` | `qualityValidOffNadir` | — | mandatory |
+| `GeometricQuality` | `channelCoRegistrationAccuracy` | only when `polarizationMode ≠ SINGLE` | optional |
+| `GeolocationAccuracy` | `ephemerisClass` | mandatory | optional |
+| `CompositeProfile` | `minSourceAcquisitions` | mandatory | — |
+| `CompositeProfile` | `normalizedIncidenceAngle` | optional; only when `geophysicalVariable = BACKSCATTER` | — |
+| `CompositeProfile` | `compositingMethod` | optional | mandatory |
+| `CompositeProfile` | `radiometricBalancing` | optional | mandatory |
+
+Table: Sensor-specific attributes in shared classes. {#tbl:spec-sensor-specific-attributes}
+
+**Source:** the dependency tables of the classes listed.

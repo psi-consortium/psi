@@ -37,11 +37,9 @@ class itself.
 
 Table: How the attribute groups divide between SAR and optical. {#tbl:tax-sensor-split}
 
-Three of the shared groups carry attributes that hold for one sensor type only, written as
-"mandatory when `sensorType = …`" rather than as a further subtype: `Resolution` (the band for
-optical; the plane and orbit averaging for SAR), `RevisitProfile` (`orbitTubeDiameter`, SAR
-only) and `CompositeProfile` (`minSourceAcquisitions` and `normalizedIncidenceAngle` for SAR,
-`compositingMethod` and `radiometricBalancing` for optical). Optical also brings constructs SAR
+Some shared groups carry attributes that hold for one sensor type only, written as
+"mandatory when `sensorType = …`" rather than as a further subtype; they are listed in
+[Sensor-specific attributes in shared classes](#spec-sensor-specific-attributes). Optical also brings constructs SAR
 has no counterpart for: the `SpectralBand` list, the `STEREO` acquisition pattern, and the
 `SnrFigure` and `NedtFigure` quality figures.
 

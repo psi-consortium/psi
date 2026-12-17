@@ -921,3 +921,10 @@ rather than for this document.
     incidence angle or a mask. The [required roles](#spec-ceos-ard-roles) table maps them for SAR
     only, and is verified only for `NRB`; for optical there is no mapping. Whether the PSS
     enforces these layers, and against which mapping, is open.
+14. **Should the model carry everything that is delivered?** Some values are known only once a
+    product exists and are carried in its metadata: observation time and duration, integration
+    duration, footprint, delivered extent, image orientation, grid origin, image dimensions,
+    the actual CRS, the actual viewing and sun angles, per-scene scale and offset, processing
+    chain reference and version. They are not attributes of the model, so a specification
+    cannot state them and a buyer cannot filter on them. Whether the model should define them
+    is open.
