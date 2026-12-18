@@ -22,15 +22,16 @@ A server answers a request that it does not accept with one of the following sta
 | `404` | Applies to a request with the identifier of a resource in the path, when there is no resource with that identifier. A `GET` of a list that no resource matches is answered with `200` and an empty list, and a request whose body refers to an entity that does not exist, with `422`. |
 | `405` | The resource does not support the method, e.g. `PUT`, or the server does not offer the operation although the PSI API defines the method, e.g. the removal of a resource; the answer carries the header `Allow`, which lists the methods that the server offers for the resource (RFC 9110). |
 | `409` | The current state of the resource does not allow the request, e.g. an attempt to change a resource in its final state. |
-| `415` | The body has a media type that the server does not support for the operation, e.g. a media type of `PATCH` such as JSON Patch; the answer to a `PATCH` carries the header `Accept-Patch`, which lists the media types that the server supports (RFC 5789). |
 | `422` | The request conforms to the definitions, but a business rule prevents it, e.g. an offering that is not in the catalog of the server, or the request contains an attribute that the client may not set (see Schema or Business Rule). |
 | `500` | An unexpected error of the server; the client can try again later. |
 | `501` | The request uses an optional feature that the server does not offer, e.g. JSONPath in an attribute selection or in a JSON Patch Query, or a method that the server does not recognise at all. |
 | `503` | The server is temporarily unavailable. |
 
+Table: HTTP statuses. {#tbl:errors-http-status}
+
 * A request that is answered with an error status (`4xx` or `5xx`) creates and changes nothing.
 * Which status a server answers when several apply, e.g. to a change with an invalid body (`400`) of a resource that does not exist (`404`), is up to its implementation; the answer reports one of the problems and may name the others in *message*.
-* A server, or an intermediary such as an API gateway, may also answer other statuses of TMF630 Part 1 that concern HTTP rather than the API, e.g. `406`, `413`, `414` or `429`; a client handles them as HTTP defines them.
+* A server, or an intermediary such as an API gateway, may also answer other statuses of TMF630 Part 1 that concern HTTP rather than the API, e.g. `406`, `413`, `414`, `415` (see Changes with PATCH) or `429`; a client handles them as HTTP defines them.
 
 ### Schema or Business Rule
 
@@ -50,7 +51,8 @@ An attribute that the client may not set is answered with `422` also where a per
 ## Changes with PATCH
 
 A server accepts a change with the media type `application/json`, which it applies by the rules of JSON Merge Patch (RFC 7396), as TMF630 Part 1 requires.
-The other media types that the OpenAPI definition of an API declares, e.g. `application/merge-patch+json`, `application/json-patch+json` or `application/json-patch-query+json`, are optional; a server that does not support the requested one answers `415`.
+The other media types that the OpenAPI definition of an API declares, e.g. `application/merge-patch+json`, `application/json-patch+json` or `application/json-patch-query+json`, are optional; a server that does not support the requested one answers `415`, with the header `Accept-Patch`, which lists the media types that it supports (RFC 5789).
+A server that accepts a JSON Patch Query but does not support the JSONPath expression in it answers `501`.
 
 ## Refusal after the Answer
 
@@ -75,6 +77,8 @@ The body of an error answer is an object of the schema `Error`, which every PSI 
 | *message* | Optional: details that help to correct the request (see Error Codes). |
 | *status* | Optional: an extension of the HTTP status. |
 | *referenceError* | Optional: the URI of documentation that describes the error. |
+
+Table: Error body. {#tbl:errors-error-body}
 
 ## Error Codes
 
@@ -102,6 +106,8 @@ A server may use other values; a client decides by the HTTP status and by the st
 | `500` | `internalError` | An unexpected error of the server. |
 | `501` | `notImplemented` | The server does not offer an optional feature of the request, or does not recognise the method. |
 | `503` | `serviceUnavailable` | The server is temporarily unavailable. |
+
+Table: Error codes. {#tbl:errors-error-codes}
 
 For `400` and `422`, *message* can start with the JSON Pointer (RFC 6901) of the property concerned, followed by a colon and the explanation, e.g. `/checkProductOfferingQualificationItem/0/productOffering/id: no product offering with this identifier in the catalog`.
 

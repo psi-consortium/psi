@@ -73,7 +73,7 @@ Since the rules change response codes and schemas on which the clients of an exi
    * `405` is answered for an operation that a server does not offer for a specified resource, e.g. `PATCH` on an existing order where the server does not offer it;
    * `501` is answered as TMF630 defines it: for JSONPath that the server does not support, in an attribute selection, a filter or a JSON Patch Query (TMF630 Part 5 and Part 6: "a 501 Not Implemented … MUST be returned"), and for a method that the server does not recognise at all (TMF630 Part 1 §3.3.4).
 
-   A request that does not conform to the specification, or to the product schema of an item, is answered with `400`; a well-formed request that a business rule prevents is answered with `422` (TMF630 Part 1 §3.3.3), on `POST` and on `PATCH`.
+   A request that does not conform to the specification, or to the schema of the product type of an item, is answered with `400`; a well-formed request that a business rule prevents is answered with `422`, on `POST` and on `PATCH`; on `POST`, the server may instead create the resource already in its failed state.
    TMF630 Part 8 does not cover response codes; removing or adding a code keeps conformance unless the conformance profile of the parent requires it, e.g. `201` on `POST` in TMF679.
 4. **The create and update schemas carry only what a client sets.**
    `_FVO` and `_MVO` leave out the attributes that only the server sets, e.g. results, reasons, errors, prices and the dates of the server.

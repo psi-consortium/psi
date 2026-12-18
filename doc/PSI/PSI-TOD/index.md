@@ -95,7 +95,7 @@ dcr_overrides:
    to: '2026-12-18'
    version: 'MS14 [2.2.0]'
    author: 'Dominik Ogrodnik'
-   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD; added 415 for an unsupported media type to TOD-03-05; stated in TOD-03-05 that a request is checked against the schema of its product type; an item with the action noChange, names no product offering (TOD-03-05-01).'
+   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD; stated in TOD-03-05 that a request is checked against the schema of its product type; an item with the action noChange, names no product offering (TOD-03-05-01).'
 =end
 
 # Document Meta Information
