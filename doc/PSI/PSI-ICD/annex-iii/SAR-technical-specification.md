@@ -139,7 +139,7 @@ The root of the model. Carries the product classification and the labels by
 which a buyer finds it in a catalogue.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|-|---|-|---|
+|-----------|------|----------|---|----------|
 | `sensorType` | enum | `SAR` \| `OPTICAL` | `D` | Sensor family. **Subtype selector** for the sensor-specific classes |
 | `productType` | enum | see [ProductType](#spec-producttype) | `D · C` | **Main classifier.** For SAR it encodes three things at once: whether phase is preserved, the geometry the pixels sit in, and whether terrain relief was accounted for |
 | `constellation` | String `[0..1]` | open domain | `D` | Name of the constellation the product comes from. |
@@ -196,7 +196,7 @@ Table: AccessProfile dependencies and provenance. {#tbl:spec-accessprofile-depen
 Access to scenes that **already exist**.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|--|-|-|
+|----------------------------|-------------------|-----------------|----|------------|
 | `orderingMode` | enum `[1..*]` | `BY_SCENE` \| `BY_CONSTRAINT` | `D` | How the buyer **names** what they want: by pointing at named scenes, or by stating an area and a period |
 | `standingAccess` | Boolean | `true` \| `false` | `D` | Whether a standing claim on an area is possible, receiving new scenes as they arrive instead of ordering each time |
 | `catalogueInterface` | enum `[1..*]` | `STAC_API` \| `OGC_CSW` \| `OGC_API_RECORDS` \| `VENDOR_API` \| `WEB_UI_ONLY` | `D` | How to search the archive **before** purchase; decides whether discovery can be automated |
@@ -235,7 +235,7 @@ Table: ArchiveAccess dependencies and provenance. {#tbl:spec-archiveaccess-depen
 Ordering **new** acquisitions.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|--|-|---|
+|-----------|-------|--------|--|------------|
 | `orderingMode` | enum `[1..2]` | `BY_CONSTRAINT` \| `BY_OPPORTUNITY` | `D` | How the buyer **names** the acquisition: by stating constraints, or by picking a candidate pass |
 | `maxSchedulingHorizon` | `Duration` | days to a year | `D` | How far ahead a **commitment** can be placed |
 | `feasibilityHorizon` | `Duration` | up to three months | `D` | How far ahead candidate passes can be **searched for**. Must not be shorter than the above |
@@ -246,7 +246,7 @@ Ordering **new** acquisitions.
 Table: TaskingAccess attributes. {#tbl:spec-taskingaccess-attributes}
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|-----------|---------------|--------------|
 | `orderingMode` | `BY_OPPORTUNITY` means the buyer first receives candidate passes and orders one of them - carried in PSID by Check POQ, with the chosen pass referenced from `productOfferingQualificationItem` on the order item. **Narrower domain than on the archive side**: `BY_SCENE` would mean ordering a scene that does not exist yet | `FV` STAPI (Opportunity); Capella and OpenCosmos both expose pass search before ordering |
 | `maxSchedulingHorizon` | must be ≥ the `minLeadTime` of **every** service tier | `FV` Capella: rolling one-week window; OpenCosmos: 14 days |
 | `feasibilityHorizon` | must not be shorter than `maxSchedulingHorizon` | `NV` domain estimated |
@@ -328,7 +328,7 @@ Two or three images of one target from different viewpoints, for elevation
 models and 3D extraction.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|----------|---------|---------|---|---------|
 | `viewpointCount` | Integer | 2 – 3 | `D · C` | Number of viewpoints: 2 = stereo, 3 = tri-stereo |
 | `passMode` | enum | `SINGLE_PASS` \| `MULTI_PASS` | `D` | Whether all viewpoints are imaged in one pass or over several |
 | `convergenceAngle` | `AngleRange` | 5 – 60° | `D · C` | Angle between the lines of sight of the viewpoints |
@@ -419,7 +419,7 @@ The base class holds what both sensor types share; `SarMemberConstraint` and
 `OpticalMemberConstraint` add the sensor-specific conditions.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|-|-|---|
+|--------------|-----|---------|--|----------|
 | `pairingScheme` | enum `[0..1]` | `CONSECUTIVE` \| `COMMON_REFERENCE` \| `ALL_PAIRS` | `D · C` | Which pairs the pair-wise bounds hold between |
 | `sameTrack` | Boolean `[0..1]` | `true` \| `false` | `D · C` | All acquisitions from the same orbital track |
 | `temporalBaselineMax` | `Duration` `[0..1]` | 1 d – 1 y | `D · C` | Largest permitted time between the paired acquisitions |
@@ -439,7 +439,7 @@ Table: MemberConstraint dependencies and provenance. {#tbl:spec-memberconstraint
 #### SarMemberConstraint
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|-|-|---|
+|---------------|-------|----|--|------------|
 | `samePassDirection` | Boolean `[0..1]` | `true` \| `false` | `D · C` | All ascending, or all descending |
 | `sameLookSide` | Boolean `[0..1]` | `true` \| `false` | `D · C` | All looking the same way |
 | `perpendicularBaselineMin` | Decimal · m `[0..1]` | 0 – 5000 | `D · C` | Smallest permitted perpendicular baseline |
@@ -450,7 +450,7 @@ Table: MemberConstraint dependencies and provenance. {#tbl:spec-memberconstraint
 Table: SarMemberConstraint attributes. {#tbl:spec-sarmemberconstraint-attributes}
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|--------------|-------------|-------------|
 | `samePassDirection` / `sameLookSide` | hold across the whole set, independent of `pairingScheme` | `PV` standard interferometric practice; **no vendor documents them as orderable** |
 | `perpendicularBaselineMin` | allowed only for a set of two, `repetitionCountMax = 2`; not above `perpendicularBaselineMax`. The height of ambiguity is inversely proportional to the baseline, so a pair meant for height retrieval needs a lower bound as well as an upper one | `NV` **constructed** from interferometric physics |
 | `perpendicularBaselineMax` | bounded in practice by `orbitTubeDiameter`; not below `perpendicularBaselineMin` | `PV` **domain estimated** from the critical-baseline limit, not from a price list |
@@ -465,7 +465,7 @@ For change detection: members must look alike, so that relief displacement and
 shadows do not appear as changes.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|-|-|---|
+|--------------|--------|---|---|------------|
 | `convergenceAngleMax` | Decimal · ° `[0..1]` | 0 – 60 | `D · C` | Largest permitted angle between the lines of sight of two members |
 | `sunDirectionSeparationMax` | Decimal · ° `[0..1]` | 0 – 90 | `D · C` | Largest permitted angle between the sun directions of two members |
 
@@ -507,7 +507,7 @@ Table: Meaning of pairingScheme values. {#tbl:spec-pairing-scheme-values}
 ### RevisitProfile
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|-|-|---|
+|-------------|--------|----|---|------------|
 | `revisitTimeMin` | `Duration` | 1 h – 30 d | `D` | Shortest interval between observations of the same place |
 | `revisitTimeMax` | `Duration` | 1 h – 30 d | `D` | Longest interval |
 | `revisitReferenceLatitude` | Decimal · ° | 0 – 90 | `D` | **The latitude at which the stated figures hold** |
@@ -534,7 +534,7 @@ Table: RevisitProfile dependencies and provenance. {#tbl:spec-revisitprofile-dep
 ### TargetProfile
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|-|-|---|
+|-----------|--------|-----|----|------------|
 | `serviceArea` | `ServiceArea` `[0..*]` | — | `D` | Where the product may be ordered **at all**, and why the limit is drawn where it is |
 | `timeOfInterest` | `TimePeriod` `[0..1]` | — | `C!` | The stretch of time the request is about: acquisition window under tasking, archive search window under `BY_CONSTRAINT` |
 | `targetGeometryType` | enum `[1..*]` | `POINT` \| `POLYGON` \| `CORRIDOR` | `D` | Which geometries the product accepts |
@@ -623,7 +623,7 @@ Table: SarSensorProfile dependencies and provenance. {#tbl:spec-sarsensorprofile
 ### OpticalSensorProfile
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|-------------|--------|--------|---|--------|
 | `quantisationBits` | Integer | 8 – 16 | `D` | Bits per sample **at the sensor** |
 | `nightImaging` | Boolean `[0..1]` | `true` \| `false` | `D` | Whether the instrument images at night (thermal or low-light) |
 | `bandCount` | Integer `[0..1]` | 1 – 500 | `D` | Number of bands, for hyperspectral instruments |
@@ -651,7 +651,7 @@ Table: OpticalSensorProfile dependencies and provenance. {#tbl:spec-opticalsenso
 ### SpectralBand *(value type)* {#spec-spectralband}
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|------------|-------|--------|--|-----------|
 | `bandName` | String | open domain | `D` | The provider's band name; referenced by `Resolution.band` and the quality figures |
 | `commonName` | enum `[0..1]` | see [BandCommonName](#spec-remaining-enumerations) | `D` | Standard name of the band (`BLUE`, `RED`, `NIR` …) |
 | `centreWavelength` | Decimal · nm | 380 – 14 000 | `D` | Centre wavelength |
@@ -667,7 +667,7 @@ Wavelengths and widths supplied in micrometres are converted to nanometres.
 | Attribute | Depends on | Source |
 |---|---|---|
 | `bandName` | provider-specific identifier | `FV` open identifiers such as B01/B02 in catalog bands |
-| `commonName` | Optional; omit when no STAC common name matches. Use `bandName` and wavelength metadata to describe such bands, including hyperspectral bands | `FV` [STAC `eo:common_name`](https://github.com/stac-extensions/eo#common-band-names); codes are the STAC names in upper case |
+| `commonName` | Optional; omit when no STAC common name matches. Use `bandName` and wavelength metadata to describe such bands, including hyperspectral bands | `FV` [STAC `eo:common_name`](https://github.com/stac-extensions/eo); codes are the STAC names in upper case |
 | `centreWavelength` / `fwhm` | — | `PV` domains: Tanager extends to approximately 380 nm; PlanetScope gives band-width examples. CEOS SR PFS, §1.10, PDF p. 10, confirms the attributes, not the complete numeric domains |
 | `spectralResponseRef` | omit if the response is included directly in metadata or no URI is disclosed; standards may still require response information | `FV` response information or access in CEOS SR PFS, §1.10, PDF p. 10, and CEOS aquatic reflectance PFS, §1.11, PDF p. 10; `NV` URI representation and multiplicity |
 | `scale` / `offset` | value = stored value × `scale` + `offset`. Fixed product values are declared here; scene-varying values are `D*`, set at delivery | `FV` numeric scale and offset in the STAC snapshot and CEOS ST PFS, annex, PDF p. 21; `NV` product-versus-scene representation rule |
@@ -680,7 +680,7 @@ Acquisition geometry. The base class holds what both sensor types share;
 `sensorType` selects the subclass.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|--|-|--|
+|----------|--------|--------|-----|---------|
 | `collectionStrategy` | enum | see [CollectionStrategy](#spec-collectionstrategy) | `D · C` | How the image is collected; subtype selector for `CoverageGeometry` |
 | `incidenceAngle` | `AngleRange` | 0 – 60° | `D · C` | Angle of the wave against vertical **on the ground** |
 | `offNadirAngle` | `AngleRange` | 0 – 60° | `D · C` | Angle between nadir and the line of sight, measured **at the satellite**. For SAR this is the look angle |
@@ -804,7 +804,7 @@ ground sampling distance**: not the delivered pixel spacing
 appears in the interpretability figures.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|-|--|-|---|
+|----------|------|------------|--|----------|
 | `band` | String `[0..*]` | `SpectralBand.bandName` | `D` | Optical: which bands the declaration concerns |
 | `axis` | enum | `RANGE` \| `AZIMUTH` \| `ALONG_TRACK` \| `ACROSS_TRACK` | `D` | Which axis the declaration concerns |
 | `valueMin` | Decimal · m | 0.05 – 100 | `D` | Best attainable resolution on this axis |
@@ -845,7 +845,7 @@ What was done to the signal. The base class holds what both sensor types share;
 **Grid sampling and geometry**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|------------------------------|---------|---------------------|---|-----------------|
 | `pixelSamplingInterpretation` | enum `[0..1]` | `AREA` \| `POINT` | `D` | Cell-region sampling (`AREA`) or a sample at the cell centre (`POINT`); see STAC `raster:sampling` |
 | `resamplingMethod` | enum `[0..1]` | `NEAREST` \| `BILINEAR` \| `CUBIC` \| `OTHER` | `D · C` | How values were resampled onto the output grid |
 | `geometryProjection` | enum | `SLANT_RANGE` \| `GROUND_RANGE_SENSOR` \| `SENSOR_GEOMETRY` \| `MAP_PROJECTED` | `D* · C` | Which geometry the pixels are laid out in |
@@ -869,7 +869,7 @@ Table: ProcessingProfile attributes: pixel values. {#tbl:spec-processingprofile-
 **Fitness and conformance**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|------------|-----------|--------|--|-------|
 | `ardFamily` | enum | `NRB` \| `POL` \| `ORB` \| `GSLC` \| `INSAR` \| `CB` \| `SR` \| `ST` \| `AR` \| `NLSR` \| `SBT` \| `NONE` | `D` | Conformance to a CEOS ARD family; optical family definitions [below](#spec-optical-ard-families) |
 | `ardConformanceLevel` | enum | `THRESHOLD` \| `GOAL` \| `NONE` | `D` | Conformance level |
 | `ardSpecVersion` | String | e.g. `1.3.1` | `D` | CEOS ARD specification version |
@@ -880,12 +880,12 @@ Table: ProcessingProfile attributes: fitness and conformance. {#tbl:spec-process
 **Dependencies and provenance**
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|---------------------------|-----------------------------|------------------------|
 | `pixelSamplingInterpretation` | — | `FV` GeoTIFF `PixelIsArea` / `PixelIsPoint`; STAC `raster:sampling` |
 | `resamplingMethod` | mandatory when `sensorType = OPTICAL`. `NEAREST` keeps the original values | `FV` STAC `raster` extension practice; ASF HyP3, Sentinel-2 processing |
 | `geometryProjection` | SAR: `SLANT_RANGE`, `GROUND_RANGE_SENSOR`, `MAP_PROJECTED`; set according to `productType`, which fixes the geometry for `SSC`, `SLC`, `CPHD`, `SGC`, `MGD`, `GRD`, `GEC`, `GTC` and `RTC` (`RAW`, `OCN`, `COMPOSITE`: not fixed by product type). Optical: `SENSOR_GEOMETRY`, `MAP_PROJECTED`; `*_ORTHO` requires `MAP_PROJECTED`, while non-ortho types permit sensor geometry or projection to a reference height, paired with the appropriate `terrainHandling` — [mapping](#spec-producttype-dependent-fields). `MAP_PROJECTED` makes `mapProjectionFamily` and `epsgCode` mandatory | `FV` ESA, ICEYE, Capella, ASF product geometry definitions; `NV` normalized optical product-type mapping |
 | `terrainHandling` | `DEM_*` makes `elevationModel` mandatory. Optical: `NONE`, `ELLIPSOID_SCENE_HEIGHT` (projected to one base height, e.g. "ortho ready"), `DEM_GEOMETRIC` (orthorectified), `DEM_RADIOMETRIC` (plus topographic illumination correction). SAR: **not determined by `productType` alone** — vendors use one label for different handling: ICEYE `GRD` is `ELLIPSOID_FLAT`, Sentinel-1 `GRD` is `ELLIPSOID_AZIMUTH_VARYING`; the values permitted for each type are fixed — [mapping](#spec-producttype-dependent-fields) | `FV` ESA, ICEYE, Capella, ASF |
-| `elevationModel` | optical: also used for atmospheric correction and terrain masks. **Accuracy in mountains depends on this, not on the declared `geolocationAccuracy`** | `FV` ASF RTC: Copernicus GLO-30. `NV` other named codes identify public elevation models (SRTM 1″/3″: NASA/USGS; Copernicus DEM GLO-90: ESA; ASTER GDEM: NASA/METI), use in vendor products not checked. `NATIONAL`, `CUSTOMER_SUPPLIED`, `NONE`, `OTHER`: model codes |
+| `elevationModel` | optical: also used for atmospheric correction and terrain masks. **Accuracy in mountains depends on this, not on the declared `geolocationAccuracy`** | `FV` ASF RTC: Copernicus GLO-30. `NV` other named codes identify public elevation models (SRTM 1/3 arcseconds: NASA/USGS; Copernicus DEM GLO-90: ESA; ASTER GDEM: NASA/METI), use in vendor products not checked. `NATIONAL`, `CUSTOMER_SUPPLIED`, `NONE`, `OTHER`: model codes |
 | `mapProjectionFamily` / `epsgCode` | mandatory under `MAP_PROJECTED` | `mapProjectionFamily`: `NV` model construct. `epsgCode`: `FV` STAC `proj:code` |
 | `pixelDataType` | `CINT16` and `CFLOAT32` only under `dataType = COMPLEX` | `FV` STAC `data_type` |
 | `bitsPerSample` | — | `FV` STAC `raster:bits_per_sample`; ICEYE: 16 |
@@ -902,7 +902,7 @@ Table: ProcessingProfile dependencies and provenance. {#tbl:spec-processingprofi
 **Multi-looking**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|-----------|---------|----|------|----------|
 | `looksRange` | Integer | 1 – 30 | `D · C` | Looks averaged in the range direction |
 | `looksAzimuthMin` | Integer | 1 – 30 | `D · C` | Smallest number of looks averaged in azimuth. Equal to `looksAzimuthMax` when the number is fixed |
 | `looksAzimuthMax` | Integer | 1 – 30 | `D` | Largest number of looks averaged in azimuth. Above `looksAzimuthMin` when the number is chosen **adaptively** |
@@ -917,7 +917,7 @@ Table: SarProcessingProfile attributes: multi-looking. {#tbl:spec-processingprof
 **Spectral weighting**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|---------------|-------|--------|--|--------|
 | `weightingFunctionRange` | enum | `UNIFORM` \| `HAMMING` \| `HANN` \| `TAYLOR` \| `KAISER` \| `OTHER` | `D` | Spectral weighting function in range |
 | `weightingFunctionAzimuth` | enum | as above | `D` | Separately for azimuth |
 | `weightingCoefficientRange` | Decimal `[0..1]` | 0.3 – 1.0 | `D` | Function parameter in range |
@@ -928,7 +928,7 @@ Table: SarProcessingProfile attributes: spectral weighting. {#tbl:spec-processin
 **Grid sampling, pixel values and fitness**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|----------------|-------|-------|--|--------|
 | `pixelSpacingRange` | Decimal · m | 0.1 – 100 | `D · C` | Pixel grid spacing in range |
 | `pixelSpacingAzimuth` | Decimal · m | 0.1 – 100 | `D · C` | Grid spacing in azimuth |
 | `radiometricCalibrationApplied` | Boolean | `true` \| `false` | `D` | Whether calibration was **applied to the pixels** or supplied as look-up tables |
@@ -942,7 +942,7 @@ Table: SarProcessingProfile attributes: sampling, pixel values and fitness. {#tb
 **Dependencies and provenance**
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|----------------------------|-----------------------|-----------------------------|
 | `looksRange` / `looksAzimuthMin` / `looksAzimuthMax` | under `dataType = COMPLEX` all three, and `enl`, must be 1; under `AMPLITUDE` `looksRange` and `looksAzimuthMin` ≥ 1 | `FV` STAC `sar:looks_range` / `_azimuth` |
 | `looksAzimuthMin` / `looksAzimuthMax` | `looksAzimuthMin ≤ looksAzimuthMax`; a range when the number of looks is selected per image | `FV` Capella: *"number of looks is adaptively selected"*, with ranges such as 9 to 10 |
 | `enl` | always **smaller** than `looksRange` × the azimuth looks, because adjacent looks are correlated | `FV` STAC `sar:looks_equivalent_number`; ESA |
@@ -971,7 +971,7 @@ Table: SarProcessingProfile dependencies and provenance. {#tbl:spec-sarprocessin
 **Grid sampling and pixel values**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|-----------|-------|------------|--|--------|
 | `pixelSpacingX` | Decimal · m | 0.1 – 1000 | `D · C` | Pixel grid spacing in x |
 | `pixelSpacingY` | Decimal · m | 0.1 – 1000 | `D · C` | Pixel grid spacing in y |
 | `radiometricQuantity` | enum `[1..*]` | `DN` \| `TOA_RADIANCE` \| `TOA_REFLECTANCE` \| `SURFACE_REFLECTANCE` \| `BRIGHTNESS_TEMPERATURE` \| `SURFACE_TEMPERATURE` \| `VISUAL` | `D · C` | What the pixel values represent |
@@ -981,7 +981,7 @@ Table: OpticalProcessingProfile attributes: sampling and pixel values. {#tbl:spe
 **Radiometric corrections**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|---------------|-------|--------|--|--------|
 | `atmosphericCorrectionMethod` | String `[0..1]` | open domain, e.g. `6SV2.1`, `ISOFIT v2.9.5` | `D` | Which correction was applied, where disclosed |
 | `brdfCorrection` | enum | `NONE` \| `APPLIED` \| `UNSPECIFIED` | `D` | Whether BRDF correction was applied; `UNSPECIFIED` means the provider has not disclosed whether it was applied |
 | `brdfOutputConvention` | String `[0..1]` | open domain, e.g. `NBAR` | `D` | Disclosed BRDF-adjusted output convention |
@@ -993,7 +993,7 @@ Table: OpticalProcessingProfile attributes: radiometric corrections. {#tbl:spec-
 **Spatial enhancement**
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|------------|--------|---------|---|--------|
 | `pansharpeningApplied` | Boolean | `true` \| `false` | `D · C` | Whether multispectral bands were sharpened with the panchromatic band |
 | `resolutionEnhancement` | enum | `NONE` \| `UPSAMPLED` \| `SUPER_RESOLUTION` | `D · C` | Whether the product is delivered finer than the native ground sampling distance |
 
@@ -1002,7 +1002,7 @@ Table: OpticalProcessingProfile attributes: spatial enhancement. {#tbl:spec-opti
 **Dependencies and provenance**
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|---------------|------------------|-------|
 | `pixelSpacingX` / `Y` | delivered grid spacing, distinct from native `Resolution`; source values in CRS units require conversion to metres | `PV` 0.1–1000 m: Process API resx/resy; SkySat gives 0.5 m, mosaics 4.77 m at the Equator. Endpoints unverified |
 | `radiometricQuantity` | Physical quantities use `SpectralBand.scale` and `offset` where needed. `DN` has no declared physical calibration; `VISUAL` denotes display-oriented values | `FV` documented quantities in SkySat, PlanetScope, CEOS nighttime lights PFS, §2.14, PDF p. 16, and CEOS ST PFS, PDF p. 21; `NV` normalized codes and VISUAL mapping |
 | `atmosphericCorrectionMethod` | Optional; omission means unspecified, not uncorrected. The delivered quantity is recorded in `radiometricQuantity` | `FV` open identifiers: PlanetScope 6SV2.1, Tanager ISOFIT v2.9.5; `NV` representation rule |
@@ -1038,7 +1038,7 @@ Table: StandardConformance dependencies and provenance. {#tbl:spec-standardconfo
 Root of the quality block, cardinality `0..1`.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|------------|---------|--------|---|--------|
 | `qualityQualifier` | `QualityQualifier` `[1..3]` | see [QualityQualifier](#spec-qualityqualifier) | `D` | **Where the quality figures come from and how a single figure was arrived at, per group of figures** — one entry `ALL` for the whole block, or one entry per group |
 | `qualityValidIncidence` | `AngleRange` `[0..1]` | 5 – 60° | `D` | **The incidence range in which all quality figures hold** (SAR) |
 | `qualityValidOffNadir` | `AngleRange` `[0..1]` | 0 – 60° | `D` | **The off-nadir range in which all quality figures hold** (optical) |
@@ -1056,7 +1056,7 @@ Table: QualityProfile dependencies and provenance. {#tbl:spec-qualityprofile-dep
 ### RadiometricQuality *(abstract)*
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|------------|----------|--------|--|--------|
 | `radiometricAccuracyAbs` | `RadiometricFigure` | 0.1 – 3.0 dB (SAR), 1 – 10 % (optical) | `D` | Deviation from truth, **excluding** speckle |
 | `radiometricAccuracyRel` | `RadiometricFigure` | 0.05 – 1.0 dB (SAR), 0.5 – 5 % (optical) | `D` | Repeatability between passes |
 
@@ -1072,7 +1072,7 @@ Table: RadiometricQuality dependencies and provenance. {#tbl:spec-radiometricqua
 ### SarRadiometricQuality
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|-----------------|--------|-----|--|--------|
 | `neszMin` | Decimal · dB | −35 – −5 | `D` | Best (most negative) noise floor across the swath |
 | `neszMax` | Decimal · dB | −35 – −5 | `D` | Worst |
 | `radiometricResolution` | Decimal · dB `[0..1]` | 0.5 – 5.0 | `D` | Uncertainty arising **from** speckle |
@@ -1084,7 +1084,7 @@ Table: RadiometricQuality dependencies and provenance. {#tbl:spec-radiometricqua
 Table: SarRadiometricQuality attributes. {#tbl:spec-sarradiometricquality-attributes}
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|---------------|------------|-------------|
 | `neszMin` / `Max` | determines which surfaces drown in noise | `FV` ESA, ICEYE |
 | `radiometricResolution` | distinct from accuracy, which **excludes** speckle | `FV` ESA Product Definition |
 | `azimuthAmbiguityRatio` / `rangeAmbiguityRatio` | **directional** convention | `FV` ICEYE |
@@ -1117,10 +1117,10 @@ Table: OpticalRadiometricQuality dependencies and provenance. {#tbl:spec-optical
 ### SnrFigure *(value type)* {#spec-snrfigure}
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|----------|--------|------------|--|--------|
 | `band` | String `[1..*]` | `SpectralBand.bandName` | `D` | Which bands the figure holds for |
 | `snr` | Decimal | 10 – 1000 | `D` | Signal-to-noise ratio |
-| `referenceRadiance` | Decimal · W m⁻² sr⁻¹ µm⁻¹ | > 0 | `D` | Radiance at which the figure holds |
+| `referenceRadiance` | Decimal · W m^-2 sr^-1 µm^-1 | > 0 | `D` | Radiance at which the figure holds |
 
 Table: SnrFigure attributes. {#tbl:spec-snrfigure-attributes}
 
@@ -1135,7 +1135,7 @@ unverified model proposal. Reconstruction PSNR is a different metric.
 ### NedtFigure *(value type)* {#spec-nedtfigure}
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|-----------|-------|------------|--|--------|
 | `band` | String `[1..*]` | `SpectralBand.bandName` | `D` | Which thermal bands the figure holds for |
 | `nedt` | Decimal · K | 0.01 – 1 | `D` | Noise-equivalent temperature difference |
 | `referenceTemperature` | Decimal · K | 200 – 350 | `D` | Scene temperature at which the figure holds |
@@ -1154,14 +1154,14 @@ The reviewed repository did not establish these figures or reference conditions;
 Optical products use this class as it is; SAR products use `SarGeometricQuality`.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|----------------|-----------|----|--|-------|
 | `geolocationAccuracy` | `GeolocationAccuracy` | 0.01 – 30 m | `D` | Pixel position accuracy without control points |
 | `channelCoRegistrationAccuracy` | Decimal · pixel `[0..1]` | 0.01 – 1.0 | `D` | Offset between polarisation channels |
 
 Table: GeometricQuality attributes. {#tbl:spec-geometricquality-attributes}
 
 | Attribute | Depends on | Source |
-|---|---|---|
+|--------------|-------------|-------------|
 | `geolocationAccuracy` | where the figure came from is stated for the geometric group as a whole, in `qualityQualifier` | `FV` ESA: ALE 7 m (NRT); ICEYE reports RMSE |
 | `channelCoRegistrationAccuracy` | SAR: meaningful **only** when `polarizationMode ≠ SINGLE`. Optical: the offset between spectral bands | `FV` a precondition of polarimetry and of band ratios |
 
@@ -1172,7 +1172,7 @@ Table: GeometricQuality dependencies and provenance. {#tbl:spec-geometricquality
 Buyer-supplied control points are a SAR construct: no established practice for their automatic use was found for optical products.
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|-------------------------------|--------------------|-----------------|----|--------|
 | `peakSideLobeRatioRange` | Decimal · dB `[0..1]` | −35 – −10 | `D` | PSLR in range |
 | `peakSideLobeRatioAzimuth` | Decimal · dB `[0..1]` | −35 – −10 | `D` | PSLR in azimuth |
 | `integratedSideLobeRatioRange` | Decimal · dB `[0..1]` | −30 – −5 | `D` | ISLR in range |
@@ -1221,7 +1221,7 @@ Table: InterpretabilityQuality dependencies and provenance. {#tbl:spec-interpret
 ### SarInterpretabilityQuality
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|---|---|---|---|
+|----------|---------|-----|-------|---------|
 | `informationDensity` | Decimal · bit/m² `[0..1]` | 1 – 2000 | `D` | How much information a unit of area carries |
 
 Table: SarInterpretabilityQuality attributes. {#tbl:spec-sarinterpretabilityquality-attributes}
@@ -1237,7 +1237,7 @@ Table: SarInterpretabilityQuality dependencies and provenance. {#tbl:spec-sarint
 ### DeliveryProfile
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|--|--|-|-|
+|----------|---------|---------|---|---------|
 | `fileFormat` | **`FileFormatSpec`** `[1..*]` | see [FileFormatSpec](#spec-fileformatspec) | `D · C` | The format pairings the product is delivered in - container plus the metadata that comes with it |
 | `assetLayer` | `AssetLayer` `[1..*]` | see [AssetLayer](#spec-assetlayer) | `D · C` | Raster layers in the package |
 | `volumeMinGB` | Decimal · GB | 0.05 – 60 | `D` | Smallest typical delivery volume |
@@ -1313,7 +1313,7 @@ Table: CompositeProfile dependencies and provenance. {#tbl:spec-compositeprofile
 ### LicensingProfile
 
 | Attribute | Type · cardinality | Domain | Role | Meaning |
-|---|-|--|-|---|
+|------------|-----|---------|---|-----------|
 | `licenceModel` | enum | `OPEN_DATA` \| `SINGLE_USER` \| `MULTI_USER` \| `ENTERPRISE` \| `RESELL_PERMITTED` | `D` | Which rights the buyer receives |
 | `eulaTemplate` | enum | `STANDARD` \| `GOVERNMENT` \| `MULTI` \| `CUSTOM` | `D` | Which document the buyer signs |
 | `permittedPurpose` | enum `[1..*]` | `COMMERCIAL` \| `NON_COMMERCIAL` \| `RESEARCH` \| `HUMANITARIAN` | `D` | For what purpose the data may be used |
@@ -1364,7 +1364,7 @@ or both"*, so **an open interval is supported natively**.
 ### ServiceArea
 
 | Attribute | Type | Domain | Meaning |
-|--|--|---|--|
+|------------------|-------|----------------------------------------------|---------|
 | `area` | **GeoJSON** | schema `https://geojson.org/schema/GeoJSON.json` | The geometry this entry covers |
 | `coverageType` | enum | `INCLUDED` \| `EXCLUDED` | Whether the geometry is served or withheld |
 | `restrictionBasis` | enum | `ORBITAL` \| `COMMERCIAL` \| `REGULATORY` | Why the limit is drawn where it is |
@@ -1579,7 +1579,7 @@ customer control points; `pointType` `NV` — no vendor publishes it.
 ### QualityQualifier *(value type)* {#spec-qualityqualifier}
 
 | Attribute | Type | Domain | Meaning |
-|---|---|---|---|
+|------------|------|-----------|-----------|
 | `scope` | enum | `ALL` \| `RADIOMETRIC` \| `GEOMETRIC` \| `INTERPRETABILITY` | Which group of quality figures the entry describes |
 | `basis` | enum | `THEORETICAL` \| `MEASURED` \| `GUARANTEED` \| `NOT_STATED` | Where the figures of the group come from |
 | `aggregation` | enum | `WORST_CASE` \| `TYPICAL` \| `RANGE` \| `MINIMUM_ACROSS_FLEET` \| `NOT_STATED` | How a single figure was arrived at where performance varies across sub-swaths, angles or satellites |
@@ -1633,7 +1633,7 @@ suffix identifies non-orthorectified output. Panchromatic is represented by
 the delivered bands, not by a code suffix.
 
 | Code | `radiometricQuantity` | Orthorectified | `processingLevel` | Source |
-|---|---|---|---|---|
+|-------|----------|------|---------|--------|
 | `DN` | `DN` | no | `L1A` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Basic L1A Panchromatic is uncalibrated and non-orthorectified |
 | `DN_ORTHO` | `DN` | yes | `L1A` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Ortho Pansharpened is uncalibrated and orthorectified |
 | `TOAR` | `TOA_RADIANCE` | no | `L1B` | `FV` [Planet SkySat](https://docs.planet.com/data/imagery/skysat/): Basic Analytic and Basic Panchromatic provide TOA radiance without orthorectification |
@@ -1667,7 +1667,7 @@ Geometry and permitted terrain handling are specified in the
 Image collection strategy. **Subtype selector for `CoverageGeometry`.**
 
 | Code | How the sensor collects | Subtype | Characteristic | Source |
-|---|---|---|---|---|
+|-------------------|--------------|---------------|--------------|------------------|
 | `STRIPMAP` | beam fixed relative to the platform, sweeps a swath | `SwathCoverage` | resolution constant along the strip | `FV` SAR vendor documentation reviewed (ESA, ICEYE, Capella) |
 | `PARALLEL_STRIPMAP` | several strips in parallel | `SwathCoverage` | wider coverage at the same resolution | `FV` SAR vendor documentation reviewed (ESA, ICEYE, Capella) |
 | `SCANSAR` | beam hops between sub-swaths | `SwathCoverage` | wide coverage at the cost of azimuth resolution | `FV` SAR vendor documentation reviewed (ESA, ICEYE, Capella) |
@@ -1971,8 +1971,8 @@ relief, so it remains non-ortho. `DEM_GEOMETRIC` corrects terrain displacement;
 `DEM_RADIOMETRIC` additionally corrects topographic illumination. Their
 difference is declared in `terrainHandling`, not in another product code.
 
-`MAP_PROJECTED` requires `mapProjectionFamily` and `epsgCode`. Both `DEM_*`
-values require `elevationModel`. A non-ortho product can also use an elevation
+`MAP_PROJECTED` requires both `mapProjectionFamily` and `epsgCode`.
+For either `DEM_*` value, supply `elevationModel`. A non-ortho product can also use an elevation
 model for atmospheric correction without changing its geometric treatment.
 
 **Source:** `NV` permitted optical pairs are constructed constraints of this
@@ -2047,7 +2047,7 @@ Table: Asset roles required by CEOS ARD. {#tbl:spec-ceos-ard-roles}
 ### Subtype selectors → applicability
 
 | Selector | Value | Class that appears |
-|---|---|---|
+|-----------|--------------|---------------|
 | `accessMode` | `ARCHIVE` | `ArchiveAccess` |
 | `accessMode` | `TASKING` | `TaskingAccess` + `TaskingTier [1..*]` + `AcquisitionPattern [1..*]` |
 | `patternType` | `SINGLE` | `SingleAcquisition` |
@@ -2068,7 +2068,7 @@ Attributes of classes shared by SAR and optical that are not used, or not
 mandatory, for both sensor types. Attributes not listed apply to both alike.
 
 | Class | Attribute | SAR | Optical |
-|---|---|---|---|
+|-----------|--------------|-----------|----|
 | root | `dataType` | mandatory | — |
 | root | `geophysicalVariable` | exactly when `dataType = GEOPHYSICAL` | — |
 | `RevisitProfile` | `orbitTubeDiameter` | optional; mandatory when `interferometricUse = true` | — |

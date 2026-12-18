@@ -276,10 +276,10 @@ With `clippingSupported = true` the delivered extent follows from the requested
 area and is
 bounded by `TargetProfile`. The field must not be used for area-based pricing.
 
-**Note on domain provenance.** The numeric ranges for `swathWidth`,
-`stripLengthMin`/`Max` and `footprintAreaNominal` are **estimates from observed
-market values** (Sentinel-1 IW 250 km, EW 400 km; Capella and ICEYE strip
-lengths), not published limits.
+**Note on domain provenance.** The numeric ranges are **estimates from observed market
+values**. The estimates for `swathWidth`, `stripLengthMin`, `stripLengthMax`
+and `footprintAreaNominal` draw on Sentinel-1 swaths (IW 250 km and EW 400 km)
+and on Capella and ICEYE strip lengths. They do not represent published limits.
 
 **Optical collection strategies are `PUSHBROOM`, `FRAME`, `CONICAL_SCAN` and
 `WHISKBROOM`.** `FRAME` selects `SceneCoverage`; the three scanning strategies
@@ -1068,9 +1068,9 @@ For hyperspectral instruments, a local fallback rule (`NV`) allows the band
 count and sampling interval to be given instead of listing every band. This
 alone does not satisfy CEOS requirements for per-band wavelength information.
 
-**Scale and offset sit with the band**, as in STAC: they convert the stored value
-into the declared `radiometricQuantity` and may differ by band. Where they change
-per scene, the values are `D*`, set at delivery.
+**Scale and offset sit with the band**, as in STAC, and may differ by band.
+They convert the stored value into the declared `radiometricQuantity`. Where
+they change per scene, the values are `D*`, set at delivery.
 
 ## ServiceCommitment
 

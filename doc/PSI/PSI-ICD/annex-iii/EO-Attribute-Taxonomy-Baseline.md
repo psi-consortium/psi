@@ -260,7 +260,7 @@ interpretability figures, not here.
 **Companion fields**, in `ProcessingProfile`:
 
 | Field | Meaning |
-|--|------|
+|------------|----------------------------|
 | `pixelSpacingRange` / `Azimuth` (SAR) · `pixelSpacingX` / `pixelSpacingY` (optical) | Grid sampling interval. For SAR usually finer than the resolution — the image is oversampled so that later interpolation does not lose information. For optical it is the delivered grid, which may be coarser than the native figure (aggregated) or finer (upsampled or pansharpened) |
 | `resolutionEnhancement` (optical) | Whether the product is delivered finer than the native ground sampling distance, and by which means |
 | `looksRange` | How many independent samples were averaged in range. Smoothness is bought with resolution |
@@ -298,7 +298,7 @@ per band. The list describes the **delivered** spectral content: an instrument t
 a panchromatic band does not deliver it in every product.
 
 | Field | Meaning |
-|--|------|
+|-----------|-----------------------------|
 | `bandName` | The provider's name for the band (`B04`, `PAN` …). Referenced by `Resolution.band` and by the per-band quality figures |
 | `commonName` | A vendor-neutral name from STAC `eo:common_name` (`RED`, `NIR` …), which is what lets a buyer ask for "red and near infrared" without knowing any vendor's numbering. Omitted when none fits, as for most hyperspectral bands |
 | `centreWavelength` | Centre of the band |
@@ -397,7 +397,7 @@ Table: Time axes of an acquisition. {#tbl:tax-time-axes}
 Supporting fields:
 
 | Field | Meaning |
-|--|------|
+|--------------|--------------------------|
 | `illuminationTime` | SAR only. How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
 | `minAcquisitionWindowWidth` | The narrowest acquisition window the operator will accept. Explained below |
 | `minLeadTime` | How much notice an order requires before the window may open. Stated per service level, because it differs between them |
@@ -464,7 +464,7 @@ between the members. The shared conditions sit in the base class; `SarMemberCons
 `OpticalMemberConstraint` add the sensor-specific ones.
 
 | Field | Sensor | Meaning |
-|--|--|------|
+|----------------|---|---------------------|
 | `sameTrack` | both | Equality condition: all members from the same orbital track. Holds across the **whole set**, whatever the pairing. For optical it is meaningful for systematic missions with a fixed ground track (path/row, relative orbit); agile satellites do not set it |
 | `samePassDirection`, `sameLookSide` | SAR | Further equality conditions, across the whole set |
 | `pairingScheme` | both | **Which pairs the pair-wise bounds below hold between**: each member and the next; each member and one reference acquisition, which the seller selects, normally to minimise baseline spread; or every pair. Mandatory as soon as any pair-wise bound is present. For a set of two all three name the same pair |
@@ -490,7 +490,7 @@ sight; optical adds the sun and the clouds, because a passive sensor sees only w
 not covered.
 
 | Field | Sensor | Meaning |
-|--|--|------|
+|-----------|-----|------------------------|
 | `incidenceAngle` | both | Angle of the line of sight against the vertical **on the ground** |
 | `offNadirAngle` | both | Angle between nadir and the line of sight **at the satellite** — the SAR look angle, and the angle optical vendors usually quote. Not convertible to the incidence angle without the orbital altitude, hence two fields |
 | `orbitDirection` | both | Pass direction, ascending or descending |
@@ -525,7 +525,7 @@ Table: Coverage geometry subtypes. {#tbl:tax-coverage-subtypes}
 The limits the seller declares on what may be asked for, in `TargetProfile`:
 
 | Field | Meaning |
-|--|------|
+|-----------|-----------------------------|
 | `serviceArea` | Where the product may be ordered **at all**, with the reason the limit is drawn (`ORBITAL` \| `COMMERCIAL` \| `REGULATORY`). Written as inclusions and exclusions, so a worldwide product with two embargoed countries is two exclusions rather than a hand-cut polygon |
 | `targetGeometryType` | Which geometries the product accepts. Corridor mode matters for linear infrastructure |
 | `targetAreaMin` / `Max` | Smallest and largest orderable area |
@@ -612,8 +612,10 @@ that mechanism: bounds that are not whole numbers, and ranges over durations.
 
 ### Non-integer range bounds {#tax-non-integer-bounds}
 
-In TMF620 v5.0 and in PSID620 v5.0.0, which is derived from it, `valueFrom` and `valueTo` on
-`CharacteristicValueSpecification` are typed `integer`. `NumberCharacteristicValueSpecification`
+`CharacteristicValueSpecification` types both `valueFrom` and `valueTo` as `integer`
+in TMF620 v5.0 and its derivative PSID620 v5.0.0.
+
+`NumberCharacteristicValueSpecification`
 retypes only `value`, not the bounds. Ranges such as `bandwidth` 0.01–1.5 GHz or `lookOverlap`
 0–0.9 therefore cannot be stated. The catalogue documents generated from this baseline write
 `valueFrom` and `valueTo` as `number` and so do not validate against either schema. As PSID620

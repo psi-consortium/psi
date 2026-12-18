@@ -121,7 +121,7 @@ levels in [Processing levels](#tax-processing-levels).
 | Frequency | **gigahertz** | centre frequency, bandwidth |
 | Frequency, narrow | hertz | look bandwidth, Doppler centroid difference |
 | Power ratio | decibel | NESZ, SAR radiometric accuracy and resolution, ambiguity ratios, PSLR, ISLR |
-| Spectral radiance | W m⁻² sr⁻¹ µm⁻¹ | SNR reference radiance |
+| Spectral radiance | W m^-2 sr^-1 µm^-1 | SNR reference radiance |
 | Temperature | kelvin | NEdT and its reference temperature |
 | Data volume | gigabyte | delivery volume |
 | Duration | amount + unit | **every length of time**, as `{amount, unit}` with unit from `MILLISECOND` to `YEAR` |
@@ -160,9 +160,9 @@ Table: Units. {#tbl:tax-units}
 
 @include [EO product specification UML model: overview](annex-iii/uml/EO-model-UML.puml){#fig:eo-model width=130%}
 
-@include [EO product specification UML model: access and acquisition patterns](annex-iii/uml/EO-model-UML_access.puml){#fig:eo-model-access width=130%}
+@include [EO product specification UML model: access and acquisition patterns](annex-iii/uml/EO-model-UML_access.puml){#fig:eo-model-access width=90%}
 
-@include [EO product specification UML model: processing](annex-iii/uml/EO-model-UML_processing.puml){#fig:eo-model-processing width=130%}
+@include [EO product specification UML model: processing](annex-iii/uml/EO-model-UML_processing.puml){#fig:eo-model-processing width=90%}
 
 @include [EO product specification UML model: quality](annex-iii/uml/EO-model-UML_quality.puml){#fig:eo-model-quality width=130%}
 

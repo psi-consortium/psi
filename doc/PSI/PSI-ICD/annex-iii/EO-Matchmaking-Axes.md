@@ -113,7 +113,7 @@ single round trip rather than one per candidate.
 The PSI `customer_inquiry` API (PSID001) carries:
 
 | Field | Values | Meaning |
-|---|--|-|
+|--------------------------------------------------|------------------------|------|
 | `inquiredProduct.place[]` | `RelatedPlaceRefOrValue` | the AOI, where the buyer states one |
 | `inquiredProduct.servicePeriod` | `TimePeriod` | the window |
 | `inquiredProductCharacteristic[].name` | — | which characteristic |
@@ -131,8 +131,10 @@ Table: Per-characteristic fields of the customer inquiry. {#tbl:mm-inquiry-field
 a target, a floor, a ceiling, or one of several acceptable substitutes. This is the field that
 decides how an axis is scored, and it maps directly onto the attribute taxonomy in [Combining constraints](#mm-constraints).
 
-**`precedence` sits on the value, not on the characteristic.** A characteristic holds an array
-of `inquiredProductCharacteristicValue`, and each value carries its own `precedence`. So "2 m
+`inquiredProductCharacteristicValue` holds the characteristic's values.
+**Each value carries its own `precedence`.**
+
+So "2 m
 preferred, 3 m at worst" is **one characteristic holding two values**, sharing one `priority` —
 not two characteristics. [Targets with tolerance](#mm-targets-with-tolerance) is written to match.
 
@@ -212,7 +214,7 @@ A gate excludes rather than down-ranks. The mistake to avoid is applying one at 
 ### Gates checked during matchmaking {#mm-gates-matchmaking}
 
 | Gate | Attribute path | Why it excludes |
-|---|---|---|
+|------------|---------------|-------------|
 | **Service area** | `targetProfile.serviceArea[]` — `area`, `coverageType` | Each entry is a GeoJSON geometry marked `INCLUDED` or `EXCLUDED`. The buyer's AOI either lies inside the served region or it does not, and the catalogue says which |
 | **Target geometry and size** | `targetGeometryType`, `targetAreaMin` / `targetAreaMax`, `minCoverageFraction` | A product that accepts polygons will not take a corridor; an AOI below the order minimum or above the maximum cannot be ordered at all |
 | **Access path** | `accessProfile[].accessMode` | Archive and tasking answer different questions. A buyer needing a new acquisition is not served by an archive scene, however good |
@@ -451,7 +453,7 @@ product names ([Gates](#mm-gates-matchmaking)).
 ### Primary axes
 
 | # | Axis | Attribute path | `precedence` | Better is | Unit |
-|-|-|-----|-|-|-|
+|--|-----|----------------------|------|---|--|
 | **A1** | **Spatial resolution** | `resolution[].valueMax` per `axis` — for optical, per `band` set | `maximum` | lower | m |
 | **A2** | **Delivery latency** | `deliveryLatency.duration` (archive) · `taskingTier[].deliveryLatency.duration` (tasking) | `maximum` | lower | h |
 | **A3** | **Time to acquisition** | `taskingTier[].fulfilmentTime.duration` | `maximum` | lower | d |
@@ -474,7 +476,7 @@ The column *Sensor* says which product type the axis belongs to. An inquired pro
 axes of its own type and those marked *both*.
 
 | # | Axis | Sensor | Attribute path | `precedence` | Note |
-|-|-|-|---|-|-|
+|----|-------|----|------------------------------------|------------|-----------------|
 | **A6** | Frequency band | SAR | `sensorProfile.frequencyBand` | `alternative` | `X` and `C` are near-substitutes for surface work, `L` is not |
 | **A7** | Polarimetric capability | SAR | `polarizationMode`, `polarization` | `alternative` or `minimum` | preference order `QUAD ⊃ DUAL ⊃ SINGLE` |
 | **A8** | Product type | both | `productType` | `alternative` | not ordered — more processed is not better. For optical, the product type also fixes whether the image is orthorectified; the physical quantity is a gate (`radiometricQuantity`) |
@@ -491,7 +493,7 @@ Table: Secondary matchmaking axes. {#tbl:mm-secondary-axes}
 ### Specialist axes
 
 | # | Axis | Attribute path | Used by |
-|-|-|---|--|
+|---|-------|--------------------|----------|
 | **A13** | Swath width | `coverageGeometry.swathWidth` | Maritime and wide-area surveillance, where area per pass beats sharpness |
 | **A14** | Acquisition pattern | `acquisitionPattern[].patternType` | Monitoring programmes needing a rhythm, not a single image; elevation work needing `STEREO` |
 | **A15** | Cadence | `recurringAcquisition.cadenceMin` / `cadenceMax` | Same; must contain the buyer's desired interval |
@@ -591,8 +593,10 @@ Three further conditions:
   the maximum orbit rather than stated for one geometry. A mismatch is not convertible; say so in
   the `note` of the `InquiryResult` rather than adjusting either number.
 
-**Implementation recommendation:** rank on `max(ground_equivalent(range), ground_equivalent(azimuth))` — the
-worse of the two axes, because that is what limits what the buyer can see.
+**Implementation recommendation:** rank on the worse of the two ground-equivalent
+resolutions, because that axis limits what the buyer can see.
+
+`max(ground_equivalent(range), ground_equivalent(azimuth))`
 
 **Optical figures need no plane conversion** — they are always on the ground — but three other
 rules take its place:
@@ -683,10 +687,14 @@ a theoretical one; `NOT_STATED`, the commonest value, says nothing either way.
 
 ### Pair-wise bounds {#mm-pair-wise-bounds}
 
-The bounds of `memberConstraint` that hold between pairs — `temporalBaselineMax`; for SAR
-`perpendicularBaselineMax`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax`; for optical
-`convergenceAngleMax`, `sunDirectionSeparationMax` — hold between the pairs `pairingScheme`
-names. The same number is a different commitment under each scheme, because differences
+The bounds in `memberConstraint` apply to the pairs named by `pairingScheme`.
+The applicable fields depend on the sensor:
+
+* Both sensors: `temporalBaselineMax`
+* SAR: `perpendicularBaselineMax`, `burstSyncTolerance` and `dopplerCentroidDifferenceMax`
+* Optical: `convergenceAngleMax` and `sunDirectionSeparationMax`
+
+The same number is a different commitment under each scheme, because differences
 accumulate along a long series — orbital drift for SAR, changing view and sun directions for
 optical:
 
@@ -804,12 +812,12 @@ identification. Sun glint over water is an optical hazard the offering's mask la
 **Ranking:** A1 > A9 > A10 > A5 — optical offerings may add A25 after A10
 **Gives up first:** A5, then A25, then A10, then A9. **Never A1** — sharpness is the need.
 
-todo check optical part
 Sharpness dominates. The viewing angle appears because facade inspection needs a *specific*
 viewing geometry, not merely a good one. The side the structure is seen from belongs to the
-same geometry. For SAR, `acquisitionProfile.orbitDirection` together with
-`acquisitionProfile.observationDirection` fixes whether the scene is lit from the east or the
-west. For optical, `offNadirAngle` and `viewingAzimuth` fix where the sensor looks from, and
+same geometry. For SAR, the acquisition profile's orbit and observation directions
+fix whether the scene is lit from the east or the west. The fields are
+`acquisitionProfile.orbitDirection` and `acquisitionProfile.observationDirection`.
+For optical, `offNadirAngle` and `viewingAzimuth` fix where the sensor looks from, and
 `sunElevation` and `sunAzimuth` where the shadows fall. Like A10, all of them are confirmed per
 pass only at POQ. For optical, compare A1 on the band the inspection uses — usually the
 panchromatic one ([Resolution](#mm-normalise-resolution)).
@@ -857,7 +865,7 @@ matchmaking is distributed ([Who answers an inquiry](#mm-who-answers)); on a sin
 interface does what is asked of it.
 
 | # | Gap | Consequence |
-|---|---|---|
+|---|-------------------|------------------|
 | **M-1** | **The inquiry carries the customer's facts, not the constraints derived from them.** `customerProfile` holds `country` and `securityGrade`; the [product-level exclusions](#mm-automatic-requirements) are derived by the PSS and recorded in no field of the inquiry or the result | The buyer cannot tell an offering that was never on the market from one excluded on a legal rule. Both look like absence. POQ has `eligibilityResultReason` for exactly this purpose; matchmaking has no counterpart |
 | **M-2** | **A rank without a distance, and therefore no way to merge two of them.** `InquiryResult.priority` orders the results, but `InquiredProductRelationship.coverage` is only `complete`\|`partial` and nothing carries how well an offering matched | Within one PSS this is harmless — it ranks, and the order is the answer. Across respondents it is structural: each returns its own list numbered from 1, and merging N ordinal lists has no defined answer without a comparable quantity. The aggregating PSS must invent one, and two hubs will invent different ones |
 | **M-3** | **An aggregating PSS has to re-rank on prose.** ADR022 deliberately chose free text over deviation flags, because a flag lets the provider decide what counts as a real deviation. For a single PSS that is right — it sorts, and the prose explains the result to a person | In distributed matchmaking the consumer of that prose is another system, which must place the offering in an order without being able to read it. The same choice that protects the buyer from a provider's judgement withholds from the aggregator the one thing it needs |
@@ -882,8 +890,9 @@ rather than for this document.
    filter roughly and then ask a subset of providers properly ([Who answers an inquiry](#mm-who-answers)). An axis answerable only
    in the fine pass costs a round trip per provider; one answerable in the coarse pass costs
    nothing. Nothing here decides the split.
-2. **How are ranked lists from different respondents merged?** Each returns its own
-   `InquiryResult.priority` starting at 1. Without a comparable quantity there is no defined
+2. **How are ranked lists from different respondents merged?**
+   Each respondent numbers its own results from 1 using `InquiryResult.priority`.
+   Without a comparable quantity there is no defined
    answer, and two hubs will produce different orders from identical inputs. Gap M-2.
 3. **Where do the [normalisation rules](#mm-normalisation) run in a distributed matchmaking** — at every
    respondent or at the aggregator? [Normalisation](#mm-normalisation) holds either way; the two give different answers unless
