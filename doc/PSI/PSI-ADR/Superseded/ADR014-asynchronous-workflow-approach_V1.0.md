@@ -1,7 +1,7 @@
 # Asynchronous Workflow Approach
 
 * ID: ADR014
-* Status: :accepted:
+* Status: :superseded: by [ADR050](../Accepted/ADR050-entity-authority-and-event-driven-synchronisation_V1.0.md)
 * Deciders: @cgr @daf @hop
 * Date: 2022-10-21
 * Version: 1.0
