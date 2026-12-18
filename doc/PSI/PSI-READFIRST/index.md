@@ -2,7 +2,7 @@
 
 =begin metadata
 title: "PSI READ-ME-FIRST"
-subtitle: "PSI-READMEFIRST"
+subtitle: "PSI-READFIRST"
 reference: "PSI-READFIRST"
 ---
 dcr_overrides:
@@ -72,6 +72,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Hendrik Oppenberg'
    message: 'No update, just version bump.'
+ - dcr:
+   from: '2026-12-12'
+   to: '2026-12-18'
+   version: 'MS14 [2.2.0]'
+   author: 'Manuel Vigelius'
+   message: 'Added PSI-CST, PSI-DAC, PSI-GID and PSI-ICD-Annex-III to the reference documents, reading orders and document descriptions; fixed the caption of the project management reading order.'
 =end
 
 # Document Meta Information
@@ -94,18 +100,22 @@ Table: Signature Table. {#tbl:signature_table}
 
 ### Reference Documents
 
-| Acronym  | Reference | Title                                        | Version                  |
-|----------|-----------|----------------------------------------------|--------------------------|
-| PSI-DL   | PSI-DL    | PSI CGI Document List                        | current MS (doc version) |
-| PSI-ICD  | PSI-ICD   | PSI Interface Control Document               | see before               |
-| PSI-ADR | PSI-ADR  | PSI Administrative Decision Records | see before               |
-| PSI-REQ  | PSI-REQ   | PSI Requirements                             | see before               |
-| PSI-RR   | PSI-RR    | PSI Risk Register                            | see before               |
-| PSI-SDP  | PSI-SDP   | PSI Strategy And Development Plan            | see before               |
-| PSI-SLF  | PSI-SLF   | PSI Software License File                    | see before               |
-| PSI-TAD  | PSI-TAD   | PSI Terms, Abbreviations and Definitions     | see before               |
-| PSI-TOD  | PSI-TOD   | PSI Tasks and Operations Dictionary          | see before               |
-| PSI-VVP  | PSI-VVP   | PSI Verification And Validation Plan         | see before               |
+| Acronym           | Reference         | Title                                      | Version                  |
+|-------------------|-------------------|--------------------------------------------|--------------------------|
+| PSI-DL            | PSI-DL            | PSI CGI Document List                      | current MS (doc version) |
+| PSI-ADR           | PSI-ADR           | PSI Administrative Decision Records        | see before               |
+| PSI-CST           | PSI-CST           | PSI Case Study                             | see before               |
+| PSI-DAC           | PSI-DAC           | PSI Documentation as Code                  | see before               |
+| PSI-GID           | PSI-GID           | PSI Graphical Interface Definitions        | see before               |
+| PSI-ICD           | PSI-ICD           | PSI Interface Control Document             | see before               |
+| PSI-ICD-Annex-III | PSI-ICD-Annex-III | PSI Interface Control Document - Annex-III | see before               |
+| PSI-REQ           | PSI-REQ           | PSI Requirements                           | see before               |
+| PSI-RR            | PSI-RR            | PSI Risk Register                          | see before               |
+| PSI-SDP           | PSI-SDP           | PSI Strategy And Development Plan          | see before               |
+| PSI-SLF           | PSI-SLF           | PSI Software License File                  | see before               |
+| PSI-TAD           | PSI-TAD           | PSI Terms, Abbreviations and Definitions   | see before               |
+| PSI-TOD           | PSI-TOD           | PSI Tasks and Operations Dictionary        | see before               |
+| PSI-VVP           | PSI-VVP           | PSI Verification And Validation Plan       | see before               |
 
 Table: Reference Documents. {#tbl:reference-documents}
 
@@ -171,15 +181,35 @@ object "PSI-ICD" as ICD{
 object "PSI-VVP" as VVP{
      + Verification and Validation plan
 }
+object "PSI-CST" as CST{
+     + Case study motivating PSI
+}
+object "PSI-GID" as GID{
+     + Guideline for a graphical interface
+     + Visualisation of the processes
+}
+object "PSI-ICD-Annex-III" as ANX3{
+     + EO product types and core attribute set
+     + Vocabularies, units and value ranges
+     + EO matchmaking axes
+}
+object "PSI-DAC" as DAC{
+     + Documentation-as-Code pipeline
+     + Requirements Traceability Matrix
+}
 
-TAD -> TOD
+TAD -> CST
+CST -> TOD
 TOD -> REQ
 REQ -down-> SDP
 SDP -left-> ADR
 ADR -left-> RR
 RR -down-> ICD
-ICD -> SLF
+ICD .down.> ANX3
+ICD -> GID
+GID -> SLF
 SLF -> VVP
+VVP -down-> DAC
 
 @enduml
 
@@ -218,11 +248,22 @@ object "PSI-ICD" as ICD{
 object "PSI-VVP" as VVP{
      + Verification and Validation plan
 }
+object "PSI-GID" as GID{
+     + Guideline for a graphical interface
+     + Visualisation of the processes
+}
+object "PSI-ICD-Annex-III" as ANX3{
+     + EO product types and core attribute set
+     + Vocabularies, units and value ranges
+     + EO matchmaking axes
+}
 
 TAD -> TOD
 TOD -> REQ
 REQ -down-> ICD
-ICD -l> SLF
+ICD .down.> ANX3
+ICD -l> GID
+GID -l> SLF
 SLF .l> VVP
 
 @enduml
@@ -252,21 +293,28 @@ object "PSI-VVP" as VVP{
 object "PSI-ADR" as ADR{
      + Architectural decision records
 }
+object "PSI-DAC" as DAC{
+     + Documentation-as-Code pipeline
+     + Requirements Traceability Matrix
+}
 
 SDP -> ADR
-ADR -> VVP
+ADR -> DAC
+DAC -> VVP
 VVP -> RR
 
 @enduml
 
 ```
 
-![Document Reading Order from Interface Implementation Perspective.](../common/pixel.png){#fig:doc_reading_order2}
+![Document Reading Order from Project Management Perspective.](../common/pixel.png){#fig:doc_reading_order3}
 
 # Description of Documents
 
 The **PSI-TAD** document explains terminology, abbreviations and definitions used throughout all documents.
 It determines the *language* which will be applied to the documents, thus reading this document will grant a common understanding to the other documents.
+
+The case study in **PSI-CST** describes the problem PSI addresses: consumers of (Gov)SatCom products lack timely access, assurance of the desired product attributes and optimal costs.
 
 **PSI-TOD** explains tasks and operations supported by PSI, which are based on given requirements.
 PSI-TOD already mentions the PSI-ICD document, but we recommend reading the ICD after the general structures have been understood or use it only as a reference for now.
@@ -284,7 +332,16 @@ The architecture described in this document is designed to meet needs for interf
 Subsequently, risks that may arise due to decisions being made or strategies being defined within the documents already read are defined in document **PSI-RR**.
 
 Document **PSI-ICD** describes the planned and already prototyped interfaces.
+**PSI-ICD-Annex-III** supplements the ICD for the Earth Observation domain.
+It defines the EO product types, the core metadata attributes with their vocabularies, units and value ranges, and the EO matchmaking axes.
+Read it after the PSI-ICD when building product data sheets or working on EO matchmaking.
+
+**PSI-GID** shows how a graphical interface could present the data and the interaction between user and system.
+It is a guideline for frontend developers and a supplement to understand the processes that the interfaces enable.
+
 Accordingly, (software) licenses applicable to PSI can be reviewed in document **PSI-SLF**.
 
 Eventually, the **PSI-VVP** document contains information on the planned verification and validation.
 Those depend on the ICD definitions as well as the requirements and may change due to the implementation and description of interfaces.
+
+Finally, **PSI-DAC** describes the Documentation-as-Code pipeline that produces these documents and the Requirements Traceability Matrix.
