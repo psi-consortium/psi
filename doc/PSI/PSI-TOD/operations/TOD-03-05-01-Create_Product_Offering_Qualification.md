@@ -87,7 +87,7 @@ The qualification is always created and kept; the request is answered with:
   If the server can qualify at once, the qualification is already `done`, with the results; if a business validation refuses it at once, it is already `rejected`, with the reason in *terminationError* of the items concerned; if the server cannot process it at all, e.g. because of an internal failure, such as when it cannot read its local product catalog, it is already `terminatedWithError`.
   Otherwise it is in a state that is not final, `acknowledged`, or `inProgress` when the processing has already started, possibly with the results of some items.
   The client reads the state to know which case applies.
-* A request that does not conform to the interface specification or to the product schema of an item is answered with `400`; a request that another rule prevents, e.g. a configuration outside the values that the offering allows, with `422`, or with `201` and the qualification `rejected` (see above).
+* A request that does not conform to the interface specification or to the schema of the product type of an item is answered with `400`; a request that another rule prevents, e.g. a configuration outside the values that the offering allows, with `422`, or with `201` and the qualification `rejected` (see above).
   With `400` and `422` no qualification is created.
 
 An offering that is unknown to the PSS or to the provider is not answered with `404`.

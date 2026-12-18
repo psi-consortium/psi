@@ -92,10 +92,10 @@ dcr_overrides:
    message: 'Amended TOD-03-05 after the review of MS13; added qualifications and quotes to the response time of a provider (TOD-01-01-02, TOD-03-05, TOD-03-06).'
  - dcr:
    from: '2026-12-17'
-   to: '2026-12-17'
+   to: '2026-12-18'
    version: 'MS14 [2.2.0]'
    author: 'Dominik Ogrodnik'
-   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD.'
+   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD; added 415 for an unsupported media type to TOD-03-05; stated in TOD-03-05 that a request is checked against the schema of its product type.'
 =end
 
 # Document Meta Information
