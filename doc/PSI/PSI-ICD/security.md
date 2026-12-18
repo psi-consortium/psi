@@ -59,7 +59,7 @@ This chapter describes two aspects, which have to be considered by the server im
 
 First, it has to check the permissions of the client to access any given endpoint.
 For example, there are endpoints that are only allowed to be called by the system governance (see [PSI-TOD]).
-Consequently, any request by other parties must be prohibited, and a 403 status code must be returned as described in the [PSI-ICD].
+Consequently, any request by other parties must be prohibited, and a 403 status code must be returned (see Errors and Validation).
 The most common concept for this is role based access control (RBAC).
 
 If the client is allowed to access the endpoint, the server must also check if the client is allowed to perform the given operation on the requested data.

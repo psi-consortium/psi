@@ -84,6 +84,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Kinga Kocierz, Dominik Ogrodnik'
    message: 'Added PSID648 Quote Management and PSID679 Product Offering Qualification APIs, aligned their update models and states, adopted TMF630 offset pagination, and added observability.'
+ - dcr:
+   from: '2026-12-12'
+   to: '2026-12-18'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Added a chapter on errors and validation.'
 =end
 
 # Document Meta Information
@@ -111,6 +117,7 @@ Table: Signature Table. {#tbl:signature_table}
 | Acronym | Reference | Title                                    | Version                  |
 |---------|-----------|------------------------------------------|--------------------------|
 | PSI-DL  | PSI-DL    | PSI CGI Document List                    | current MS (doc version) |
+| PSI-ADR | PSI-ADR   | PSI Administrative Decision Records      | see before               |
 | PSI-ICD | PSI-ICD   | PSI Interface Control Document           | see before               |
 | PSI-TAD | PSI-TAD   | PSI Terms, Abbreviations and Definitions | see before               |
 | PSI-TOD | PSI-TOD   | PSI Tasks and Operations Dictionary      | see before               |
@@ -191,6 +198,10 @@ The GET endpoints returning lists of objects are paged by offset, as *Part 1* de
 ## Observability
 
 @include [observability](observability.md)
+
+## Errors and Validation
+
+@include [errors](errors.md)
 
 ## Types and Characteristics
 

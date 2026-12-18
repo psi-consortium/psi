@@ -110,6 +110,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Kinga Kocierz, Dominik Ogrodnik, Alexander Brehmer'
    message: 'Accepted ADR044-ADR048 covering TMF648/TMF679 adoption and deviations, product modification scope, and deviation rules; deprecated ADR031 and updated ADR021. ADR049 about AI assisted Capabilities'
+ - dcr:
+   from: '2026-12-18'
+   to: '2026-12-18'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Amended ADR048 (rule 3): a request is checked against the schema of the product type of an item; a business rule checked before the answer may also be reported by creating the resource already in its failed state.'
  =end
 
 # Document Meta Information

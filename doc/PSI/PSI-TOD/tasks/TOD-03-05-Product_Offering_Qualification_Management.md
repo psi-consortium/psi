@@ -86,7 +86,11 @@ The following table shows for each property of the qualification whether it is t
 Table: Product Offering Qualification Content Taken Over and Completed. {#tbl:product-offering-qualification-content-taken-over}
 
 * The inquiry result may already carry the full configuration, when the inquiry asked for every characteristic the product schema requires and the result proposes a product with every characteristic the product specification requires; the customer then only adds what the table lists as completed by the customer.
-* The characteristics are defined on three levels (see [PSI-ICD], Types and Characteristics): the product type, whose product schema (*targetProductSchema*) lists the characteristics common to all providers; the product specification, which a provider bases on a product type and may extend by characteristics of its own; and the product offering, which is based on a product specification and may narrow the values of its characteristics (*prodSpecCharValueUse*).
+* The characteristics are defined on three levels (see [PSI-ICD], Types and Characteristics):
+  * the product type, whose product schema (*targetProductSchema*) lists the characteristics common to all providers;
+  * the product specification, which a provider bases on a product type and may narrow, by leaving out optional characteristics or narrowing their values, and which may also carry additional characteristics of the provider that the PSS may ignore or show as they are;
+  * the product offering, which is based on a product specification and may narrow the values of its characteristics (*prodSpecCharValueUse*).
+
   The inquiry states values of the characteristics of a product type; its result returns the offerings in full, with the values they allow (*prodSpecCharValueUse*), together with the product specifications on which they are based, with their characteristics (*productSpecCharacteristic*), and, where the provider proposes one, a configured product (*product*).
   The item of a qualification carries values of the characteristics of the product specification, within the values that the offering allows; where the returned offering leaves a value to the customer, e.g. by allowing a range or several values, the customer sets it in the qualification.
 * The place of delivery is a characteristic of the product where its product schema defines one, e.g. the location of the satellite access link trunk (*ipUniAccessLinkTrunk.location* of a Basic Internet Access), and *product.place* is then not used; a product whose schema defines no place, e.g. a satellite terminal, carries it in *product.place*.
@@ -231,7 +235,7 @@ The result is absent until the qualification, or the item, is completed, and the
 
 A request can be refused in three ways, which the clients have to tell apart:
 
-* A request that does not conform to the interface specification or to the product schema of an item, or one the client may not send, is answered with an HTTP error code (`4xx`), e.g. `400` or `403` (see the table below), and no qualification is created.
+* A request that does not conform to the interface specification or to the schema of the product type of an item, or one the client may not send, is answered with an HTTP error code (`4xx`), e.g. `400` or `403` (see the table below), and no qualification is created.
 * A qualification that business validations prevent from starting, e.g. because an offering is not in the catalog of the PSS or a configuration is outside the values that the offering allows, is refused: a server that detects it before it answers the request either answers with `422` and creates no qualification, or answers with `201` and the qualification `rejected`; a server that detects it later, e.g. when a provider refuses an item, ends the qualification `rejected`. The reason is given in *terminationError* of the items.
 * A qualification that was processed and answered negatively ends `done` with the result `red`.
 
@@ -242,7 +246,7 @@ The PSS and the provider answer the qualification operations with the following 
 | `201` | Create                 | The qualification is created; it is returned in its current state: `acknowledged`, `inProgress`, `done` when it was qualified at once, `rejected` when it was refused at once, or `terminatedWithError` when it could not be processed at all. |
 | `200` | Update, View, View All | The qualification is changed, or the qualification or a page of qualifications is returned.                                            |
 | `202` | Update                 | The change is accepted and carried out later; the answer has no body. Until then the qualification stays unchanged, and the client learns about the outcome by the event notification or by retrieving the qualification. A change other than a cancel that a provider or another PSS refuses ends the qualification `rejected` or `terminatedWithError`; a cancel always ends it `cancelled` (see [TOD-03-05-02](#tod-03-05-02-updateproductofferingqualification)). |
-| `400` | All                    | The request does not conform to the interface specification or to the product schema of an item, or a query parameter is invalid, e.g. a negative *offset*; nothing is created or changed. |
+| `400` | All                    | The request does not conform to the interface specification or to the schema of the product type of an item, or a query parameter is invalid, e.g. a negative *offset*; nothing is created or changed. |
 | `401` | All                    | The client is not authenticated.                                                                                                                                          |
 | `403` | All                    | The client may not carry out the operation, e.g. on a qualification it may not access.                                                                                   |
 | `404` | Update, View           | There is no qualification with the given identifier.                                                                                                                      |
@@ -250,7 +254,7 @@ The PSS and the provider answer the qualification operations with the following 
 | `409` | Update                 | The current state of the qualification does not allow the change, e.g. any change of a qualification in a final state, or any change while an earlier change is still being carried out; the qualification is unchanged.                   |
 | `422` | Create, Update         | Another rule prevents the request, e.g. an offering that is not in the catalog of the PSS or a configuration outside the values that the offering allows; nothing is created or changed. |
 | `500` | All                    | An error of the server; the client can retry later.                                                                                                                       |
-| `501` | All                    | The server does not support an optional feature of the request, e.g. an attribute selection with JSONPath or a JSON Patch Query.                                         |
+| `501` | All                    | The server does not support an optional feature of the request, e.g. JSONPath in an attribute selection or in a JSON Patch Query.                                       |
 | `503` | All                    | The server is temporarily unavailable; the client can retry later.                                                                                                        |
 
 Table: Product Offering Qualification Response Codes. {#tbl:product-offering-qualification-response-codes}
