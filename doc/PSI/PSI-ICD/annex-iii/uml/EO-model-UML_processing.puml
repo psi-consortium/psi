@@ -1,0 +1,84 @@
+@startuml EO_ProductSpecification_processing
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty methods
+
+class EoProductSpecification
+
+abstract class ProcessingProfile {
+  .. grid sampling ..
+  +pixelSamplingInterpretation : PixelSamplingInterpretation
+  +resamplingMethod : ResamplingMethod
+  .. geometry and terrain ..
+  +geometryProjection : GeometryProjection *
+  +terrainHandling : TerrainHandling *
+  +elevationModel : ElevationModel *
+  +mapProjectionFamily : MapProjectionFamily *
+  +epsgCode : Integer *
+  .. pixel values ..
+  +pixelDataType : PixelDataType *
+  +bitsPerSample : Integer *
+  +noDataValue : Decimal
+  .. fitness and conformance ..
+  +ardFamily : ArdFamily *
+  +ardConformanceLevel : ArdConformanceLevel *
+  +ardSpecVersion : String *
+  +standardConformance : StandardConformance [0..*]
+}
+
+class SarProcessingProfile {
+  .. multi-looking ..
+  +looksRange : Integer *
+  +looksAzimuthMin : Integer *
+  +looksAzimuthMax : Integer *
+  +enl : Decimal *
+  +lookOverlapRange : Decimal
+  +lookOverlapAzimuth : Decimal
+  +lookBandwidthRange : Decimal <<Hz>>
+  +lookBandwidthAzimuth : Decimal <<Hz>>
+  .. spectral weighting ..
+  +weightingFunctionRange : WeightingFunction *
+  +weightingFunctionAzimuth : WeightingFunction *
+  +weightingCoefficientRange : Decimal
+  +weightingCoefficientAzimuth : Decimal
+  .. grid sampling ..
+  +pixelSpacingRange : Decimal <<m>> *
+  +pixelSpacingAzimuth : Decimal <<m>> *
+  .. pixel values ..
+  +radiometricCalibrationApplied : Boolean *
+  +backscatterConvention : BackscatterRef [1..*] *
+  +pixelScale : PixelScale *
+  +speckleFilter : SpeckleFilter *
+  .. fitness ..
+  +interferometricUse : Boolean *
+}
+
+class OpticalProcessingProfile {
+  .. grid sampling ..
+  +pixelSpacingX : Decimal <<m>> *
+  +pixelSpacingY : Decimal <<m>> *
+  .. pixel values ..
+  +radiometricQuantity : RadiometricQuantity [1..*] *
+  .. radiometric corrections ..
+  +atmosphericCorrectionMethod : String
+  +brdfCorrection : BrdfCorrection
+  +brdfOutputConvention : String
+  +cloudMask : String
+  +cloudMaskAlgorithm : String
+  .. spatial enhancement ..
+  +pansharpeningApplied : Boolean *
+  +resolutionEnhancement : ResolutionEnhancement *
+}
+
+class StandardConformance <<valueType>> {
+  +standard : ConformanceStandard *
+  +version : String *
+}
+
+EoProductSpecification "1" *-- "1" ProcessingProfile
+ProcessingProfile <|-- SarProcessingProfile
+ProcessingProfile <|-- OpticalProcessingProfile
+ProcessingProfile "1" *-- "0..*" StandardConformance
+
+@enduml

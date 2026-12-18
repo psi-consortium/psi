@@ -1,0 +1,122 @@
+@startuml EO_ProductSpecification_quality
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty methods
+
+class EoProductSpecification
+
+class QualityProfile {
+  +qualityQualifier : QualityQualifier [1..3] *
+  +qualityValidIncidence : AngleRange
+  +qualityValidOffNadir : AngleRange
+}
+
+class QualityQualifier <<valueType>> {
+  +scope : QualityScope *
+  +basis : QualityBasis *
+  +aggregation : QualityAggregation *
+}
+
+abstract class RadiometricQuality {
+  +radiometricAccuracyAbs : RadiometricFigure *
+  +radiometricAccuracyRel : RadiometricFigure *
+}
+
+class SarRadiometricQuality {
+  +neszMin : Decimal <<dB>> *
+  +neszMax : Decimal <<dB>> *
+  +radiometricResolution : Decimal <<dB>>
+  .. ambiguities — two conventions ..
+  +azimuthAmbiguityRatio : Decimal <<dB>>
+  +rangeAmbiguityRatio : Decimal <<dB>>
+  +distributedTargetAmbiguityRatio : Decimal <<dB>>
+  +pointTargetAmbiguityRatio : Decimal <<dB>>
+}
+
+class OpticalRadiometricQuality {
+  +snr : SnrFigure [0..*]
+  +nedt : NedtFigure [0..*]
+}
+
+class RadiometricFigure <<valueType>> {
+  +value : Decimal *
+  +sigmaMultiplier : Integer *
+}
+
+class SnrFigure <<valueType>> {
+  +band : String [1..*] *
+  +snr : Decimal *
+  +referenceRadiance : Decimal <<W m-2 sr-1 um-1>> *
+}
+
+class NedtFigure <<valueType>> {
+  +band : String [1..*] *
+  +nedt : Decimal <<K>> *
+  +referenceTemperature : Decimal <<K>> *
+}
+
+class GeometricQuality {
+  +geolocationAccuracy : GeolocationAccuracy *
+  +channelCoRegistrationAccuracy : Decimal <<pixel>>
+}
+
+class SarGeometricQuality {
+  .. impulse response side lobes ..
+  +peakSideLobeRatioRange : Decimal <<dB>>
+  +peakSideLobeRatioAzimuth : Decimal <<dB>>
+  +integratedSideLobeRatioRange : Decimal <<dB>>
+  +integratedSideLobeRatioAzimuth : Decimal <<dB>>
+  .. buyer-supplied control points ..
+  +gcpSupported : Boolean *
+  +gcpFormatAccepted : GcpFileFormat [0..*]
+  +gcpTypeAccepted : GcpType [0..*]
+  +gcpMinCount : Integer
+  +gcpMaxCount : Integer
+  +gcpAccuracyRequired : Decimal <<m>>
+  +geolocationAccuracyWithGcp : GeolocationAccuracy
+  +gcpSet : GcpSet
+}
+
+class InterpretabilityQuality {
+  +niirs : Decimal
+  +niirsScale : NiirsScale
+}
+
+class SarInterpretabilityQuality {
+  +informationDensity : Decimal <<bit/m2>>
+}
+
+class GeolocationAccuracy <<valueType>> {
+  +value : Decimal <<m>> *
+  +metric : GeolocationMetric *
+  +terrainCorrected : Boolean *
+  +ephemerisClass : EphemerisClass
+}
+
+class GcpSet <<valueType>> {
+  +reference : URI *
+  +format : GcpFileFormat *
+  +pointType : GcpType [1..*] *
+  +epsgCode : Integer *
+  +pointCount : Integer *
+  +declaredAccuracy : Decimal <<m>> *
+}
+
+EoProductSpecification "1" *-- "0..1" QualityProfile
+QualityProfile "1" *-- "1" RadiometricQuality
+QualityProfile "1" *-- "1" GeometricQuality
+QualityProfile "1" *-- "0..1" InterpretabilityQuality
+QualityProfile "1" *-- "1..3" QualityQualifier : one per group >
+RadiometricQuality <|-- SarRadiometricQuality
+RadiometricQuality <|-- OpticalRadiometricQuality
+RadiometricQuality "1" *-- "2" RadiometricFigure : abs. and rel. >
+OpticalRadiometricQuality "1" *-- "0..*" SnrFigure : one per band set >
+OpticalRadiometricQuality "1" *-- "0..*" NedtFigure : one per thermal band set >
+GeometricQuality <|-- SarGeometricQuality
+GeometricQuality "1" *-- "1" GeolocationAccuracy : base >
+SarGeometricQuality "1" *-- "0..1" GeolocationAccuracy : with GCP >
+SarGeometricQuality "1" *-- "0..1" GcpSet : buyer input >
+InterpretabilityQuality <|-- SarInterpretabilityQuality
+
+@enduml

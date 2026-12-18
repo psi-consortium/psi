@@ -1,0 +1,213 @@
+@startuml EO_ProductSpecification
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty methods
+
+class EoProductSpecification {
+  .. classification ..
+  +sensorType : SensorType *
+  +productType : ProductType *
+  .. platform identity (maybe) ..
+  +constellation : String
+  +platform : String [0..*]
+  +instrument : String [0..*]
+  .. identity labels ..
+  +resolutionClass : ResolutionClass
+  +copernicusCMClass : CopernicusCMClass
+  +systematicProduction : Boolean *
+  .. dependent on productType ..
+  +dataType : DataType
+  +processingLevel : ProcessingLevel *
+  +geophysicalVariable : GeophysicalVariable
+}
+
+class LicensingProfile {
+  +licenceModel : LicenceModel *
+  +eulaTemplate : EulaTemplate *
+  +permittedPurpose : PermittedPurpose [1..*] *
+  +eligibleBuyerClass : EligibleBuyerClass [1..*] *
+  +exportControl : ExportControl [1..*] *
+  +securityClassification : SecurityClassification *
+}
+
+class CompositeProfile {
+  +temporalAggregation : TemporalAggregation *
+  +aggregationPeriod : Duration
+  +gridReferenceSystem : GridReferenceSystem *
+  +gridSpacing : Decimal <<m>> *
+  +compositingMethod : CompositingMethod
+  +gapFillingMethod : GapFillingMethod *
+  .. SAR ..
+  +minSourceAcquisitions : Integer
+  +normalizedIncidenceAngle : Decimal <<deg>>
+  .. optical ..
+  +radiometricBalancing : RadiometricBalancing
+}
+
+class QualityProfile
+
+abstract class ProcessingProfile
+
+class RevisitProfile {
+  +revisitTimeMin : Duration *
+  +revisitTimeMax : Duration *
+  +revisitReferenceLatitude : Decimal <<deg>> *
+  +repeatCycle : Duration
+  +orbitTubeDiameter : Decimal <<m>>
+}
+
+abstract class AccessProfile
+
+abstract class SensorProfile {
+}
+
+class SarSensorProfile {
+  +frequencyBand : FrequencyBand *
+  +centerFrequency : Decimal <<GHz>> *
+  +bandwidth : Decimal <<GHz>> *
+  +polarization : Polarization [1..4] *
+  +polarizationMode : PolarizationMode *
+}
+
+class OpticalSensorProfile {
+  +quantisationBits : Integer *
+  +nightImaging : Boolean
+  .. hyperspectral ..
+  +bandCount : Integer
+  +spectralSamplingInterval : Decimal <<nm>>
+}
+
+class SpectralBand <<valueType>> {
+  +bandName : String *
+  +commonName : BandCommonName [0..1]
+  +centreWavelength : Decimal <<nm>> *
+  +fwhm : Decimal <<nm>> *
+  +spectralResponseRef : String [0..*]
+  +scale : Decimal
+  +offset : Decimal
+}
+
+abstract class AcquisitionProfile {
+  +collectionStrategy : CollectionStrategy *
+  +incidenceAngle : AngleRange *
+  +offNadirAngle : AngleRange *
+  +orbitDirection : OrbitDirection [1..*] *
+}
+
+class SarAcquisitionProfile {
+  +incidenceAngleVariation : Decimal <<deg>>
+  +observationDirection : ObservationDirection [1..*] *
+  +squintAngleMax : Decimal <<deg>>
+  +illuminationTime : Duration *
+}
+
+class OpticalAcquisitionProfile {
+  +viewingAzimuth : AngleRange
+  .. scene conditions ..
+  +sunElevation : AngleRange *
+  +sunAzimuth : AngleRange
+  +cloudCoverMax : Percent *
+}
+
+abstract class CoverageGeometry {
+  +footprintAreaNominal : Decimal <<km2>> *
+}
+
+class SwathCoverage {
+  +swathWidth : Decimal <<km>> *
+  +subSwathCount : Integer
+  +stripLengthMin : Decimal <<km>> *
+  +stripLengthMax : Decimal <<km>> *
+}
+
+class SceneCoverage {
+  +sceneWidth : Decimal <<km>> *
+  +sceneLengthMin : Decimal <<km>> *
+  +sceneLengthMax : Decimal <<km>> *
+}
+
+class Resolution <<valueType>> {
+  +band : String [0..*]
+  +axis : ResolutionAxis *
+  +valueMin : Decimal <<m>> *
+  +valueMax : Decimal <<m>> *
+  +plane : ResolutionPlane
+  +referenceAngle : AngleRange
+  +averagedOverOrbits : Boolean
+}
+
+class TargetProfile {
+  +serviceArea : ServiceArea [0..*]
+  +timeOfInterest : TimePeriod
+  .. requested area travels as Product.place[role=requestedAoi] ..
+  +targetGeometryType : TargetGeometryType [1..*] *
+  +targetAreaMin : Decimal <<km2>> *
+  +targetAreaMax : Decimal <<km2>> *
+  +clippingSupported : Boolean *
+  +minCoverageFraction : Decimal *
+}
+
+class ServiceArea <<valueType>> {
+  +area : GeoJSON *
+  +coverageType : CoverageType *
+  +restrictionBasis : RestrictionBasis *
+  +note : String
+}
+
+class TimePeriod <<valueType>> {
+  +startDateTime : DateTime
+  +endDateTime : DateTime
+}
+
+class DeliveryProfile {
+  +fileFormat : FileFormatSpec [1..*] *
+  +volumeMinGB : Decimal *
+  +volumeMaxGB : Decimal *
+  +maxBandFileSize : Decimal <<GB>> *
+  +deliveryChannel : DeliveryChannel [1..*] *
+  +ogcService : OgcService [0..*]
+  +multiSceneDelivery : MultiSceneDelivery [1..*] *
+}
+
+class FileFormatSpec <<valueType>> {
+  +format : FileFormat *
+  +metadataFormat : MetadataStandard *
+  +metadataExtensions : String [0..*]
+  +deprecated : Boolean
+}
+
+class AssetLayer <<valueType>> {
+  +role : AssetRole *
+  +presence : AssetPresence *
+}
+
+EoProductSpecification "1" *-up- "1" LicensingProfile
+EoProductSpecification "1" *-up- "0..1" CompositeProfile
+EoProductSpecification "1" *-up- "0..1" QualityProfile
+EoProductSpecification "1" *-up- "1" ProcessingProfile
+EoProductSpecification "1" *-up- "1" RevisitProfile
+EoProductSpecification "1" *-up- "1..2" AccessProfile
+EoProductSpecification "1" *-- "1" SensorProfile
+EoProductSpecification "1" *-- "1" AcquisitionProfile
+EoProductSpecification "1" *-- "1..*" Resolution : one or more per axis (optical: per band set) >
+EoProductSpecification "1" *-- "1" TargetProfile
+EoProductSpecification "1" *-- "1" DeliveryProfile
+
+SensorProfile <|-- SarSensorProfile
+SensorProfile <|-- OpticalSensorProfile
+OpticalSensorProfile "1" *-- "0..*" SpectralBand : one per band >
+
+AcquisitionProfile <|-- SarAcquisitionProfile
+AcquisitionProfile <|-- OpticalAcquisitionProfile
+AcquisitionProfile "1" *-- "1" CoverageGeometry
+CoverageGeometry <|-- SwathCoverage
+CoverageGeometry <|-- SceneCoverage
+
+TargetProfile "1" *-- "0..*" ServiceArea : declared reach >
+TargetProfile "1" *-- "0..1" TimePeriod : timeOfInterest >
+
+DeliveryProfile "1" *-- "1..*" FileFormatSpec : one per format pairing >
+DeliveryProfile "1" *-- "1..*" AssetLayer : one per layer >
+
+@enduml
