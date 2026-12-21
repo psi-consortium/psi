@@ -34,12 +34,6 @@
           },
           {
             "$ref": "#/components/parameters/Limit"
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -82,12 +76,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "requestBody": {
@@ -98,12 +86,7 @@
             "$ref": "#/components/responses/201Product"
           },
           "202": {
-            "description": "Accepted",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            }
+            "description": "Accepted"
           },
           "400": {
             "$ref": "#/components/responses/400"
@@ -149,12 +132,6 @@
           },
           {
             "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -197,12 +174,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -254,12 +225,6 @@
           },
           {
             "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "requestBody": {
@@ -270,12 +235,7 @@
             "$ref": "#/components/responses/200Product_Patch"
           },
           "202": {
-            "description": "Accepted",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            }
+            "description": "Accepted"
           },
           "400": {
             "$ref": "#/components/responses/400"
@@ -9239,28 +9199,13 @@
     },
     "responses": {
       "202": {
-        "description": "Accepted",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        }
+        "description": "Accepted"
       },
       "204": {
-        "description": "Deleted",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        }
+        "description": "Deleted"
       },
       "400": {
         "description": "Bad Request",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9271,11 +9216,6 @@
       },
       "401": {
         "description": "Unauthorized",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9286,11 +9226,6 @@
       },
       "403": {
         "description": "Forbidden",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9301,11 +9236,6 @@
       },
       "404": {
         "description": "Not Found",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9316,11 +9246,6 @@
       },
       "405": {
         "description": "Method Not allowed",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9331,11 +9256,6 @@
       },
       "409": {
         "description": "Conflict",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9346,11 +9266,6 @@
       },
       "500": {
         "description": "Internal Server Error",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9361,11 +9276,6 @@
       },
       "501": {
         "description": "Not Implemented",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9376,11 +9286,6 @@
       },
       "503": {
         "description": "Service Unavailable",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9397,9 +9302,6 @@
           },
           "X-Result-Count": {
             "$ref": "#/components/headers/X-Result-Count"
-          },
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
           }
         },
         "content": {
@@ -9423,11 +9325,6 @@
       },
       "200Product_Get": {
         "description": "Success",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9446,11 +9343,6 @@
       },
       "200Product_Patch": {
         "description": "Success",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9524,11 +9416,6 @@
       },
       "201Product": {
         "description": "OK/Created",
-        "headers": {
-          "X-Correlation-ID": {
-            "$ref": "#/components/headers/X-Correlation-ID"
-          }
-        },
         "content": {
           "application/json": {
             "schema": {
@@ -9589,24 +9476,6 @@
         "explode": true,
         "schema": {
           "type": "integer"
-        }
-      },
-      "X-Correlation-ID": {
-        "name": "X-Correlation-ID",
-        "in": "header",
-        "description": "Correlation identifier of the processing. See PSI-ICD, chapter Observability.",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      "traceparent": {
-        "name": "traceparent",
-        "in": "header",
-        "description": "W3C Trace Context. See PSI-ICD, chapter Observability.",
-        "required": false,
-        "schema": {
-          "type": "string"
         }
       }
     },
@@ -10835,12 +10704,6 @@
         "explode": false,
         "schema": {
           "type": "integer"
-        }
-      },
-      "X-Correlation-ID": {
-        "description": "Correlation identifier of the request. See PSI-ICD, chapter Observability.",
-        "schema": {
-          "type": "string"
         }
       }
     },

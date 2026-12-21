@@ -14,8 +14,6 @@
 | Name | Type | Required | Description |
 | ------ | ------ | --- | ------------ |
 | id | string | Yes | Identifier of the CancelPerformanceJob |
-| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
-| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of GET cancelPerformanceJob/{id}. {#tbl:cancelPerformanceJob-id.get.md:parameters}
 

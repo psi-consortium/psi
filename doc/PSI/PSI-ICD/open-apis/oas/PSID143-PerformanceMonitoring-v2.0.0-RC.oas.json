@@ -210,12 +210,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -245,9 +239,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -263,11 +254,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -278,11 +264,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -293,11 +274,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -308,11 +284,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -326,11 +297,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -348,14 +314,6 @@
         "summary": "Creates a Performance Job.",
         "description": "A request initiated by the Buyer/Client to create a Performance Job in the Seller/Server system to indicate performance monitoring objectives.",
         "operationId": "createPerformanceJob",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The Performance Job to be created.",
           "content": {
@@ -370,11 +328,6 @@
         "responses": {
           "201": {
             "description": "'Created (https://tools.ietf.org/html/rfc7231#section-6.3.2)'",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -385,11 +338,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -400,11 +348,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -415,11 +358,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -430,11 +368,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -448,11 +381,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -483,22 +411,11 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "'OK. (https://tools.ietf.org/html/rfc7231#section-6.3.1)'",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -509,11 +426,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -524,11 +436,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -539,11 +446,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -554,11 +456,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -569,11 +466,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -669,12 +561,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -704,9 +590,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -722,11 +605,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -737,11 +615,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -752,11 +625,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -767,11 +635,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -785,11 +648,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -800,11 +658,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -821,14 +674,6 @@
         ],
         "description": "A request initiated by the Buyer/Client to cancel  a Performance Monitoring Job in the Seller/Server system.",
         "operationId": "createCancelPerformanceJob",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The CancelPerformanceJob to be created.",
           "content": {
@@ -843,11 +688,6 @@
         "responses": {
           "201": {
             "description": "Created",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -858,11 +698,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -873,11 +708,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -888,11 +718,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -903,11 +728,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -921,11 +741,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -936,11 +751,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -971,22 +781,11 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "Success",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -997,11 +796,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1012,11 +806,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1027,11 +816,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1042,11 +826,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1057,11 +836,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1072,11 +846,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1172,12 +941,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -1207,9 +970,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -1225,11 +985,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1240,11 +995,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1255,11 +1005,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1270,11 +1015,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1288,11 +1028,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1303,11 +1038,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1324,14 +1054,6 @@
         ],
         "description": "A request initiated by the Buyer/Client to modify a Performance Monitoring Job in the Seller/Server system.",
         "operationId": "createModifyPerformanceJob",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The ModifyPerformanceJob to be created.",
           "content": {
@@ -1346,11 +1068,6 @@
         "responses": {
           "201": {
             "description": "Created",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1361,11 +1078,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1376,11 +1088,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1391,11 +1098,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1406,11 +1108,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1424,11 +1121,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1439,11 +1131,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1474,22 +1161,11 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "Success",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1500,11 +1176,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1515,11 +1186,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1530,11 +1196,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1545,11 +1206,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1560,11 +1216,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1575,11 +1226,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1675,12 +1321,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -1710,9 +1350,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -1728,11 +1365,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1743,11 +1375,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1758,11 +1385,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1773,11 +1395,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1791,11 +1408,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1806,11 +1418,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1827,14 +1434,6 @@
         ],
         "description": "A request initiated by the Buyer/Client to resume  a Performance Monitoring Job in the Seller/Server system.",
         "operationId": "createResumePerformanceJob",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The ResumePerformanceJob to be created.",
           "content": {
@@ -1849,11 +1448,6 @@
         "responses": {
           "201": {
             "description": "Created",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1864,11 +1458,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1879,11 +1468,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1894,11 +1478,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1909,11 +1488,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1927,11 +1501,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1942,11 +1511,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1977,22 +1541,11 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "Success",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2003,11 +1556,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2018,11 +1566,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2033,11 +1576,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2048,11 +1586,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2063,11 +1596,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2078,11 +1606,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2178,12 +1701,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -2213,9 +1730,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -2231,11 +1745,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2246,11 +1755,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2261,11 +1765,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2276,11 +1775,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2294,11 +1788,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2309,11 +1798,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2330,14 +1814,6 @@
         ],
         "description": "A request initiated by the Buyer/Client to suspend  a Performance Monitoring Job in the Seller/Server system.",
         "operationId": "createSuspendPerformanceJob",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The SuspendPerformanceJob to be created.",
           "content": {
@@ -2352,11 +1828,6 @@
         "responses": {
           "201": {
             "description": "Created",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2367,11 +1838,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2382,11 +1848,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2397,11 +1858,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2412,11 +1868,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2430,11 +1881,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2445,11 +1891,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2480,22 +1921,11 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "Success",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2506,11 +1936,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2521,11 +1946,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2536,11 +1956,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2551,11 +1966,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2566,11 +1976,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2581,11 +1986,6 @@
           },
           "501": {
             "description": "Method not implemented.",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2605,14 +2005,6 @@
         "summary": "Creates a PerformanceJobComplexQuery.",
         "description": "A request initiated by the Buyer/Client to create  a Performance Monitoring Job Complex Query in the Seller/Server system.",
         "operationId": "createPerformanceJobComplexQuery",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The PerformanceJobComplexQuery to be created.",
           "content": {
@@ -2627,11 +2019,6 @@
         "responses": {
           "200": {
             "description": "'OK. (https://tools.ietf.org/html/rfc7231#section-6.3.1)'",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2645,11 +2032,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2660,11 +2042,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2675,11 +2052,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2690,11 +2062,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2708,11 +2075,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2911,12 +2273,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -2946,9 +2302,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -2964,11 +2317,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2979,11 +2327,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -2994,11 +2337,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3009,11 +2347,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3027,11 +2360,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3049,14 +2377,6 @@
         "summary": "Creates a Performance Report.",
         "description": "A request initiated by the Buyer/Client to create an ad-hoc Performance Report based on existing performance data in the  Seller/Server system.",
         "operationId": "createPerformanceReport",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The Performance Report to be created.",
           "content": {
@@ -3071,11 +2391,6 @@
         "responses": {
           "201": {
             "description": "'Created (https://tools.ietf.org/html/rfc7231#section-6.3.2)'",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3086,11 +2401,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3101,11 +2411,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3116,11 +2421,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3131,11 +2431,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3149,11 +2444,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3184,22 +2474,11 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "'OK. (https://tools.ietf.org/html/rfc7231#section-6.3.1)'",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3210,11 +2489,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3225,11 +2499,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3240,11 +2509,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3255,11 +2519,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3270,11 +2529,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3294,14 +2548,6 @@
         "summary": "Creates a PerformanceReportComplexQuery.",
         "description": "A request initiated by the Buyer/Client to create  a Performance Measurement Report Complex Query  in the Seller/Server system.",
         "operationId": "createPerformanceReportComplexQuery",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
-          }
-        ],
         "requestBody": {
           "description": "The PerformanceReportComplexQuery to be created.",
           "content": {
@@ -3316,11 +2562,6 @@
         "responses": {
           "200": {
             "description": "'OK. (https://tools.ietf.org/html/rfc7231#section-6.3.1)'",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3334,11 +2575,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3349,11 +2585,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3364,11 +2595,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3379,11 +2605,6 @@
           },
           "422": {
             "description": "Unprocessable entity due to the business validation problems",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -3397,11 +2618,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -4994,34 +4210,6 @@
           }
         },
         "description": "Base Extensible schema for use in TMForum Open-APIs - When used for in a schema it means that the Entity described by the schema  MUST be extended with the @type"
-      }
-    },
-    "parameters": {
-      "X-Correlation-ID": {
-        "name": "X-Correlation-ID",
-        "in": "header",
-        "description": "Correlation identifier of the processing. See PSI-ICD, chapter Observability.",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      "traceparent": {
-        "name": "traceparent",
-        "in": "header",
-        "description": "W3C Trace Context. See PSI-ICD, chapter Observability.",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    },
-    "headers": {
-      "X-Correlation-ID": {
-        "description": "Correlation identifier of the request. See PSI-ICD, chapter Observability.",
-        "schema": {
-          "type": "string"
-        }
       }
     }
   }

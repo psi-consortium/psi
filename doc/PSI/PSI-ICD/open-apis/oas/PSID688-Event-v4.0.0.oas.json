@@ -66,21 +66,12 @@
             "schema": {
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "Success",
             "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              },
               "X-Total-Count": {
                 "description": "Total number of items matching criteria",
                 "schema": {
@@ -107,11 +98,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -122,11 +108,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -137,11 +118,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -152,11 +128,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -167,11 +138,6 @@
           },
           "405": {
             "description": "Method Not allowed",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -182,11 +148,6 @@
           },
           "409": {
             "description": "Conflict",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -197,11 +158,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -228,12 +184,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "requestBody": {
@@ -250,11 +200,6 @@
         "responses": {
           "201": {
             "description": "Created",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -265,11 +210,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -280,11 +220,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -295,11 +230,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -310,11 +240,6 @@
           },
           "405": {
             "description": "Method Not allowed",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -325,11 +250,6 @@
           },
           "409": {
             "description": "Conflict",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -340,11 +260,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -389,21 +304,12 @@
             "schema": {
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "200": {
             "description": "Success",
             "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              },
               "X-Total-Count": {
                 "description": "Total number of items matching criteria",
                 "schema": {
@@ -430,11 +336,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -445,11 +346,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -460,11 +356,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -475,11 +366,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -490,11 +376,6 @@
           },
           "405": {
             "description": "Method Not allowed",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -505,11 +386,6 @@
           },
           "409": {
             "description": "Conflict",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -520,11 +396,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -588,12 +459,6 @@
             "schema": {
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
@@ -615,9 +480,6 @@
                 "schema": {
                   "type": "integer"
                 }
-              },
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
               }
             },
             "content": {
@@ -633,11 +495,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -648,11 +505,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -663,11 +515,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -678,11 +525,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -693,11 +535,6 @@
           },
           "405": {
             "description": "Method Not allowed",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -708,11 +545,6 @@
           },
           "409": {
             "description": "Conflict",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -723,11 +555,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -756,12 +583,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "requestBody": {
@@ -778,11 +599,6 @@
         "responses": {
           "201": {
             "description": "Created",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -793,11 +609,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -808,11 +619,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -823,11 +629,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -838,11 +639,6 @@
           },
           "405": {
             "description": "Method Not allowed",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -853,11 +649,6 @@
           },
           "409": {
             "description": "Conflict",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -868,11 +659,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -915,31 +701,15 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/X-Correlation-ID"
-          },
-          {
-            "$ref": "#/components/parameters/traceparent"
           }
         ],
         "responses": {
           "204": {
             "description": "Deleted",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": { }
           },
           "400": {
             "description": "Bad Request",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -950,11 +720,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -965,11 +730,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -980,11 +740,6 @@
           },
           "404": {
             "description": "Not Found",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -995,11 +750,6 @@
           },
           "405": {
             "description": "Method Not allowed",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1010,11 +760,6 @@
           },
           "409": {
             "description": "Conflict",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1025,11 +770,6 @@
           },
           "500": {
             "description": "Internal Server Error",
-            "headers": {
-              "X-Correlation-ID": {
-                "$ref": "#/components/headers/X-Correlation-ID"
-              }
-            },
             "content": {
               "application/json;charset=utf-8": {
                 "schema": {
@@ -1642,34 +1382,6 @@
             "description": "A characteristic which value is a Float."
           }
         ]
-      }
-    },
-    "parameters": {
-      "X-Correlation-ID": {
-        "name": "X-Correlation-ID",
-        "in": "header",
-        "description": "Correlation identifier of the processing. See PSI-ICD, chapter Observability.",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      "traceparent": {
-        "name": "traceparent",
-        "in": "header",
-        "description": "W3C Trace Context. See PSI-ICD, chapter Observability.",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    },
-    "headers": {
-      "X-Correlation-ID": {
-        "description": "Correlation identifier of the request. See PSI-ICD, chapter Observability.",
-        "schema": {
-          "type": "string"
-        }
       }
     }
   },
