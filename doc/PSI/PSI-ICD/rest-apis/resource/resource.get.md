@@ -22,6 +22,8 @@
 | after | string | No | An opaque string value representing the page results after the cursor value |
 | sort | string | No | The default direction is Ascending order, the use of the modifier in front of the sort field name, “-“, changes the sort order direction. |
 | filter | string | No | Filter a collection using JSONPath |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of GET resource. {#tbl:resource.get.md:parameters}
 

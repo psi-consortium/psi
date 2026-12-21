@@ -84,6 +84,12 @@ dcr_overrides:
    version: 'MS13 [2.1.0]'
    author: 'Kinga Kocierz, Dominik Ogrodnik'
    message: 'Added PSID648 Quote Management and PSID679 Product Offering Qualification APIs, aligned their update models and states, adopted TMF630 offset pagination, and added observability.'
+ - dcr:
+   from: '2026-12-12'
+   to: '2026-12-21'
+   version: 'PSI-DOC-VERSION'
+   author: 'Manuel Vigelius'
+   message: 'Declared the headers traceparent and X-Correlation-ID in every PSI OpenAPI definition.'
 =end
 
 # Document Meta Information

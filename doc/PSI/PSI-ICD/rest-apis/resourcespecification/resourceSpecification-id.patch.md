@@ -17,6 +17,8 @@
 | ------ | ------ | --- | ------------ |
 | id | string | Yes | Identifier of the Resource |
 | fields | string | No | Comma-separated properties to be provided in response |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of PATCH resourceSpecification/{id}. {#tbl:resourceSpecification-id.patch.md:parameters}
 
