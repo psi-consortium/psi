@@ -16,6 +16,8 @@
 | Name | Type | Required | Description |
 | ------ | ------ | --- | ------------ |
 | id | string | Yes | Identifier of the Resource |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of DELETE product/{id}. {#tbl:product-id.delete.md:parameters}
 

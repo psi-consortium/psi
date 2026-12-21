@@ -15,6 +15,8 @@
 | ------ | ------ | --- | ------------ |
 | documentId | string | Yes | Identifier of the document. |
 | attachmentId | string | Yes | Identifier of the attachment. |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of DELETE document/{documentId}/attachment/{attachmentId}. {#tbl:document-documentId-attachment-attachmentId.delete.md:parameters}
 

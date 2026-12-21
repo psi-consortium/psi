@@ -15,6 +15,8 @@
 | ------ | ------ | --- | ------------ |
 | documentId | string | Yes | The identifier of the document. |
 | attachmentId | string | Yes | The identifier of the attachment. |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of PATCH document/{documentId}/attachment/{attachmentId}. {#tbl:document-documentId-attachment-attachmentId.patch.md:parameters}
 

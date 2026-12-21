@@ -15,6 +15,8 @@
 | ------ | ------ | --- | ------------ |
 | topicId | string | Yes | Identifier of the parent Topic entity |
 | id | string | Yes | Identifier of the Hub |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of DELETE topic/{topicId}/hub/{id}. {#tbl:topic-topicId-hub-id.delete.md:parameters}
 

@@ -20,7 +20,8 @@ The identifiers of a request cover everything that its processing causes, until 
 
 The TM Forum APIs know the correlation identifier only as the attribute *correlationId* of an event.
 PSI also carries it in the header `X-Correlation-ID` of every request and answer; no attribute is added to the TM Forum resources.
-Neither header is declared in the PSI OpenAPI definitions, in the same way as the authentication (see Security Considerations): they apply to every PSI API alike, as this chapter describes.
+Both headers are declared in every PSI OpenAPI definition, so that generated clients and servers and contract validators know them.
+They are declared as optional and without a pattern, since a missing or invalid header is no reason to refuse a request: the server sets a new value, as the following sections describe.
 
 ## Processing of a Request
 

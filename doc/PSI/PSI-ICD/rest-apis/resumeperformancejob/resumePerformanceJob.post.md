@@ -8,6 +8,15 @@
 **Absolute Path:** /performanceMonitoring/v2/resumePerformanceJob
 
 
+## Parameters
+
+| Name | Type | Required | Description |
+| ------ | ------ | --- | ------------ |
+| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
+| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
+
+Table: Parameters of POST resumePerformanceJob. {#tbl:resumePerformanceJob.post.md:parameters}
+
 ## Request Body
 
 | Content Type | Reference |
