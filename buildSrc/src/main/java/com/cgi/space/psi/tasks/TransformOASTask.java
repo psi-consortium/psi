@@ -12,6 +12,7 @@
  */
 package com.cgi.space.psi.tasks;
 
+import com.cgi.space.psi.tasks.transformers.AddObservabilityHeaders;
 import com.cgi.space.psi.tasks.transformers.AddProperty;
 import com.cgi.space.psi.tasks.transformers.AddRequiredProperty;
 import com.cgi.space.psi.tasks.transformers.AddTagDescription;
@@ -220,6 +221,7 @@ public class TransformOASTask extends DefaultTask {
         for (OasTransformer transformation : transformations) {
             transformation.accept(openApi);
         }
+        new AddObservabilityHeaders().accept(openApi);
 
         if (output.getName().endsWith("json")) {
             Json.mapper()
