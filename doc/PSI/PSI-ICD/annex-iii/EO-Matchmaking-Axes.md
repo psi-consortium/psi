@@ -400,7 +400,7 @@ consequences invites the buyer to over-constrain the query and receive nothing.
 
 ### Relaxing the request {#mm-relaxing-the-request}
 
-A buyer who states a handful of constraints usually states them more tightly than they mean, and an
+A buyer who states constraints usually states them more tightly than they mean, and an
 empty result set is not a useful answer. **The PSS may loosen the request rather than return
 nothing** — within limits the buyer has already drawn.
 
