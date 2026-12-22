@@ -454,7 +454,7 @@ product names ([Gates](#mm-gates-matchmaking)).
 
 | # | Axis | Attribute path | `precedence` | Better is | Unit |
 |--|-----|----------------------|------|---|--|
-| **A1** | **Spatial resolution** | `resolution[].valueMax` per `axis` — for optical, per `band` set | `maximum` | lower | m |
+| **A1** | **Spatial resolution** | `resolution[].valueMax` per `axis` — for optical, per `band` | `maximum` | lower | m |
 | **A2** | **Delivery latency** | `deliveryLatency.duration` (archive) · `taskingTier[].deliveryLatency.duration` (tasking) | `maximum` | lower | h |
 | **A3** | **Time to acquisition** | `taskingTier[].fulfilmentTime.duration` | `maximum` | lower | d |
 | **A4** | **Orderable area** | `targetProfile.targetAreaMin` / `targetAreaMax` | the buyer's area must fall inside | — | km² |
