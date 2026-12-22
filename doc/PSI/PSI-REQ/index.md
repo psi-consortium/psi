@@ -90,6 +90,12 @@ dcr_overrides:
    version: 'MS14 [2.2.0]'
    author: 'Dominik Ogrodnik'
    message: 'Amended REQ-03-05 and REQ-03-06 after the review of MS13.'
+ - dcr:
+   from: '2026-12-21'
+   to: '2026-12-22'
+   version: 'MS14 [2.2.0]'
+   author: 'Dominik Ogrodnik'
+   message: 'Aligned PSI-03-05-01-03 with the chapter on errors and validation in the PSI-ICD: a configuration is checked against the schema of its product type, against the characteristics that the product specification defines and the values that it allows, and against the values that the offering allows.'
 =end
 
 # Document Meta Information

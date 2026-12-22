@@ -86,7 +86,7 @@ dcr_overrides:
    message: 'Added PSID648 Quote Management and PSID679 Product Offering Qualification APIs, aligned their update models and states, adopted TMF630 offset pagination, and added observability.'
  - dcr:
    from: '2026-12-12'
-   to: '2026-12-18'
+   to: '2026-12-22'
    version: 'MS14 [2.2.0]'
    author: 'Dominik Ogrodnik'
    message: 'Added a chapter on errors and validation.'

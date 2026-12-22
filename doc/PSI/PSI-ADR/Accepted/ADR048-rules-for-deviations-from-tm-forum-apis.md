@@ -3,8 +3,8 @@
 * ID: ADR048
 * Status: :accepted:
 * Deciders: Dominik Ogrodnik, @hop, @cgr
-* Date: 2026-11-26
-* Version: 1.0
+* Date: 2026-12-22
+* Version: 1.1
 * Category: Architecture
 
 ## Context and Problem Statement
@@ -68,7 +68,7 @@ Since the rules change response codes and schemas on which the clients of an exi
    `id` is required in the resource, since every answer returns it (TMF630 Part 1), and `href` stays optional. The client does not set the identifier of a resource it creates.
 3. **Response codes.**
    A response code that cannot occur is removed:
-   * `404` is answered only for an unknown identifier in the path, never on `GET` of a collection (an empty list is answered with `200`) and never on `POST`; an entity that a request refers to and that is unknown, e.g. an offering, is answered with `422`;
+   * `404` is answered only for an unknown identifier in the path, never on `GET` of a collection (an empty list is answered with `200`) and never on `POST`; an entity that a request refers to and that is unknown, e.g. an offering, is answered with `422` (or, on `POST`, by the resource created in its failed state);
    * `409` is answered only for a conflict with the current state of the resource, never on a resource creation;
    * `405` is answered for an operation that a server does not offer for a specified resource, e.g. `PATCH` on an existing order where the server does not offer it;
    * `501` is answered as TMF630 defines it: for JSONPath that the server does not support, in an attribute selection, a filter or a JSON Patch Query (TMF630 Part 5 and Part 6: "a 501 Not Implemented … MUST be returned"), and for a method that the server does not recognise at all (TMF630 Part 1 §3.3.4).

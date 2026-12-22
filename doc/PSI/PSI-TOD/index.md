@@ -92,10 +92,10 @@ dcr_overrides:
    message: 'Amended TOD-03-05 after the review of MS13; added qualifications and quotes to the response time of a provider (TOD-01-01-02, TOD-03-05, TOD-03-06).'
  - dcr:
    from: '2026-12-17'
-   to: '2026-12-18'
+   to: '2026-12-22'
    version: 'MS14 [2.2.0]'
    author: 'Dominik Ogrodnik'
-   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD; stated in TOD-03-05 that a request is checked against the schema of its product type; an item with the action noChange, names no product offering (TOD-03-05-01).'
+   message: 'Aligned TOD-03-05-01 and TOD-03-05-02 with the chapter on errors and validation in the PSI-ICD; stated in TOD-03-05 that a request is checked against the schema of its product type, and that a product specification may narrow its product type and carry additional characteristics of the provider; an item with the action noChange needs no product offering (TOD-03-05, TOD-03-05-01).'
 =end
 
 # Document Meta Information
