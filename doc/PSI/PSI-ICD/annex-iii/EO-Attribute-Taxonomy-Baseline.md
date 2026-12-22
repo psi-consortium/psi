@@ -243,7 +243,7 @@ incidence angle — the angle identifies the beam, so no beam field is needed.
 | Field | Meaning |
 |--|------|
 | `band` | **Optical only, and mandatory there.** Which bands the figure holds for — a panchromatic band and the multispectral bands of the same instrument typically differ by a factor of four |
-| `axis` | SAR: range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms. Optical: a vendor publishing a single figure states it once per axis |
+| `axis` | **SAR:** range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms. **Optical:** a vendor publishing a single figure states it once per axis |
 | `valueMin` / `valueMax` | Best and worst attainable on this axis |
 | `plane` | **SAR only.** A slant value is always numerically better than the corresponding ground value by 1/sin(incidence angle) — **exactly a factor of two at 30°**. Optical figures are always in the ground plane |
 | `referenceAngle` | The angle, or angular range, at which the figure holds — the **incidence** angle for SAR, the **off-nadir** angle for optical. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a SAR `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle. **Mandatory for every optical figure**, because ground sampling distance grows with the off-nadir angle |
