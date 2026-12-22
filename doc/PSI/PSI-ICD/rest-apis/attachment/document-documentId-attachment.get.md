@@ -15,8 +15,6 @@
 | ------ | ------ | --- | ------------ |
 | documentId | string | Yes | The identifier of the Document. |
 | fields | string | No | Comma-separated properties to be provided in response |
-| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
-| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of GET document/{documentId}/attachment. {#tbl:document-documentId-attachment.get.md:parameters}
 

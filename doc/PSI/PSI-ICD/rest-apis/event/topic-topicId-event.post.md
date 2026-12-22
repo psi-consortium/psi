@@ -14,8 +14,6 @@
 | Name | Type | Required | Description |
 | ------ | ------ | --- | ------------ |
 | topicId | string | Yes | Identifier of the parent Topic entity |
-| X-Correlation-ID | string | No | Correlation identifier of the processing. See PSI-ICD, chapter Observability. |
-| traceparent | string | No | W3C Trace Context. See PSI-ICD, chapter Observability. |
 
 Table: Parameters of POST topic/{topicId}/event. {#tbl:topic-topicId-event.post.md:parameters}
 
