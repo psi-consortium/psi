@@ -367,7 +367,7 @@ coefficients, which let the buyer reproject the image themselves, are a **delive
 > and `ephemerisClass` are independent axes: a **measured** value for a **predicted** orbit is
 > the commonest case in performance reports.
 
-Buyer-supplied ground control points can improve this — **for SAR products**; for optical
+Buyer-supplied ground control points can improve this **for SAR products**; for optical
 products no established practice of using them automatically was found, so the block sits in
 `SarGeometricQuality`. The baseline declares what the buyer may
 supply (`gcpFormatAccepted`, `gcpTypeAccepted`, `gcpMinCount`, `gcpMaxCount`,
