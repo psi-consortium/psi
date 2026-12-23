@@ -66,8 +66,8 @@ A bundle composed by the PSS is sent on per component, each to the provider of t
 Some properties of a qualification are:
 
 * *checkProductOfferingQualificationItem* - One item per offering to qualify; at least one item is required, each with its *id* within the qualification, its *action* and its *product*.
-  Each item names the *productOffering* and, in *product*, the full configuration the customer wants, as characteristics of the product; what is taken over from an inquiry result or a catalog offering, and what the customer completes, is described in [TOD-03-05](#tod-03-05-productofferingqualificationmanagement).
-  Its *action* is `add` for a new product, `modify` for a change of an active product and `delete` for its termination. For `modify` and `delete`, *product.id* refers to the active product, and a change sends the complete target configuration.
+  Each item, except one with *action* `delete` or `noChange`, names the *productOffering* and, in *product*, the full configuration the customer wants, as characteristics of the product; what is taken over from an inquiry result or a catalog offering, and what the customer completes, is described in [TOD-03-05](#tod-03-05-productofferingqualificationmanagement).
+  Its *action* is `add` for a new product, `modify` for a change of an active product and `delete` for its termination. For `modify`, `delete` and `noChange`, *product.id* refers to the active product, and a change sends the complete target configuration.
   `noChange` marks an active product that stays as it is, e.g. a component of a bundle that does not change while another component does.
   A change may set another product offering of the same product specification, e.g. an upgrade, but not another product specification or another provider.
   An item may contain other items, e.g. for the components of a bundle, related by *qualificationItemRelationship*.
@@ -87,7 +87,7 @@ The qualification is always created and kept; the request is answered with:
   If the server can qualify at once, the qualification is already `done`, with the results; if a business validation refuses it at once, it is already `rejected`, with the reason in *terminationError* of the items concerned; if the server cannot process it at all, e.g. because of an internal failure, such as when it cannot read its local product catalog, it is already `terminatedWithError`.
   Otherwise it is in a state that is not final, `acknowledged`, or `inProgress` when the processing has already started, possibly with the results of some items.
   The client reads the state to know which case applies.
-* A request that does not conform to the interface specification or to the product schema of an item is answered with `400`; a request that another rule prevents, e.g. a configuration outside the values that the offering allows, with `422`, or with `201` and the qualification `rejected` (see above).
+* A request that does not conform to the interface specification or to the schema of the product type of an item is answered with `400`; a request that another rule prevents, e.g. a configuration outside the values that the offering allows, with `422`, or with `201` and the qualification `rejected` (see above).
   With `400` and `422` no qualification is created.
 
 An offering that is unknown to the PSS or to the provider is not answered with `404`.

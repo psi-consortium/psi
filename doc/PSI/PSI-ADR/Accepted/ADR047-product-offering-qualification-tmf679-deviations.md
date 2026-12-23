@@ -4,8 +4,8 @@
 * Status: :accepted:
 * Deciders: Dominik Ogrodnik, @hop, @cgr
 * Consulted: Kinga Kocierz
-* Date: 2026-11-26
-* Version: 1.0
+* Date: 2026-12-22
+* Version: 1.1
 * Category: Design
 
 Technical Story: PSID679 specialises TMF679 v5.0.0 for the PSI qualification process; this record collects its deviations from TMF679 with their reasons, as the spike T-A201020-US001-003 asks (psi issue #85). The API was added in psi PR #100 (issue #83), and TOD-03-05 describes the process (PR #110, issue #87).
@@ -189,12 +189,12 @@ Classification: extension (TMF630 Part 8, Rule 6); ADR048, rule 6.
 |---|---|---|---|---|
 | `CheckProductOfferingQualification` | `id` | optional (from `Entity`) | **required** | Every qualification is kept: the client and a PSS refer to it by its identifier, and a quote or a product order may refer to it (see "Creation of a qualification: always `201`"); as `Quote.id` in PSID648 (ADR048, rule 2). |
 | `CheckProductOfferingQualification_FVO` | `checkProductOfferingQualificationItem` | optional | **required**, at least one item | A qualification without an item checks nothing. |
-| `CheckProductOfferingQualificationItem_FVO` | `id`, `action`, `product` | optional | **required** | An item is identified within the qualification, states what is to be done, and describes the product to be qualified: for `add` its configuration, for `modify` and `delete` the existing product. |
+| `CheckProductOfferingQualificationItem_FVO` | `id`, `action`, `product` | optional | **required** | An item is identified within the qualification, states what is to be done, and describes the product to be qualified: for `add` its configuration, for `modify` the existing product by its identifier and its new configuration, for `delete` and `noChange` the existing product by its identifier. |
 
 Table: Attributes made mandatory in PSID679 {#tbl:adr047-required-attributes}
 
-An item names the offering to qualify in its own `productOffering`, not in `product.productOffering`.
-TOD-03-05 requires it as a business rule (`422` when it is missing), not as a required attribute, as PSID622 and PSID648 leave the offering of an item optional in their schemas.
+An item with the action `add` or `modify` names the offering to qualify in its own `productOffering`, not in `product.productOffering`.
+TOD-03-05 requires the offering as a business rule (`422`, or the qualification `rejected`, when it is missing), not as a required attribute, as PSID622 and PSID648 leave the offering of an item optional in their schemas.
 Classification: extension (TMF630 Part 8, Rule 6); ADR048, rule 2 for `id`.
 
 ### Shared schemas, descriptions and examples
