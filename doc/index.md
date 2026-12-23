@@ -42,6 +42,12 @@ dcr_overrides:
   version: 'MS13 [2.1.0]'
   author: 'Wolfgang Robben'
   message: 'No update, just version bump.'
+- dcr:
+  from: '2026-12-12'
+  to: '2026-12-18'
+  version: 'MS14 [2.2.0]'
+  author: 'Manuel Vigelius'
+  message: 'Added PSI-ADR, PSI-DAC and PSI-ICD-Annex-III to the document list; aligned the document titles and versions with the documents.'
 =end
 
 # Document Meta Information
@@ -66,18 +72,21 @@ This document constitutes the document list of the Pooling & Sharing Interface (
 
 The following table keeps track of all produced documents and their current status.
 Resulting from the agile methodology, the actual document list is extended by additional documents.
-Refer the table above for referencing.
+Refer to the table below for referencing.
 
-| Doc-Ref                                     | Document title                                 | Version |
-|---------------------------------------------|------------------------------------------------|---------|
-| [PSI-DL](index.md)                          | PSI Document List                              | 1.2.2   |
-| [PSI-CST](PSI/PSI-CST/index.md)             | PSI Case Study                                 | 1.2.2   |
-| [PSI-GID](PSI/PSI-GID/index.md)             | Graphical Interface Description                | 1.2.2   |
-| [PSI-ICD](PSI/PSI-ICD/index.md)             | Interface Control Document                     | 1.2.2   |
-| [PSI-REQ](PSI/PSI-REQ/index.md)             | Interface Requirements Document                | 1.2.2   |
-| [PSI-SLF](PSI/PSI-SLF/index.md)             | Software License File                          | 1.2.2   |
-| [PSI-TAD](PSI/PSI-TAD/index.md)             | Terms, Abbreviations and Definitions           | 1.2.2   |
-| [PSI-TOD](PSI/PSI-TOD/index.md)             | Tasks and Operations Dictionary                | 1.2.2   |
-| [PSI-READFIRST](PSI/PSI-READFIRST/index.md) | Suggested Reading Order                        | 1.2.2   |
+| Doc-Ref                                               | Document title                                 | Version |
+|-------------------------------------------------------|------------------------------------------------|---------|
+| [PSI-DL](index.md)                                    | PSI Document List                              | 2.1.0   |
+| [PSI-ADR](PSI/PSI-ADR/index.md)                       | Administrative Decision Records                | 2.1.0   |
+| [PSI-CST](PSI/PSI-CST/index.md)                       | PSI Case Study                                 | 2.1.0   |
+| [PSI-DAC](PSI/PSI-DAC/index.md)                       | Documentation as Code                          | 2.1.0   |
+| [PSI-GID](PSI/PSI-GID/index.md)                       | Graphical Interface Definitions                | 2.1.0   |
+| [PSI-ICD](PSI/PSI-ICD/index.md)                       | Interface Control Document                     | 2.1.0   |
+| [PSI-ICD-Annex-III](PSI/PSI-ICD/annex-iii.md)         | Interface Control Document - Annex-III         | 2.1.0   |
+| [PSI-REQ](PSI/PSI-REQ/index.md)                       | Requirements                                   | 2.1.0   |
+| [PSI-SLF](PSI/PSI-SLF/index.md)                       | Software License File                          | 2.1.0   |
+| [PSI-TAD](PSI/PSI-TAD/index.md)                       | Terms, Abbreviations and Definitions           | 2.1.0   |
+| [PSI-TOD](PSI/PSI-TOD/index.md)                       | Tasks and Operations Dictionary                | 2.1.0   |
+| [PSI-READFIRST](PSI/PSI-READFIRST/index.md)           | READ-ME-FIRST                                  | 2.1.0   |
 
 Table: Document list of the PSI project. {#tbl:psi-proj-ddl}
