@@ -9,8 +9,9 @@
 The preceding Case Study and User Story demonstrate the fundamental interactions between Customers, Pooling and Sharing Systems (PSS), and Resource Providers.
 They illustrate how satellite communication services can be published, discovered, matched against customer requirements, ordered, and provisioned through interoperable PSI APIs.
 
-This chapter extends these scenarios to illustrate a broader range of satellite services, customer journeys with alternative workflows, and business processes supported by the PSI APIs.
-These services may be provided independently or combined to address more complex customer needs.
+This chapter extends these scenarios to illustrate a broader range of satellite services, customer journeys with alternative PSS-internal workflows, and business processes supported by the PSI APIs.
+The internal workflows may vary between PSS implementations, while interactions between systems follow the standardised PSI APIs.
+Satellite services may be provided independently or combined to address more complex customer needs.
 
 A customer may, for example, initially request intelligence about a geographical area, subsequently obtain additional observation data, and later procure satellite communication services to support operational activities.
 The PSS therefore supports not only the procurement of individual products but also the progressive composition and management of services throughout an evolving mission.
