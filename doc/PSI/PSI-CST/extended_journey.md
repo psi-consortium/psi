@@ -146,18 +146,16 @@ It may become a new API or an extension of the TMF620 Product Catalog.
 
 #### Satellite Communication (SatCom)
 
-Satellite Communication services provide connectivity between geographically separated locations, particularly where terrestrial communication infrastructure is unavailable, unreliable, or insufficient.
-These services are already widely available through commercial and governmental satellite systems operating in different orbital configurations.
+Satellite communication services support fixed and mobile connectivity as well as broadcasting.
+They can be described through several dimensions, including how much of the communication path the provider manages.
+The ontology distinguishes three service management models:
 
-Typical products include:
+- **Raw Capacity Service** provides satellite bandwidth, with the customer responsible for ground operations and network configuration.
+- **Anchored Capacity Service** combines satellite capacity with access to a provider-managed teleport, with the customer managing network services beyond the anchor point.
+- **End-to-End Service** provides a managed communication path from the customer terminal to the destination network.
 
-- **Raw Satellite Capacity:** Access to satellite bandwidth or other communication resources, allowing customers to operate their own communication infrastructure.
-- **Managed Connectivity:** End-to-end communication services, such as internet access, private network connectivity, and communication links between remote locations.
-- **Mobile Satellite Communication:** Connectivity for moving platforms, including vehicles, ships, and aircraft.
-- **Secure Governmental Communication:** Communication services with enhanced security, availability, and resilience requirements.
-- **Satellite IoT and Direct-to-Device Communication:** Connectivity for remote sensors, tracking devices, or compatible mobile devices, including applications that do not rely on conventional satellite terminals.
-
-Satellite communication services may be provided for a fixed period, on demand, or through longer-term subscriptions.
+Offerings can also differ in network topology, ground infrastructure, orbit, frequency band, coverage, availability, security and add-ons.
+See the SatCom Ontology in [PSI-TAD] for definitions and examples of how governmental service profiles can be combined with these management models.
 
 #### Earth Observation (EO) and Satellite Imagery
 
