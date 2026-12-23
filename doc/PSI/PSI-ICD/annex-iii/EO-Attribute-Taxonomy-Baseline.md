@@ -1,56 +1,59 @@
-=begin
-
-# EO Attribute & Taxonomy Baseline
-
-**Version:** 0.2 · **Date:** 2026-11-25
-**Activity:** A102010 — EO Domain Modeling & Matchmaking Criteria
-**Status:** delivered for review
-
----
-
-=end
-
 ## Scope and extensibility
 
 ### What is covered
 
-Synthetic Aperture Radar imaging products at processing levels **L0 through L3**, described
-**from the buyer's point of view** — that is, the namespace of characteristics a buyer needs
-in order to decide what to purchase and how to configure it.
+Earth observation imaging products of two sensor families, described **from the buyer's point
+of view** — that is, the namespace of characteristics a buyer needs in order to decide what to
+purchase and how to configure it:
+
+* **Synthetic Aperture Radar** products at processing levels **L0 through L3**;
+* **optical** products — panchromatic, multispectral, hyperspectral and thermal — from
+  uncalibrated digital numbers to surface reflectance, orthorectified or not, single scenes as
+  well as mosaics and temporal composites.
 
 ### What is deliberately excluded
 
 | Excluded | Reason |
 |---|---|
-| Mission, satellite and instrument physics | Antenna dimensions, PRF, transmit power and orbital elements describe the vendor's asset, not the purchased product |
-| Product instance layer | Footprint, acquisition timestamps, orbit number and processing status belong to the delivered scene, not to its specification |
+| Mission, satellite and instrument physics | Antenna dimensions, PRF, transmit power, detector layout and orbital elements describe the vendor's asset, not the purchased product |
+| Product instance layer | Footprint, acquisition timestamps, orbit number, observed cloud cover, actual sun and viewing angles and processing status belong to the delivered scene, not to its specification |
 | Pricing and billing | Unit of measure, price, billing recurrence and cancellation terms belong to the offering |
-| Optical and multispectral products | Out of scope for this phase; the extension point exists, the content does not |
+| Derived optical variables | Vegetation indices, land cover and similar products derived from optical imagery. `geophysicalVariable` carries the SAR vocabulary only; the optical counterpart is deferred |
 
 Table: Attributes deliberately excluded from the baseline. {#tbl:tax-excluded}
 
-### How the set extends to optical and multispectral
+### How SAR and optical share one model {#tax-sensor-split}
 
-Extensibility is **structural, not aspirational**. The attribute `sensorType` carries a single
-permitted value `SAR` and exists precisely as the extension point. An audit of the eleven
-attribute groups against a hypothetical optical model gives:
+The attribute `sensorType` — `SAR` or `OPTICAL` — is the **subtype selector** for everything
+that differs between the two. Where a group holds both shared and sensor-specific attributes,
+it is an abstract class with a `Sar*` and an `Optical*` subtype, in the same pattern already
+used for `AccessProfile`, `AcquisitionPattern` and `CoverageGeometry`. Where only SAR has
+specific attributes, the group has a `Sar*` subtype only, and optical products use the base
+class itself.
 
-| Extends unchanged | Requires splitting |
-|---|---|
-| `AccessProfile` and its subtypes · `RevisitProfile` · `TargetProfile` · `DeliveryProfile` · `LicensingProfile` · `CompositeProfile` | `SensorProfile` (wholly disjoint) · `Resolution` (different qualifiers) · `AcquisitionProfile` · `ProcessingProfile` · `QualityProfile` (partly) |
+| Shared | Split into `Sar*` and `Optical*` | `Sar*` subtype only |
+|---|---|---|
+| `AccessProfile` and its subtypes · `TaskingTier` · `AcquisitionPattern` · `RevisitProfile` · `TargetProfile` · `CoverageGeometry` · `Resolution` · `QualityProfile` · `DeliveryProfile` · `CompositeProfile` · `LicensingProfile` | `SensorProfile` (wholly disjoint) · `AcquisitionProfile` · `ProcessingProfile` · `RadiometricQuality` · `MemberConstraint` | `GeometricQuality` (side lobes, buyer-supplied control points) · `InterpretabilityQuality` (information density) |
 
-Table: Extension of the attribute groups to optical and multispectral products. {#tbl:tax-optical-extension}
+Table: How the attribute groups divide between SAR and optical. {#tbl:tax-sensor-split}
 
-Six of eleven groups are already sensor-agnostic. That is the substance of the extensibility
-claim — the remaining five would need an abstract class with two subtypes, in the same pattern
-already used for `AccessProfile`, `AcquisitionPattern` and `CoverageGeometry`.
+Some shared groups carry attributes that hold for one sensor type only, written as
+"mandatory when `sensorType = …`" rather than as a further subtype; they are listed in
+[Sensor-specific attributes in shared classes](#spec-sensor-specific-attributes). Optical also brings constructs SAR
+has no counterpart for: the `SpectralBand` list, the `STEREO` acquisition pattern, and the
+`SnrFigure` and `NedtFigure` quality figures.
+
+The model is published as two product types, `SarProduct` and `OpticalProduct`. A product
+specification names its type in `targetProductSchema`, and its `sensorType` must match: `SAR`
+for `SarProduct`, `OPTICAL` for `OpticalProduct`.
 
 ## Product type taxonomy
 
 ### Product types {#tax-product-types}
 
-The primary classifier. It encodes three things at once: whether phase is preserved, which
-geometry the pixels sit in, and whether terrain relief was accounted for.
+The primary classifier, with one code list per sensor type. For SAR it encodes three things at
+once: whether phase is preserved, which geometry the pixels sit in, and whether terrain relief
+was accounted for.
 
 | Code | Expansion | Data class | Phase preserved | Level |
 |---|---|---|---|---|
@@ -72,6 +75,47 @@ Table: SAR product types. {#tbl:tax-product-types}
 **Phase is preserved exactly when the data class is `COMPLEX` or `PHASE_HISTORY`.** This is a
 physical fact, not a model field — amplitude detection irreversibly discards phase. Without
 phase there is no interferometry and no polarimetry.
+
+For optical products the code encodes two things: **what the pixel values represent** and
+**whether the image was orthorectified**. `SR` means surface reflectance; the `_ORTHO` suffix
+marks orthorectified output.
+
+| Code | What the values represent (`radiometricQuantity`) | Orthorectified | Level |
+|---|---|---|---|
+| `DN` | digital numbers, no declared physical calibration | no | L1A |
+| `TOAR` | top-of-atmosphere radiance | no | L1B |
+| `SR` | surface reflectance | no | L2 |
+| `DN_ORTHO` | digital numbers | yes | L1A |
+| `TOAR_ORTHO` | top-of-atmosphere radiance | yes | L1B |
+| `SR_ORTHO` | surface reflectance | yes | L2 |
+| `VISUAL_ORTHO` | display colour and brightness — no physical quantity | yes | L1B |
+
+Table: Optical product types. {#tbl:tax-optical-product-types}
+
+A non-orthorectified product is delivered either in sensor geometry (`SENSOR_GEOMETRY`,
+`NONE`) or projected to one reference height — "ortho ready" (`MAP_PROJECTED`,
+`ELLIPSOID_SCENE_HEIGHT`). The seller declares which; the product type only restricts the
+permitted pairs.
+
+`VISUAL_ORTHO` is an RGB product for viewing. Its values may follow nonlinear colour curves, so
+they are **not** a physical quantity, and band `scale` and `offset` must not be read as a
+calibration for them.
+
+> [!IMPORTANT]
+> **Two attributes fail silently when missing.**
+>
+> **`pixelScale`** (SAR) — `POWER` \| `AMPLITUDE` \| `DECIBEL`. The same backscatter value can
+> arrive as linear power, as amplitude (its square root) or in decibels (its logarithm). A
+> recipient treating amplitude as power gets a result that looks correct and is wrong by an
+> order of magnitude.
+>
+> **`radiometricQuantity`** (optical), together with band `scale` and `offset`. The same
+> stored integer can be a digital number, a radiance, a top-of-atmosphere or a surface
+> reflectance, or a display value. A recipient computing a vegetation index from `VISUAL`
+> values, or from reflectance without applying the scale, gets a map that looks plausible and
+> measures nothing.
+>
+> Every other missing field shows up as missing data; these do not.
 
 ### Processing levels {#tax-processing-levels}
 
@@ -101,19 +145,44 @@ resampling method; an L1C product has no meaningful look count and no slant-plan
 resolution. Keeping them apart is what lets a validator say that a declared combination is
 impossible rather than merely unusual.
 
-### Collection strategies
+**Optical products follow the NASA EOSDIS definitions directly.** Vendors' own level labels
+differ from each other and from EOSDIS, so the level here is fixed by the product type rather
+than declared freely:
 
-How the beam sweeps. This is a **subtype selector**: the first four produce a swath, the last
-two produce a scene, and the notion of swath width does not exist in scene modes.
+| Level | EOSDIS definition | Optical product types |
+|---|---|---|
+| `L1A` | reconstructed, unprocessed instrument data, time-referenced and annotated with ancillary information | digital numbers (`DN`, `DN_ORTHO`) |
+| `L1B` | `L1A` processed to instrument units | top-of-atmosphere radiance (`TOAR`, `TOAR_ORTHO`); visual imagery (`VISUAL_ORTHO`) as the closest fit |
+| `L2` | derived geophysical variables | surface reflectance (`SR`, `SR_ORTHO`) |
 
-| Value | Coverage geometry |
-|---|---|
-| `STRIPMAP`, `PARALLEL_STRIPMAP`, `SCANSAR`, `TOPSAR` | `SwathCoverage` |
-| `SPOTLIGHT`, `SLIDING_SPOTLIGHT` | `SceneCoverage` |
+Table: Optical processing levels. {#tbl:tax-optical-processing-levels}
+
+The current optical product types use neither `L0` nor `L3`. **Combining captures does not by
+itself make an optical product `L3`**: a mosaic or temporal composite keeps its product type,
+and the combination is described by `CompositeProfile`. For optical products, which attributes
+apply is decided by the radiometric quantity, the geometry and the processing applied, not by
+the level.
+
+### Collection strategies {#tax-collection-strategies}
+
+How the image is collected. This is a **subtype selector**: some strategies produce a swath,
+others a scene, and the notion of swath width does not exist in scene modes.
+
+| Value | Sensor type | Coverage geometry |
+|---|---|---|
+| `STRIPMAP`, `PARALLEL_STRIPMAP`, `SCANSAR`, `TOPSAR` | SAR | `SwathCoverage` |
+| `SPOTLIGHT`, `SLIDING_SPOTLIGHT` | SAR | `SceneCoverage` |
+| `PUSHBROOM`, `CONICAL_SCAN`, `WHISKBROOM` | optical | `SwathCoverage` |
+| `FRAME` | optical | `SceneCoverage` |
 
 Table: Collection strategies and their coverage geometry. {#tbl:tax-collection-strategies}
 
+For optical products the strategy follows from the instrument. The value records how the image was collected, not the shape of
+what is delivered: cutting a delivered scene out of a pushbroom strip does not make it `FRAME`.
+
 ### Resolution class
+
+SAR only, and only for `productType = GRD`.
 
 **How much resolution was traded away for smoothness.** After focusing, a detected product
 can be multi-looked: neighbouring samples are averaged to suppress speckle, the grainy
@@ -157,7 +226,9 @@ categories.
 
 ## Core metadata set
 
-The five fields named in the activity, with their semantics.
+The five fields named in the activity, plus acquisition patterns and viewing geometry: what each one means, and why a bare figure is not
+comparable without the fields around it. Types, domains and rules are defined in the technical
+specification.
 
 ### Resolution {#tax-resolution}
 
@@ -165,30 +236,40 @@ The five fields named in the activity, with their semantics.
 that is sampling, and the two differ by design.
 
 A single number is not interpretable. The baseline carries resolution as a **list of qualified
-entries, at least one per axis**. Where the figure differs by beam, the product carries one entry
-per beam, each at that beam's incidence angle — the angle identifies the beam, so no beam field is
-needed:
+entries, at least one per axis** — for optical products, at least one per band set and axis. Where
+the SAR figure differs by beam, the product carries one entry per beam, each at that beam's
+incidence angle — the angle identifies the beam, so no beam field is needed.
 
-| Field | Type · unit | Domain | Meaning |
-|--|-|--|---|
-| `axis` | enum | `RANGE` \| `AZIMUTH` | Range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms |
-| `valueMin` / `valueMax` | Decimal · m | 0.05 – 100 | Best and worst attainable on this axis |
-| `plane` | enum | `SLANT` \| `GROUND` | A slant value is always numerically better than the corresponding ground value by 1/sin(incidence angle) — **exactly a factor of two at 30°** |
-| `referenceAngle` | `AngleRange` · ° | 0 – 90 | The incidence angle, or angular range, at which the figure holds; `min` = `max` for a single angle. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle |
-| `averagedOverOrbits` | Boolean | — | Whether the figure is an average over the minimum and the maximum orbit, as ESA states it for Sentinel-1, rather than a figure for one geometry. Where the figure holds and how it was averaged are two independent statements, hence two fields |
+| Field | Meaning |
+|--|------|
+| `band` | **Optical only, and mandatory there.** Which bands the figure holds for — a panchromatic band and the multispectral bands of the same instrument typically differ by a factor of four |
+| `axis` | **SAR:** range resolution follows from bandwidth, azimuth resolution from illumination time — two independent physical mechanisms. **Optical:** a vendor publishing a single figure states it once per axis |
+| `valueMin` / `valueMax` | Best and worst attainable on this axis |
+| `plane` | **SAR only.** A slant value is always numerically better than the corresponding ground value by 1/sin(incidence angle) — **exactly a factor of two at 30°**. Optical figures are always in the ground plane |
+| `referenceAngle` | The angle, or angular range, at which the figure holds — the **incidence** angle for SAR, the **off-nadir** angle for optical. Where it is a range, `valueMin` and `valueMax` are the figures at its two ends. **Mandatory for a SAR `GROUND` figure**, which cannot be compared without it — ground range resolution varies as 1/sin θ across the swath, a factor approaching three between 20° and 45°. A `SLANT` figure does not depend on the angle. **Mandatory for every optical figure**, because ground sampling distance grows with the off-nadir angle |
+| `averagedOverOrbits` | **SAR only.** Whether the figure is an average over the minimum and the maximum orbit, as ESA states it for Sentinel-1, rather than a figure for one geometry. Where the figure holds and how it was averaged are two independent statements, hence two fields |
 
 Table: Resolution fields. {#tbl:tax-resolution-fields}
 
+**Optical resolution is the native ground sampling distance** — what the detector sees on the
+ground, not the delivered pixel spacing and not an enhanced product. A 50 cm product upsampled
+from 70 cm, or reconstructed by super-resolution, still declares 70 cm here; the enhancement is
+stated in `resolutionEnhancement`. How sharp the image actually is appears in the
+interpretability figures, not here.
+
 **Companion fields**, in `ProcessingProfile`:
 
-| Field | Type · unit | Domain | Meaning |
-|--|-|-|---|
-| `pixelSpacingRange` / `Azimuth` | Decimal · m | 0.1 – 100 | Grid sampling interval. Usually finer than the resolution — the image is oversampled so that later interpolation does not lose information |
-| `looksRange` | Integer | 1 – 30 | How many independent samples were averaged in range. Smoothness is bought with resolution |
-| `looksAzimuthMin` / `Max` | Integer | 1 – 30 | The same in azimuth, as a range: equal where the number is fixed, apart where the seller selects it per image — Capella chooses azimuth looks adaptively and publishes ranges such as 9 to 10 |
-| `enl` | Decimal | 1 – 500 | **Equivalent number of looks** — how much smoothing was actually achieved, as against how much was attempted. Explained below |
+| Field | Meaning |
+|------------|----------------------------|
+| `pixelSpacingRange` / `Azimuth` (SAR) · `pixelSpacingX` / `pixelSpacingY` (optical) | Grid sampling interval. For SAR usually finer than the resolution — the image is oversampled so that later interpolation does not lose information. For optical it is the delivered grid, which may be coarser than the native figure (aggregated) or finer (upsampled or pansharpened) |
+| `resolutionEnhancement` (optical) | Whether the product is delivered finer than the native ground sampling distance, and by which means |
+| `looksRange` | How many independent samples were averaged in range. Smoothness is bought with resolution |
+| `looksAzimuthMin` / `Max` | The same in azimuth, as a range: equal where the number is fixed, apart where the seller selects it per image — Capella chooses azimuth looks adaptively and publishes ranges such as 9 to 10 |
+| `enl` | **Equivalent number of looks** — how much smoothing was actually achieved, as against how much was attempted. Explained below |
 
 Table: Resolution companion fields in ProcessingProfile. {#tbl:tax-resolution-companion-fields}
+
+The look counts and `enl` are SAR fields; optical imagery has no speckle and no looks.
 
 **What `enl` is, and why it differs from the look counts.** A radar image is grainy even over
 a perfectly uniform field. The grain is **speckle** — not sensor noise but interference
@@ -210,18 +291,47 @@ in either number: one is a processing setting, the other a property of the deliv
 This is also why `enl` has to be declared: it cannot simply be computed from the look
 counts.
 
-### Spectral bands — the radar equivalent
+### Spectral bands {#tax-spectral-bands}
 
-SAR is an active, single-frequency instrument. It has no spectral bands in the optical sense;
-the corresponding characteristic is the transmitted frequency and its bandwidth.
+**Optical.** The core of the optical sensor description is a list of bands, one `SpectralBand`
+per band. The list describes the **delivered** spectral content: an instrument that can acquire
+a panchromatic band does not deliver it in every product.
 
-| Field | Type · unit | Domain | Meaning |
-|---|---|---|---|
-| `frequencyBand` | enum | `X` \| `C` \| `S` \| `L` \| `P` | Sets penetration depth: X reaches the surface, L penetrates tree canopy |
-| `centerFrequency` | Decimal · GHz | 0.4 – 12.0 | Centre frequency of the transmitted signal |
-| `bandwidth` | Decimal · GHz | 0.01 – 1.5 | **Determines range resolution** — resolution equals c divided by twice the bandwidth |
-| `polarization` | enum list `[1..4]` | `HH` \| `VV` \| `HV` \| `VH` | Transmit and receive polarisation pairs. In a specification or an offering the list is the **domain** the product supports; in an order it is the **set of channels acquired together** on every image, not a choice among alternatives, and it is fixed for a whole series |
-| `polarizationMode` | enum | `SINGLE` \| `DUAL` \| `TWIN` \| `QUAD` | `DUAL` records two channels simultaneously, `TWIN` alternately, pulse by pulse |
+| Field | Meaning |
+|-----------|-----------------------------|
+| `bandName` | The provider's name for the band (`B04`, `PAN` …). Referenced by `Resolution.band` and by the per-band quality figures |
+| `commonName` | A vendor-neutral name from STAC `eo:common_name` (`RED`, `NIR` …), which is what lets a buyer ask for "red and near infrared" without knowing any vendor's numbering. Omitted when none fits, as for most hyperspectral bands |
+| `centreWavelength` | Centre of the band |
+| `fwhm` | Full width at half maximum — how wide the band is |
+| `spectralResponseRef` | The tabulated spectral response function. Centre and width suffice for filtering; the full curve is a reference, one per sensor generation where a constellation mixes them |
+| `scale` / `offset` | value = stored value × `scale` + `offset`, giving the `radiometricQuantity`. Declared here when fixed for the product; values that vary per scene travel with the scene |
+
+Table: Spectral band fields. {#tbl:tax-spectral-band-fields}
+
+Around the band list, `OpticalSensorProfile` carries `quantisationBits` (at the sensor, not the
+delivered `bitsPerSample`) and `nightImaging`. There is no separate spectral category: whether
+an instrument is panchromatic, multispectral or hyperspectral, and which regions of the
+spectrum it covers, follows from its bands — their `commonName`, `centreWavelength` and number.
+A **hyperspectral** instrument with hundreds of bands may state `bandCount` and
+`spectralSamplingInterval` instead of listing every band — a local fallback that does not by
+itself meet the CEOS per-band requirements.
+
+What the pixel values of the bands represent is a processing statement, not a sensor one:
+`radiometricQuantity` in `OpticalProcessingProfile` — `DN`, `TOA_RADIANCE`, `TOA_REFLECTANCE`,
+`SURFACE_REFLECTANCE`, `BRIGHTNESS_TEMPERATURE`, `SURFACE_TEMPERATURE` or `VISUAL`. It is the
+optical counterpart of the SAR `backscatterConvention`.
+
+**SAR — the radar equivalent.** SAR is an active, single-frequency instrument. It has no
+spectral bands in the optical sense; the corresponding characteristic is the transmitted
+frequency and its bandwidth.
+
+| Field | Meaning |
+|--|------|
+| `frequencyBand` | Sets penetration depth: X reaches the surface, L penetrates tree canopy |
+| `centerFrequency` | Centre frequency of the transmitted signal |
+| `bandwidth` | **Determines range resolution** — resolution equals c divided by twice the bandwidth |
+| `polarization` | Transmit and receive polarisation pairs. In a specification or an offering the list is the **domain** the product supports; in an order it is the **set of channels acquired together** on every image, not a choice among alternatives, and it is fixed for a whole series |
+| `polarizationMode` | `DUAL` records two channels simultaneously, `TWIN` alternately, pulse by pulse |
 
 Table: Radar frequency and bandwidth fields. {#tbl:tax-frequency-fields}
 
@@ -237,23 +347,29 @@ Table: Radar frequency and bandwidth fields. {#tbl:tax-frequency-fields}
 meaningless; the baseline carries four fields together, and a fifth statement for the whole
 geometric group.
 
-| Field | Type · unit | Domain | Meaning |
-|---|---|---|---|
-| `value` | Decimal · m | 0.01 – 30 | The figure |
-| `metric` | enum | `UNDEFINED` \| `CE90` \| `CE95` \| `LE90` \| `RMSE` \| `SIGMA_1` \| `SIGMA_3` | Which statistic. `UNDEFINED` means the vendor published a number without stating the statistic — distinct from publishing nothing |
-| `terrainCorrected` | Boolean | — | Whether stated after terrain correction |
-| `ephemerisClass` | enum | `PREDICTED` \| `RESTITUTED` \| `PRECISE` | **For which orbital ephemeris the figure holds** |
+| Field | Meaning |
+|--|------|
+| `value` | The figure |
+| `metric` | Which statistic. `UNDEFINED` means the vendor published a number without stating the statistic — distinct from publishing nothing |
+| `terrainCorrected` | Whether stated after terrain correction |
+| `ephemerisClass` | **For which orbital ephemeris the figure holds.** SAR only, and mandatory there. Optical geolocation is dominated by attitude knowledge rather than by the orbit, and the value states the result |
 
 Table: Geolocation accuracy fields. {#tbl:tax-geolocation-fields}
+
+For optical products `CE90` is the customary statistic ("5 m CE90"). Rational polynomial
+coefficients, which let the buyer reproject the image themselves, are a **delivered layer**
+(asset role `rpc`), not a qualifier of the figure.
 
 > [!NOTE]
 > **Where the figure came from** — a design budget, a measurement or a guarantee — is not a field
 > of the figure. It is stated once for the geometric group as a whole, in the `GEOMETRIC` entry
-> of `qualityQualifier` ([Where the quality figures come from — one declaration per group](#tax-where-the-quality-figures-come-from-one-declaration-per-group)), and so covers PSLR, ISLR and co-registration as well. That basis
+> of `qualityQualifier` ([Origin of quality figures](#tax-quality-qualifier)), and so covers PSLR, ISLR and co-registration as well. That basis
 > and `ephemerisClass` are independent axes: a **measured** value for a **predicted** orbit is
 > the commonest case in performance reports.
 
-Buyer-supplied ground control points can improve this. The baseline declares what the buyer may
+Buyer-supplied ground control points can improve this **for SAR products**; for optical
+products no established practice of using them automatically was found, so the block sits in
+`SarGeometricQuality`. The baseline declares what the buyer may
 supply (`gcpFormatAccepted`, `gcpTypeAccepted`, `gcpMinCount`, `gcpMaxCount`,
 `gcpAccuracyRequired`) and the accuracy that then applies (`geolocationAccuracyWithGcp`). The
 improved figure holds **only if** the supplied points meet the declared accuracy — points
@@ -278,20 +394,19 @@ Three independent time axes.
 
 Table: Time axes of an acquisition. {#tbl:tax-time-axes}
 
-Supporting fields. **A duration carries no enforceable range** — the Observed column
-below is what real products show, not a rule the catalogue applies; [Where a stated range is not a constraint](#tax-range-not-constraint) says why.
+Supporting fields:
 
-| Field | Type | Observed | Meaning |
-|---|-|-|---|
-| `illuminationTime` | `Duration` | 0.8 – 25 s | How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
-| `minAcquisitionWindowWidth` | `Duration` | hours to days | The narrowest acquisition window the operator will accept. Explained below |
-| `minLeadTime` | `Duration` | hours to days | How much notice an order requires before the window may open. Stated per service level, because it differs between them |
-| `timeOfInterest` | `TimePeriod` | — | The stretch of time the request is about. Explained below |
-| `maxSchedulingHorizon` | `Duration` | days to a year | How far ahead a **commitment** can be placed |
-| `feasibilityHorizon` | `Duration` | up to three months | How far ahead candidate passes can be **searched for**. A different question from the one above, and the one a campaign planner asks |
-| `revisitReferenceLatitude` | Decimal · ° | 0 – 90 | **The latitude at which the revisit figures hold.** Without it "daily revisit" is a marketing claim, because revisit grows towards the equator |
-| `repeatCycle` | `Duration` | 1 – 60 d | When the satellite returns to *exactly* the same track — a precondition of interferometry, **not the same as revisit** |
-| `orbitTubeDiameter` | Decimal · m | 10 – 1000 | Diameter of the tube the orbital track is held within |
+| Field | Meaning |
+|--------------|--------------------------|
+| `illuminationTime` | SAR only. How long the radar keeps one point inside its beam — **the source of azimuth resolution**. Explained below |
+| `minAcquisitionWindowWidth` | The narrowest acquisition window the operator will accept. Explained below |
+| `minLeadTime` | How much notice an order requires before the window may open. Stated per service level, because it differs between them |
+| `timeOfInterest` | The stretch of time the request is about. Explained below |
+| `maxSchedulingHorizon` | How far ahead a **commitment** can be placed |
+| `feasibilityHorizon` | How far ahead candidate passes can be **searched for**. A different question from the one above, and the one a campaign planner asks |
+| `revisitReferenceLatitude` | **The latitude at which the revisit figures hold.** Without it "daily revisit" is a marketing claim, because revisit grows towards the equator |
+| `repeatCycle` | When the satellite returns to *exactly* the same track — a precondition of interferometry, and for optical the interval after which the same viewing geometry recurs. **Not the same as revisit** |
+| `orbitTubeDiameter` | SAR only. Diameter of the tube the orbital track is held within |
 
 Table: Acquisition time supporting fields. {#tbl:tax-time-fields}
 
@@ -300,12 +415,6 @@ achieves along-track resolution by combining echoes collected while the target s
 the beam: the longer the dwell, the longer the synthetic aperture, the finer the result. That
 is the whole difference between stripmap and spotlight — spotlight steers the beam to keep
 staring at one place instead of sweeping past it.
-
-There is **no fixed ceiling**, and the schema declares none. Observed values run from about
-0.8 s for one Sentinel-1 interferometric-wide burst, through 2–3 s in stripmap, to 10–25 s in
-spotlight and dwell modes. The figures in this document are observations from the reference
-instances and the cited mission documentation, not limits a vendor has declared. Because
-`Duration` carries an integer amount, sub-second dwell is written in `MILLISECOND`.
 
 **`minAcquisitionWindowWidth` — why you cannot order "tomorrow at 10:00".** When a new
 acquisition is tasked, the buyer does not name a time; they name a **window within which the
@@ -335,29 +444,37 @@ twelve-month agreement carries its own dates on the order item, and may ask for 
 three specific weeks inside it. Those are two different statements and the model keeps them
 apart.
 
-Acquisition can follow three patterns, which carry disjoint attribute sets:
+### Acquisition patterns
+
+Acquisition can follow four patterns, which carry disjoint attribute sets:
 
 | Pattern | Adds |
 |---|---|
 | `SINGLE` | `retaskOnFailure` |
+| `STEREO` | `viewpointCount`, `passMode`, `convergenceAngle`, `passSeparationMax` (multi-pass only) |
 | `RECURRING` | `cadenceMin` / `cadenceMax`, `repetitionCountMin` / `Max`, `iterationFailurePolicy`, optionally `memberConstraint` |
 | `CONTINUOUS` | `coveragePeriodMin` / `Max` |
 
 Table: Acquisition patterns. {#tbl:tax-acquisition-patterns}
 
 **`memberConstraint` — what must hold between the acquisitions of a set.** A recurring order is
-how a buyer orders an interferometric pair, a longer interferometric stack or a monitoring
-series; the difference lies in what is constrained between the members.
+how a buyer orders an interferometric pair, a longer interferometric stack, an optical
+change-detection series or a monitoring series; the difference lies in what is constrained
+between the members. The shared conditions sit in the base class; `SarMemberConstraint` and
+`OpticalMemberConstraint` add the sensor-specific ones.
 
-| Field | Type · unit | Meaning |
-|---|---|---|
-| `sameTrack`, `samePassDirection`, `sameLookSide` | Boolean | Equality conditions. They hold across the **whole set**, whatever the pairing |
-| `pairingScheme` | `CONSECUTIVE` \| `COMMON_REFERENCE` \| `ALL_PAIRS` | **Which pairs the pair-wise bounds below hold between**: each member and the next; each member and one reference acquisition, which the seller selects, normally to minimise baseline spread; or every pair. Mandatory as soon as any pair-wise bound is present. For a set of two all three name the same pair |
-| `temporalBaselineMax` | `Duration` | Largest time between paired acquisitions. Adds information only under `COMMON_REFERENCE` (distance from the reference) and `ALL_PAIRS` (span of the stack); under `CONSECUTIVE` it would restate `cadenceMax` and is not allowed. No minimum — the smallest gap is always a consecutive one, which `cadenceMin` already bounds |
-| `perpendicularBaselineMin` / `Max` | Decimal · m | Bounds on the perpendicular baseline. The maximum keeps a pair from decorrelating geometrically; the minimum exists for a pair meant for height retrieval, where the height of ambiguity is inversely proportional to the baseline, and is allowed only for a set of two |
-| `burstSyncTolerance` | Decimal · ms | Largest burst synchronisation error — the interferometry condition of the burst modes `TOPSAR` and `SCANSAR` |
-| `dopplerCentroidDifferenceMax` | Decimal · Hz | Largest difference in Doppler centroid between paired acquisitions — the stripmap and spotlight counterpart: once the azimuth spectra stop overlapping the pair does not interfere, however good the baselines are |
-| `commonCoverageFractionMin` | Decimal · 0 – 1 | Smallest fraction of the requested area covered by **every** member at once — the set counterpart of `minCoverageFraction`. Independent of the pairing scheme |
+| Field | Sensor | Meaning |
+|----------------|---|---------------------|
+| `sameTrack` | both | Equality condition: all members from the same orbital track. Holds across the **whole set**, whatever the pairing. For optical it is meaningful for systematic missions with a fixed ground track (path/row, relative orbit); agile satellites do not set it |
+| `samePassDirection`, `sameLookSide` | SAR | Further equality conditions, across the whole set |
+| `pairingScheme` | both | **Which pairs the pair-wise bounds below hold between**: each member and the next; each member and one reference acquisition, which the seller selects, normally to minimise baseline spread; or every pair. Mandatory as soon as any pair-wise bound is present. For a set of two all three name the same pair |
+| `temporalBaselineMax` | both | Largest time between paired acquisitions. Adds information only under `COMMON_REFERENCE` (distance from the reference) and `ALL_PAIRS` (span of the stack); under `CONSECUTIVE` it would restate `cadenceMax` and is not allowed. No minimum — the smallest gap is always a consecutive one, which `cadenceMin` already bounds |
+| `perpendicularBaselineMin` / `Max` | SAR | Bounds on the perpendicular baseline. The maximum keeps a pair from decorrelating geometrically; the minimum exists for a pair meant for height retrieval, where the height of ambiguity is inversely proportional to the baseline, and is allowed only for a set of two |
+| `burstSyncTolerance` | SAR | Largest burst synchronisation error — the interferometry condition of the burst modes `TOPSAR` and `SCANSAR` |
+| `dopplerCentroidDifferenceMax` | SAR | Largest difference in Doppler centroid between paired acquisitions — the stripmap and spotlight counterpart: once the azimuth spectra stop overlapping the pair does not interfere, however good the baselines are |
+| `convergenceAngleMax` | optical | Largest angle between the lines of sight of two members — the same quantity as the stereo `convergenceAngle`, which stereo wants large and change detection wants small, so that relief displacement does not appear as change |
+| `sunDirectionSeparationMax` | optical | Largest angle between the sun directions of two members, so that shadows do not appear as change |
+| `commonCoverageFractionMin` | both | Smallest fraction of the requested area covered by **every** member at once — the set counterpart of `minCoverageFraction`. Independent of the pairing scheme. For optical it counts cloud-free area only |
 
 Table: Conditions between the acquisitions of a set (memberConstraint). {#tbl:tax-member-constraint}
 
@@ -366,6 +483,28 @@ under `CONSECUTIVE` that policy cannot be `SKIP`, because a skipped member would
 consecutive pair with a doubled gap. A tandem acquisition — two satellites imaging at the same
 moment — is not described: the pattern assumes acquisitions at different times.
 
+### Viewing geometry and scene conditions {#tax-viewing-geometry}
+
+Where SAR and optical differ most visibly. Both sensor types share the angles of the line of
+sight; optical adds the sun and the clouds, because a passive sensor sees only what is lit and
+not covered.
+
+| Field | Sensor | Meaning |
+|-----------|-----|------------------------|
+| `incidenceAngle` | both | Angle of the line of sight against the vertical **on the ground** |
+| `offNadirAngle` | both | Angle between nadir and the line of sight **at the satellite** — the SAR look angle, and the angle optical vendors usually quote. Not convertible to the incidence angle without the orbital altitude, hence two fields |
+| `orbitDirection` | both | Pass direction, ascending or descending |
+| `observationDirection` | SAR | The side of the ground track the antenna looks to; with `orbitDirection` it fixes whether the scene is lit from the east or the west |
+| `viewingAzimuth` | optical | Direction from the ground point towards the satellite, clockwise from north. With `offNadirAngle` it fixes the line of sight, and so the side a building is seen from |
+| `sunElevation` | optical | Height of the sun above the horizon. Sets illumination and shadow length; negative for night imaging |
+| `sunAzimuth` | optical | Direction towards the sun — morning or afternoon, and the direction shadows fall |
+| `cloudCoverMax` | optical | Largest acceptable **observed** cloud cover over the requested area. An acceptance threshold: an acquisition above it is not delivered. The observed value of a delivered scene is a fact about that scene, not about the specification |
+
+Table: Viewing geometry and scene conditions. {#tbl:tax-viewing-geometry}
+
+All angle fields are ranges the seller declares and the buyer narrows. The actual angles of a
+delivered scene, like its observed cloud cover, travel with the scene.
+
 ### Coverage and footprint
 
 Two things that must not be confused: **what the product can cover** and **what the buyer asks
@@ -373,10 +512,10 @@ for**.
 
 Product capability, in `CoverageGeometry`:
 
-| Subtype | Fields |
-|---|---|
-| `SwathCoverage` | `swathWidth` (5 – 500 km), `subSwathCount` (1 – 6), `stripLengthMin` / `Max` (10 – 600 km), `footprintAreaNominal` |
-| `SceneCoverage` | `sceneWidth` (2 – 30 km), `sceneLengthMin` / `Max` (2 – 50 km), `footprintAreaNominal` |
+| Subtype | Selected by | Fields |
+|---|---|---|
+| `SwathCoverage` | SAR strip and burst modes; optical `PUSHBROOM`, `CONICAL_SCAN`, `WHISKBROOM` | `swathWidth`, `subSwathCount` (SAR only), `stripLengthMin` / `Max`, `footprintAreaNominal` |
+| `SceneCoverage` | SAR spotlight modes; optical `FRAME` | `sceneWidth`, `sceneLengthMin` / `Max`, `footprintAreaNominal` |
 
 Table: Coverage geometry subtypes. {#tbl:tax-coverage-subtypes}
 
@@ -385,14 +524,14 @@ Table: Coverage geometry subtypes. {#tbl:tax-coverage-subtypes}
 
 The limits the seller declares on what may be asked for, in `TargetProfile`:
 
-| Field | Type | Domain | Meaning |
-|---|---|---|---|
-| `serviceArea` | `ServiceArea` `[0..*]` | — | Where the product may be ordered **at all**, with the reason the limit is drawn (`ORBITAL` \| `COMMERCIAL` \| `REGULATORY`). Written as inclusions and exclusions, so a worldwide product with two embargoed countries is two exclusions rather than a hand-cut polygon |
-| `targetGeometryType` | enum list | `POINT` \| `POLYGON` \| `CORRIDOR` | Which geometries the product accepts. Corridor mode matters for linear infrastructure |
-| `targetAreaMin` / `Max` | Decimal · km² | 1 – 25 000 / 1 – 250 000 | Smallest and largest orderable area |
-| `timeOfInterest` | `TimePeriod` | — | That the product accepts an interval, and under which ordering modes — [Acquisition time and acquisition window](#tax-acquisition-time) |
-| `clippingSupported` | Boolean | — | Whether the delivered extent can be narrowed to the requested area, or the buyer always receives the full acquisition footprint |
-| `minCoverageFraction` | Decimal | 0 – 1 | The smallest fraction of the requested area the seller will offer a pass for. A long thin target is refused by this, so the buyer can tell before asking. It bounds each pass on its own; for a set, the share all members cover together is `commonCoverageFractionMin` ([Acquisition time and acquisition window](#tax-acquisition-time)) |
+| Field | Meaning |
+|-----------|-----------------------------|
+| `serviceArea` | Where the product may be ordered **at all**, with the reason the limit is drawn (`ORBITAL` \| `COMMERCIAL` \| `REGULATORY`). Written as inclusions and exclusions, so a worldwide product with two embargoed countries is two exclusions rather than a hand-cut polygon |
+| `targetGeometryType` | Which geometries the product accepts. Corridor mode matters for linear infrastructure |
+| `targetAreaMin` / `Max` | Smallest and largest orderable area |
+| `timeOfInterest` | That the product accepts an interval, and under which ordering modes — [Acquisition time and acquisition window](#tax-acquisition-time) |
+| `clippingSupported` | Whether the delivered extent can be narrowed to the requested area, or the buyer always receives the full acquisition footprint |
+| `minCoverageFraction` | The smallest fraction of the requested area the seller will offer a pass for. A long thin target is refused by this, so the buyer can tell before asking. It bounds each pass on its own; for a set of acquisitions, the share all members cover together is `commonCoverageFractionMin` in the member constraint |
 
 Table: Target limits declared in TargetProfile. {#tbl:tax-target-limits}
 
@@ -427,232 +566,80 @@ Table: Target limits declared in TargetProfile. {#tbl:tax-target-limits}
 > The first two merged lose the refusal; the last two merged make **clipping invisible**. The
 > last three travel as `RelatedPlaceRefOrValue.role`.
 
-## Full attribute inventory
+## Qualified values {#tax-qualified-values}
 
-Eleven groups, 151 leaf attributes. Full definitions in the technical specification; this
-table is the index.
-
-| Group | Attributes | What it answers |
-|---|---|---|
-| Root classification | `sensorType`, `productType`, `resolutionClass`, `copernicusCMClass`, `systematicProduction`, `dataType`, `processingLevel`, `geophysicalVariable` | What kind of product this is. `geophysicalVariable` is present exactly when `dataType = GEOPHYSICAL` — an L2 wind field as much as an L3 composite |
-| `ArchiveAccess` | `orderingMode`, `standingAccess`, `catalogueInterface`, `archiveDepthFrom`, `includesHistoricalArchive`, `archiveUpdateLatency`, `deliveryLatency`, `sourceSceneRef` | How an already existing scene is obtained |
-| `TaskingAccess` | `orderingMode`, `maxSchedulingHorizon`, `feasibilityHorizon`, `exclusivity`, `holdbackPeriod`, `taskingTier` `[1..*]`, `acquisitionPattern` `[1..3]` | How a new acquisition is ordered |
-| `TaskingTier` | `tierName`, `priority`, `minLeadTime`, `fulfilmentTime`, `deliveryLatency`, `collectionSuccessRate`, `passLimit` | What service levels are sold |
-| `AcquisitionPattern` | `patternType`, `minAcquisitionWindowWidth` + subtype fields | One acquisition, a rhythm, or standing access |
-| `MemberConstraint` | `pairingScheme`, `sameTrack`, `samePassDirection`, `sameLookSide`, `temporalBaselineMax`, `perpendicularBaselineMin` / `Max`, `burstSyncTolerance`, `dopplerCentroidDifferenceMax`, `commonCoverageFractionMin` | What must hold between the acquisitions of a recurring set — a pair or a stack ([Acquisition time and acquisition window](#tax-acquisition-time)) |
-| `RevisitProfile` | `revisitTimeMin` / `Max`, `revisitReferenceLatitude`, `repeatCycle`, `orbitTubeDiameter` | How soon the same place can be imaged again, and whether the track repeats closely enough for interferometry |
-| `TargetProfile` | `serviceArea`, `timeOfInterest`, `targetGeometryType`, `targetAreaMin` / `Max`, `clippingSupported`, `minCoverageFraction` | The limits on what may be asked for: which geometries, how large, when, how completely covered, and where at all |
-| `SensorProfile` | `frequencyBand`, `centerFrequency`, `bandwidth`, `polarization`, `polarizationMode` | What the instrument transmits and receives |
-| `AcquisitionProfile` | `collectionStrategy`, `incidenceAngle`, `incidenceAngleVariation`, `lookAngle`, `orbitDirection`, `observationDirection`, `squintAngleMax`, `illuminationTime`, `coverageGeometry` | The geometry the image was taken in. `observationDirection` is the side of the ground track the antenna points to; with `orbitDirection` it fixes whether the scene is lit from the east or the west. `incidenceAngleVariation` is the far-range minus near-range angle within one image — for a steerable sensor, the maximum over the orderable range |
-| `Resolution` | `axis`, `valueMin` / `valueMax`, `plane`, `referenceAngle`, `averagedOverOrbits` | One resolution figure and the conditions it holds under ([Resolution](#tax-resolution)) |
-| `ProcessingProfile` | 28 attributes — looks (`looksRange`, `looksAzimuthMin` / `Max`, `enl`), weighting, pixel grid, projection, terrain, calibration, ARD conformance | What was done to the signal before delivery. `geometryProjection` follows completely from `productType`; `terrainHandling` does not — one product type permits several handlings |
-| `QualityProfile` | `qualityQualifier`, `qualityValidIncidence` + radiometric (9), geometric (14, including `gcpTypeAccepted`), interpretability (2) | How good the product is, where the figures come from — per group — and under which conditions they hold |
-| `DeliveryProfile` | `fileFormat` *(format + metadata + `metadataExtensions` + deprecated)*, `assetLayer` `[1..*]`, `volumeMinGB` / `Max`, `maxBandFileSize`, `deliveryChannel`, `ogcService`, `multiSceneDelivery` | In what form and by what route the data arrives |
-| `CompositeProfile` | `temporalAggregation`, `gridReferenceSystem`, `gridSpacing`, `normalizedIncidenceAngle`, `gapFillingMethod`, `minSourceAcquisitions` | Only at L3. `normalizedIncidenceAngle` is optional and applies only to backscatter — terrain-flattened `gamma^0` is usually composited without it |
-| `LicensingProfile` | `licenceModel`, `eulaTemplate`, `permittedPurpose`, `eligibleBuyerClass`, `exportControl`, `securityClassification` | What the buyer may do with the data, and whether they may buy it at all |
-
-Table: Attribute groups. {#tbl:tax-attribute-groups}
-
-### Quality attributes
-
-Three attributes carry a qualifier **inside the value**, because the number alone is
-incomparable:
+Several figures are comparable only together with a qualifier carried inside the value:
 
 | Attribute | Qualifier | Why |
 |---|---|---|
-| `radiometricAccuracyAbs` / `Rel` | `sigmaMultiplier` (1, 2 or 3) | ESA states 1 dB at 3σ; the performance report states 0.317 dB at 1σ. Converted, these **agree**; compared directly they look like a threefold difference |
+| `radiometricAccuracyAbs` / `Rel` | `sigmaMultiplier` (1, 2 or 3) | ESA states 1 dB at 3σ; the performance report states 0.317 dB at 1σ. Converted, these **agree**; compared directly they look like a threefold difference. The unit follows `sensorType`: dB for SAR, % for optical |
 | `deliveryLatency`, `fulfilmentTime`, `archiveUpdateLatency` | `commitmentLevel` + `achievementRate` | Eight hours guaranteed and eight hours best-effort are two different products behind the same number |
-| Resolution | `plane`, `referenceAngle` (an angle or an angular range), `averagedOverOrbits` | See [Resolution](#tax-resolution) |
+| Resolution | `plane`, `referenceAngle` (an angle or an angular range), `averagedOverOrbits`; for optical `band` | See [Resolution](#tax-resolution) |
+| `snr` (optical) | `band` + `referenceRadiance` | A signal-to-noise ratio holds at one signal level; the same instrument shows a far higher figure over a bright desert than over dark water |
+| `nedt` (optical, thermal) | `band` + `referenceTemperature` | The same for thermal noise, which depends on the scene temperature |
+| `niirs` | `niirsScale` — `VISIBLE` \| `IR` \| `MS` \| `RADAR` | The interpretability scales differ; a 5 on the radar scale and a 5 on the visible scale are not the same statement |
 
 Table: Qualifiers required by quality attributes. {#tbl:tax-quality-qualifiers}
 
-> [!NOTE]
-> **`archiveUpdateLatency` is measured from the end of sensing** to the moment the scene is
-> discoverable and orderable in the archive. Downlink and processing lie inside the interval;
-> the buyer's own download does not — that is `deliveryLatency`, measured from order placement.
+The optical `snr` and `nedt` figures and their domains are model proposals: no numerical figure
+with its reference condition was found in the reviewed sources.
 
-### Where the quality figures come from — one declaration per group {#tax-where-the-quality-figures-come-from-one-declaration-per-group}
+### Origin of quality figures {#tax-quality-qualifier}
 
-A quality number on its own does not say what kind of statement it is. `qualityQualifier` on
-`QualityProfile` says it **per group of figures** — radiometric, geometric, interpretability —
-rather than once for the whole block or separately for each of twenty-six values. A vendor may
-publish a measured geolocation accuracy and a theoretical noise floor for the same product, so
-one posture for the block is too coarse; one per attribute would be twenty-six. The angular
-range within which all of them hold stays a single declaration, `qualityValidIncidence`.
+A quality figure alone does not say whether it is a design budget, a measurement or a
+guarantee, nor how one number was obtained where performance varies across sub-swaths, angles
+or satellites. `qualityQualifier` states this once per group of figures — radiometric,
+geometric, interpretability — or once for all of them ([QualityQualifier](#spec-qualityqualifier)).
+One statement for the whole block would be too coarse, since a vendor may publish a measured
+geolocation accuracy and a theoretical noise floor for the same product. The angular range in
+which the figures hold is a single declaration: `qualityValidIncidence` for SAR,
+`qualityValidOffNadir` for optical.
 
-Each entry of `qualityQualifier` carries three fields:
+The distinction matters commercially. ESA states that its published quality values are
+theoretical, and the measured range PSLR in the 2025 performance report is partly worse than
+the declared threshold. A buyer who reads a declared figure as a guarantee has no basis for
+complaint.
 
-| Field | Values | What it settles |
-|---|---|---|
-| `scope` | `ALL` · `RADIOMETRIC` · `GEOMETRIC` · `INTERPRETABILITY` | Which group the entry describes. `ALL` states one posture for every group and excludes other entries; otherwise each group appears at most once |
-| `basis` | `THEORETICAL` · `MEASURED` · `GUARANTEED` · `NOT_STATED` | Whether the figures are a design budget, a measurement, or a commitment the seller will answer for |
-| `aggregation` | `WORST_CASE` · `TYPICAL` · `RANGE` · `MINIMUM_ACROSS_FLEET` · `NOT_STATED` | How one number was arrived at where performance varies — across sub-swaths, across incidence angles, or across the satellites of a constellation |
+`NOT_STATED` records that a vendor published figures without saying what kind they are. Across
+the five SAR reference products it is the commonest value: Sentinel-1 declares all its figures
+theoretical, three products state a basis for geolocation alone, and one states none.
 
-Table: Fields of a quality qualifier entry. {#tbl:tax-quality-qualifier-fields}
+## Range constraints in TMF620
 
-Why this matters commercially: ESA states outright that its published quality values are
-to be understood **in the theoretical sense**, and the measured Range PSLR in the 2025
-performance report is **partly worse** than the declared threshold. A buyer who reads a
-declared figure as a guarantee may receive a product worse than declared with no basis for
-complaint. One declaration per group removes that ambiguity.
+A catalogue states the permitted range of a numeric characteristic with `valueFrom` and
+`valueTo` on `CharacteristicValueSpecification`. Two kinds of range in this model do not fit
+that mechanism: bounds that are not whole numbers, and ranges over durations.
 
-`NOT_STATED` is a real value, not a placeholder. It records that the vendor published
-figures without saying what kind they are — the same distinction `GeolocationMetric`
-draws with `UNDEFINED`. **Across the five reference products it is the commonest value, and
-that is the finding**: Sentinel-1 declares all its figures theoretical, three products state a
-basis for geolocation alone (measured), and one states none at all. The industry mostly does
-not declare this.
+### Non-integer range bounds {#tax-non-integer-bounds}
 
-And one attribute whose absence **fails silently**:
+`CharacteristicValueSpecification` types both `valueFrom` and `valueTo` as `integer`
+in TMF620 v5.0 and its derivative PSID620 v5.0.0.
 
-> [!IMPORTANT]
-> **`pixelScale`** — `POWER` \| `AMPLITUDE` \| `DECIBEL`. The same backscatter value can arrive
-> as linear power, as amplitude (its square root) or in decibels (its logarithm). A recipient
-> treating amplitude as power gets a result that looks correct and is wrong by an order of
-> magnitude. Every other missing field shows up as missing data; this one does not.
+`NumberCharacteristicValueSpecification`
+retypes only `value`, not the bounds. Ranges such as `bandwidth` 0.01–1.5 GHz or `lookOverlap`
+0–0.9 therefore cannot be stated. The catalogue documents generated from this baseline write
+`valueFrom` and `valueTo` as `number` and so do not validate against either schema. As PSID620
+carries the restriction too, it is a question for the consortium.
 
-## Controlled vocabularies
+### Duration ranges {#tax-range-not-constraint}
 
-Fifty named vocabularies, grouped into the rows below. Values and full definitions are
-in the technical specification and in the machine-readable schema; this is the index with
-provenance. The schema carries further single-valued enumerations which are **discriminators**
-rather than vocabularies — they select a subtype (`accessMode`, `patternType`, `sensorType`)
-and offer the buyer no choice.
+A `Duration` is an amount and a unit, so a range such as 6 h – 7 d bounds two fields at once,
+while `valueFrom` / `valueTo` bound one. The ranges stated for durations are therefore
+orientation, not constraints a catalogue can enforce. The rules relating durations to each
+other still hold: a tier's lead time within the scheduling horizon, a cadence no shorter than
+revisit, the scheduling horizon within the feasibility horizon.
 
-| Vocabulary | Values | Source |
-|---|-|---|
-| `ProductType` | 12 | OGC `eo:productType`, vendor documentation |
-| `ProcessingLevel` | 6 | NASA EOSDIS data processing levels, refined for SAR |
-| `DataType` | 5 | derived from product type |
-| `ResolutionClass` | 3 | ESA Sentinel-1 Level-1 Product Formatting |
-| `CopernicusCMClass` | 2 | ICEYE performance tables *(thresholds unverified)* |
-| `CollectionStrategy` | 6 | vendor documentation, all three missions |
-| `FrequencyBand` | 5 | IEEE radar band designations |
-| `Polarization` | 4 | OGC `sar:polarisationChannels` |
-| `PolarizationMode` | 4 | **OGC `omeo/1.0/sar.xsd`** — `S`, `D`, `T`, `Q` |
-| `TerrainHandling` | 6 | ESA, Capella, ASF |
-| `WeightingFunction` | 6 | ESA, ICEYE |
-| `ResolutionAxis`, `ResolutionPlane` | 2 / 2 | ESA Sentinel-1 Product Definition |
-| `TaskingPriority` | 6 | union of ICEYE, Capella and Open Cosmos values |
-| `AcquisitionPatternType`, `IterationFailurePolicy` | 3 / 3 | Open Cosmos recurrent and systematic tasking |
-| `PairingScheme` | 3 | model construct, for `memberConstraint` |
-| `OrderingMode`, `CatalogueInterface` | 3 / 5 | CEOS OpenSearch Best Practice, vendor APIs. `OrderingMode`'s domain is narrowed per access subtype: an archive sells `BY_SCENE` and `BY_CONSTRAINT`, tasking sells `BY_CONSTRAINT` and `BY_OPPORTUNITY` |
-| `CommitmentLevel` | 3 | model construct |
-| `QualityScope`, `QualityBasis`, `QualityAggregation` | 4 / 4 / 5 | model construct, the three fields of `qualityQualifier`; `MINIMUM_ACROSS_FLEET` exists because a constellation's figures may hold for its best satellite or for all of them |
-| `CoverageType`, `RestrictionBasis` | 2 / 3 | model construct, for `serviceArea` |
-| `GeolocationMetric`, `EphemerisClass` | 7 / 3 | ESA, ICEYE |
-| `GcpType` | 3 | model construct — no vendor publishes it |
-| `PixelScale`, `PixelDataType`, `SpeckleFilter` | 3 / 6 / 5 | ASF HyP3, ICEYE |
-| `AssetRole` | 14 | **STAC SAR Extension v1.3.2**, asset roles |
-| `ArdFamily`, `ArdConformanceLevel` | 7 / 3 | **CEOS-ARD SAR PFS v1.3.1** |
-| `ConformanceStandard` | 6 | NGA SICD/SIDD/CPHD, STAC, OGC, CEOS |
-| `FileFormat`, `MetadataStandard`, `DeliveryChannel`, `OgcService`, `MultiSceneDelivery` | 6 / 4 / 6 / 4 / 2 | OGC service standards, vendor documentation |
-| `LicenceModel`, `EulaTemplate`, `PermittedPurpose`, `EligibleBuyerClass`, `ExportControl`, `SecurityClassification` | 5 / 4 / 4 / 3 / 4 / 3 | commercial practice, export-control regimes |
-| `TemporalAggregation`, `GridReferenceSystem`, `GeophysicalVariable`, `GapFillingMethod` | 7 / 5 / 6 / 5 | NASA L3A, CEOS-ARD Composite Backscatter |
-
-Table: Controlled vocabularies. {#tbl:tax-vocabularies}
-
-## Units
-
-| Quantity | Unit | Attributes |
-|---|---|---|
-| Length, ground | metre | resolution, pixel spacing, geolocation accuracy, orbit tube diameter, perpendicular baseline |
-| Length, large | kilometre | swath width, strip length, scene dimensions |
-| Area | square kilometre | target area, nominal footprint |
-| Angle | degree | incidence, look, squint, reference and normalised angles, latitude |
-| Frequency | **gigahertz** | centre frequency, bandwidth |
-| Frequency, narrow | hertz | look bandwidth |
-| Power ratio | decibel | NESZ, radiometric accuracy and resolution, ambiguity ratios, PSLR, ISLR |
-| Data volume | gigabyte | delivery volume |
-| Duration | amount + unit | **every length of time**, as `{amount, unit}` with unit from `MILLISECOND` to `YEAR` |
-| Proportion | percent | achievement rate, collection success rate |
-| Count | integer | looks, sub-swaths, repetitions, control points, pass limit |
-| Pixel offset | pixel | channel co-registration accuracy |
-
-Table: Units. {#tbl:tax-units}
-
-> [!IMPORTANT]
-> **`Duration` and `TimePeriod` are different things and are never interchanged.**
-> `Duration` is a *length* of time with no position on the calendar — a lead time, a latency,
-> a repeat cycle. `TimePeriod` is an *absolute* interval with a start and an end, and the only
-> attribute carrying one is `timeOfInterest`. Both ends of a `TimePeriod` are optional, so an
-> open-ended interval needs no separate encoding.
->
-> **Durations are never enumerated as named tiers.** `{amount, unit}` lets an offering narrow
-> by range, which an enumeration of "8 hours / 24 hours / 72 hours" does not. `amount` is an
-> integer, which is why the unit list reaches down to `MILLISECOND`: the shortest real value
-> in this domain, radar dwell, is sub-second.
->
-> STAC requires **GHz** for `center_frequency` and `bandwidth`, so 600 MHz is written `0.6`.
-
-## Value ranges and their provenance
-
-Each numeric attribute carries a domain in the machine-readable schema as `minimum` and
-`maximum`. Their provenance differs and is stated honestly.
-
-| Provenance | Example attributes | Status |
-|---|---|---|
-| **Read from a source document** | the incidence angle each resolution figure is stated at, polarisation combinations, weighting coefficients 0.52–0.75, orbit tube diameter 120 m, NESZ, PSLR thresholds | verified |
-| **Physically bounded** | angles 0–90°, percent 0–100, sigma multiplier 1–3, `enl` ≥ 1 | inherent |
-| **Estimated from observed products** | swath width 5–500 km, strip length 10–600 km, scene dimensions, target area, delivery volume, tasking lead times and horizons | **own estimate — not a vendor declaration** |
-
-Table: Provenance of value ranges. {#tbl:tax-range-provenance}
-
-> [!NOTE]
-> The third row is stated explicitly so that no reader mistakes an estimate for a citation.
-
-### Where a stated range is not a constraint {#tax-range-not-constraint}
-
-Seventeen attributes are of type `Duration` — lead times, latencies, windows, repeat
-cycles. For most of them this document quotes a range: "6 h – 7 d", "7 – 365 d". **None of
-those ranges is enforced anywhere.**
-
-The reason is structural rather than an oversight. A `Duration` is an amount plus a unit, so
-a range from six hours to seven days has its two bounds **on two different fields**, while
-`valueFrom` / `valueTo` constrain one field at a time. In the catalogue the attribute becomes
-two characteristics — an unbounded integer and a unit from an eight-value list — and nothing
-stops a scheduling horizon of three milliseconds.
-
-**How this was settled.** The duration ranges have been taken out of the Domain column
-and the column renamed, because a figure printed under "Domain" reads as a constraint and
-these are not. What remains there is an Observed column: useful as orientation, not a rule.
-
-The relations between durations that genuinely matter were already rules and stay rules —
-a tier's lead time cannot exceed the scheduling horizon, a recurring cadence cannot promise
-more often than revisit allows, and a commitment horizon cannot reach beyond the
-feasibility horizon.
-
-One real problem survives, and it belongs elsewhere. "Show me products delivering in under
-24 hours" is a question a catalogue cannot answer while `amount` and `unit` are two separate
-characteristics. That is a **matchmaking** concern rather than a domain one, and the answer
-is the same shape as the one used for time encoding: a normalised value derived at the
-catalogue adapter, where conversions to another party's format already live.
-
-This was all found by asking whether `illuminationTime` really has a 120-second ceiling. It
-had no ceiling at all; the figure existed only in prose.
-
-### One deliberate deviation, and it is not only TM Forum's
-
-A numeric range in a catalogue is carried by `valueFrom` and `valueTo` on
-`CharacteristicValueSpecification`. Both are typed **integer**.
-
-That cannot express `bandwidth` 0.01–1.5 GHz, `lookOverlap` 0–0.9, `enl` 4.4 or a resolution
-of 0.25 m — all of them ordinary in this domain. Any range whose bounds are not whole numbers
-is simply unstateable, and the obvious escape does not work: the typed subclass
-`NumberCharacteristicValueSpecification` overrides `value` to number but **leaves
-`valueFrom` and `valueTo` as the abstract parent declared them**. So even the explicitly
-numeric subclass can only carry integer bounds.
-
-**This was checked in both places.** It holds in the published TM Forum TMF620 v5.0 OAS, and
-it holds unchanged in **PSID620 Product Catalog Management v5.0.0**, the file the PSI
-consortium derives from it — the derivation does not correct it.
-
-This baseline emits the two fields as **number**. The consequence is that catalogue files
-generated from it will not validate against either schema as published. Because the
-PSI copy carries it too, it is a question for consortium governance rather
-than a note about somebody else's standard.
+The same split also keeps a catalogue from answering "products delivered in under 24 hours",
+since it can only filter `amount` and `unit` separately. That comparison needs a value
+normalised to one unit, which is a matchmaking concern ([Normalisation](#mm-normalisation)).
 
 ## Machine-readable form
+
+> [!NOTE]
+> **The machine-readable form covers SAR only.** The schema, the generated artefacts and the
+> reference instances described below were built before the optical extension. Extending them
+> to the optical classes is outstanding; until then the technical specification is the only
+> definition of the optical attributes.
 
 The machine-readable form of this baseline is a JSON Schema draft-07 document,
 in the convention used by MEF LSO Sonata product schemas and by the PSI consortium — URN `$id`,
@@ -681,64 +668,50 @@ real product shows.
 
 ## Source register
 
-Three levels: `FV` verified at source · `PV` partly verified · `NV` not read at source.
-
 ### Standards
 
-| | Document | Taken from it |
-|:---:|---|---|
-| `FV` | **TMF620 Product Catalog Management, OAS v5.0.0** | Characteristic structure, `charSpecRelationship` with aggregation/dependency/exclusivity, `targetProductSchema`, `@valueSchemaLocation`. **Negative finding:** no `minimumQuantity`, no `Constraint` schema |
-| `FV` | **OGC 10-157r4**, schema `omeo/1.0/sar.xsd` | The seven SAR elements; `polarisationMode` values including `T`; the enumerated set of permitted polarisation channel combinations |
-| `FV` | **STAC Specification 1.1** + `sar` 1.3.2, `product`, `processing`, `raster`, `sat`, `view`, `proj` | Asset roles, field mapping, deprecated fields |
-| `FV` | **OGC Community Standard 25-004 / 25-005** *(STAC, adopted 28 Oct 2025)* | STAC's status as an OGC standard |
-| `FV` | **CEOS-ARD SAR PFS v1.3.1** | Six sub-product families, Threshold and Goal levels, required asset roles |
-| `FV` | **CEOS OpenSearch Best Practice** | Catalogue interface conventions |
-| `FV` | **MEF LSO Sonata product schemas** (Access E-Line) | Schema convention: draft-07, URN `$id`, `oneOf` with commented discriminator hints |
-| `FV` | **PSI consortium product schemas** (satelliteCapacity) | Directory and reference convention, GeoJSON binding |
-| `PV` | **OGC 17-084r1**, **OGC 13-026r9** | Document character and scope |
-| `NV` | **NGA SICD / SIDD / CPHD** | Present as conformance values; the metadata field sets were not reviewed |
-| `NV` | **NASA EOSDIS Data Processing Levels** | Basis of the level mapping |
+| Document | Taken from it |
+|---|---|
+| **TMF620 Product Catalog Management, OAS v5.0.0** | Characteristic structure, `charSpecRelationship` with aggregation/dependency/exclusivity, `targetProductSchema`, `@valueSchemaLocation`. **Negative finding:** no `minimumQuantity`, no `Constraint` schema |
+| **OGC 10-157r4**, schema `omeo/1.0/sar.xsd` | The seven SAR elements; `polarisationMode` values including `T`; the enumerated set of permitted polarisation channel combinations |
+| **STAC Specification 1.1** + `sar` 1.3.2, `product`, `processing`, `raster`, `sat`, `view`, `proj` | Asset roles, field mapping, deprecated fields |
+| **OGC Community Standard 25-004 / 25-005** *(STAC, adopted 28 Oct 2025)* | STAC's status as an OGC standard |
+| **STAC `eo` and `view` extensions** | Optical: `eo:common_name` band names, `eo:cloud_cover`; `view:off_nadir`, `view:azimuth`, `view:sun_elevation`, `view:sun_azimuth` |
+| **CEOS-ARD SAR PFS v1.3.1** | Six sub-product families, Threshold and Goal levels, required asset roles |
+| **CEOS-ARD optical PFS** — Surface Reflectance v5.0.2, Surface Temperature v5.0.1, Aquatic Reflectance v2.0.1, Nighttime Lights Surface Radiance v1.0.1, Surface Brightness Temperature v1.0.0 | Family names and conformance levels, per-band wavelength and response information, scale and offset, night imaging |
+| **NIIRS** visible, infrared, multispectral and radar scales | That the scales are separate and not comparable; the scales themselves were not read |
+| **CEOS OpenSearch Best Practice** | Catalogue interface conventions |
+| **MEF LSO Sonata product schemas** (Access E-Line) | Schema convention: draft-07, URN `$id`, `oneOf` with commented discriminator hints |
+| **PSI consortium product schemas** (satelliteCapacity) | Directory and reference convention, GeoJSON binding |
+| **OGC 17-084r1**, **OGC 13-026r9** | Document character and scope |
+| **NGA SICD / SIDD / CPHD** | Present as conformance values; the metadata field sets were not reviewed |
+| **NASA EOSDIS Data Processing Levels** | Basis of the level mapping |
 
 Table: Standards used as sources. {#tbl:tax-standards}
 
 ### Mission and product documentation
 
-| | Source | Taken from it |
-|:---:|---|---|
-| `PV` | **Sentinel-1 Product Definition, S1-RS-MDA-52-7440**, issue 2/7 (2016) | Product Performance Parameters table; the caveat that all values are theoretical; the incidence angle at which each resolution figure is stated, averaged over orbits; PSLR, NESZ, radiometric accuracy and ALE declarations |
-| `NV` | **Sentinel-1 Product Definition, issue 2/11** (Nov 2025) | **Deliberately unverified.** Behind a Confluence REST API returning 403. Numeric values in examples come from issue 2/7 and may be out of date; the **field structure**, which is what this baseline takes, is stable between issues |
-| `FV` | **Sentinel-1 Annual Performance Report 2025** | Measured versus declared figures; the reporting format `−20.56 ± 0.49 (311)`; per-sub-swath and per-satellite breakdown |
-| `FV` | **SentiWiki — S1 Products / S1 Mission** | Current product breakdown |
-| `FV` | **Capella Space SAR Imagery Products Guide** | Product formats; the three-way confusion between trade name, strategy and parameter set; adaptive azimuth looks. |
-| `FV` | **ICEYE Data Product Specification** (sar.iceye.com) | Imaging modes, tasking priorities and lead times, delivery service levels |
-| `NV` | **ASF HyP3 Products (RTC)** | Classification of RTC as L2 by ASF, from the service description |
-| `NV` | **Sentinel-1 SAR Technical Guide** | **Unavailable at source** — `sentinel.esa.int` no longer resolves; treated as superseded by SentiWiki |
+| Source | Taken from it |
+|---|---|
+| **Sentinel-1 Product Definition, S1-RS-MDA-52-7440**, issue 2/7 (2016) | Product Performance Parameters table; the caveat that all values are theoretical; the incidence angle at which each resolution figure is stated, averaged over orbits; PSLR, NESZ, radiometric accuracy and ALE declarations |
+| **Sentinel-1 Product Definition, issue 2/11** (Nov 2025) | **Deliberately unverified.** Behind a Confluence REST API returning 403. Numeric values in examples come from issue 2/7 and may be out of date; the **field structure**, which is what this baseline takes, is stable between issues |
+| **Sentinel-1 Annual Performance Report 2025** | Measured versus declared figures; the reporting format `−20.56 ± 0.49 (311)`; per-sub-swath and per-satellite breakdown |
+| **SentiWiki — S1 Products / S1 Mission** | Current product breakdown |
+| **Capella Space SAR Imagery Products Guide** | Product formats; the three-way confusion between trade name, strategy and parameter set; adaptive azimuth looks. |
+| **ICEYE Data Product Specification** (sar.iceye.com) | Imaging modes, tasking priorities and lead times, delivery service levels |
+| **ASF HyP3 Products (RTC)** | Classification of RTC as L2 by ASF, from the service description |
+| **Sentinel-1 SAR Technical Guide** | **Unavailable at source** — `sentinel.esa.int` no longer resolves; treated as superseded by SentiWiki |
 
 Table: Mission and product documentation used as sources. {#tbl:tax-mission-docs}
 
-## Status and next steps
+### Optical vendor documentation and APIs
 
-**Delivered for review.** What can be said about its completeness, stated as narrowly as the
-evidence allows: the attribute set was exercised by generating catalogue, offering and order
-documents from it in three granularities each, by filling five reference products from cited
-vendor documentation, and by writing one complete purchase from enquiry to delivered scene.
-All of that validates against the schema, 53 business rules hold across every product, and
-each of the rules guarding a case no vendor publishes is checked by a test that breaks the
-product on purpose.
+| Source | Taken from it |
+|---|---|
+| **Planet** product documentation (PlanetScope, SkySat, Tanager, Pelican, mosaics), retrieved November 2026 | Product types, bands, radiometric quantities, atmospheric correction, masks, compositing |
+| **Planet APIs**: Data 1.0, Orders 2.0, Tasking 2.0; Sentinel Hub Catalog and Process 1.0 | Ordering, tasking and processing parameters |
+| **UP42 API** 1.2 | Tasking parameters, stereo acquisition modes |
+| **SkyFi Platform API** 2.0.0 | Archive and tasking order parameters |
+| **Copernicus Data Space Ecosystem STAC catalogue** | Sentinel-2, Sentinel-3 and CLMS collection metadata |
 
-That is evidence the set is **internally consistent and sufficient for the documents built
-here**. It is not yet evidence that a PSI catalogue will accept it: no template has been
-loaded into one, and until that happens the claim stops at this sentence.
-
-What this baseline does **not** yet support:
-
-* **Matchmaking axes.** The attribute-to-axis mapping and the scoring guidance are not part of
-  this document; they are in the companion `EO-Matchmaking-Axes.md`.
-* **Optical and multispectral products.** The extension point is structural and real; the
-  content is absent.
-* **Theoretical versus measured quality, in practice.** The model can now say it per group of
-  figures ([Where the quality figures come from — one declaration per group](#tax-where-the-quality-figures-come-from-one-declaration-per-group)); most vendors still do not, and `NOT_STATED` remains the commonest value. A
-  buyer treating a declared value as a guarantee may receive a product worse than declared, with
-  no basis for complaint.
-* **The [open points](#tax-open-points)**, and tandem (bistatic) acquisition,
-  which the model does not describe.
+Table: Optical vendor documentation and APIs used as sources. {#tbl:tax-optical-docs}

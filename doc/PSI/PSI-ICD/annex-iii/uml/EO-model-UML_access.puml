@@ -1,0 +1,120 @@
+@startuml EO_ProductSpecification_access
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide empty methods
+
+class EoProductSpecification
+
+abstract class AccessProfile {
+  +accessMode : AccessMode *
+}
+
+class ArchiveAccess {
+  +orderingMode : OrderingMode [1..*] *
+  +standingAccess : Boolean *
+  +catalogueInterface : CatalogueInterface [1..*] *
+  +archiveDepthFrom : Date *
+  +includesHistoricalArchive : Boolean *
+  +archiveUpdateLatency : ServiceCommitment *
+  +deliveryLatency : ServiceCommitment *
+  +sourceSceneRef : SceneReference [0..*]
+}
+
+class TaskingAccess {
+  +orderingMode : OrderingMode [1..2] *
+  +maxSchedulingHorizon : Duration *
+  +feasibilityHorizon : Duration *
+  +exclusivity : Exclusivity *
+  +holdbackPeriod : Duration
+}
+
+class TaskingTier <<valueType>> {
+  +tierName : String *
+  +priority : TaskingPriority *
+  +minLeadTime : Duration *
+  +fulfilmentTime : ServiceCommitment *
+  +deliveryLatency : ServiceCommitment *
+  +collectionSuccessRate : Percent *
+  +passLimit : Integer
+}
+
+abstract class AcquisitionPattern {
+  +patternType : AcquisitionPatternType *
+  +minAcquisitionWindowWidth : Duration *
+}
+
+class SingleAcquisition {
+  +retaskOnFailure : Boolean *
+}
+
+class StereoAcquisition {
+  +viewpointCount : Integer *
+  +passMode : StereoPassMode *
+  +convergenceAngle : AngleRange *
+  +passSeparationMax : Duration
+}
+
+class RecurringAcquisition {
+  +cadenceMin : Duration *
+  +cadenceMax : Duration *
+  +repetitionCountMin : Integer *
+  +repetitionCountMax : Integer *
+  +iterationFailurePolicy : IterationFailurePolicy *
+}
+
+class MemberConstraint {
+  .. pairing ..
+  +pairingScheme : PairingScheme
+  .. pass geometry ..
+  +sameTrack : Boolean
+  .. baselines ..
+  +temporalBaselineMax : Duration
+  .. coverage ..
+  +commonCoverageFractionMin : Decimal
+}
+
+class SarMemberConstraint {
+  .. pass geometry ..
+  +samePassDirection : Boolean
+  +sameLookSide : Boolean
+  .. baselines ..
+  +perpendicularBaselineMin : Decimal <<m>>
+  +perpendicularBaselineMax : Decimal <<m>>
+  .. phase conditions ..
+  +burstSyncTolerance : Decimal <<ms>>
+  +dopplerCentroidDifferenceMax : Decimal <<Hz>>
+}
+
+class OpticalMemberConstraint {
+  .. view and illumination ..
+  +convergenceAngleMax : Decimal <<deg>>
+  +sunDirectionSeparationMax : Decimal <<deg>>
+}
+
+class ContinuousAcquisition {
+  +coveragePeriodMin : Duration *
+  +coveragePeriodMax : Duration *
+}
+
+class SceneReference <<valueType>> {
+  +catalogueRef : URI *
+  +collectionId : String *
+  +itemId : String *
+}
+
+EoProductSpecification "1" *-- "1..2" AccessProfile
+AccessProfile <|-- ArchiveAccess
+AccessProfile <|-- TaskingAccess
+ArchiveAccess "1" *-- "0..*" SceneReference : points to >
+TaskingAccess "1" *-- "1..*" TaskingTier : one per tier >
+TaskingAccess "1" *-- "1..*" AcquisitionPattern : one per pattern >
+AcquisitionPattern <|-- SingleAcquisition
+AcquisitionPattern <|-- StereoAcquisition
+AcquisitionPattern <|-- RecurringAcquisition
+AcquisitionPattern <|-- ContinuousAcquisition
+RecurringAcquisition "1" *-- "0..1" MemberConstraint : conditions between members >
+MemberConstraint <|-- SarMemberConstraint
+MemberConstraint <|-- OpticalMemberConstraint
+
+@enduml
